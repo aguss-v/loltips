@@ -1,0 +1,66 @@
+name: Release
+
+# Publica un unico .exe por arquitectura cuando se empuja un tag v*.
+# Ver docs/adr/0008-distribuir-un-solo-exe-sin-instalador.md
+#
+#   git tag v0.1.0 && git push origin v0.1.0
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write # necesario para crear el release
+
+jobs:
+  release:
+    name: Compilar y publicar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+          check-latest: true
+
+      # Que un release roto no llegue nunca a la pagina de descargas.
+      - name: Tests
+        run: go test ./... -count=1
+
+      - name: Compilar
+        env:
+          CGO_ENABLED: "0"
+          GOOS: windows
+        run: |
+          mkdir -p dist
+          # -trimpath saca las rutas de la maquina de build del binario.
+          # -s -w saca la tabla de simbolos y la info de debug: binario mas chico.
+          # -H=windowsgui lo compila para el subsistema GUI: no abre ventana
+          #   negra al hacerle doble clic. El programa se engancha a la consola
+          #   del padre cuando se lo corre desde una terminal, asi que -paths y
+          #   -once siguen imprimiendo. Ver cmd/loltips/console_windows.go.
+          build() {
+            GOARCH="$1" go build \
+              -trimpath \
+              -ldflags "-s -w -H=windowsgui -X main.version=${GITHUB_REF_NAME}" \
+              -o "dist/$2" ./cmd/loltips
+          }
+          build amd64 loltips.exe
+          build arm64 loltips-arm64.exe
+          ls -l dist
+
+      # Permite a cualquiera verificar que bajo el binario que publico el CI.
+      - name: Checksums
+        run: cd dist && sha256sum *.exe | tee SHA256SUMS.txt
+
+      - name: Publicar release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            --title "$GITHUB_REF_NAME" \
+            --generate-notes \
+            dist/loltips.exe \
+            dist/loltips-arm64.exe \
+            dist/SHA256SUMS.txt

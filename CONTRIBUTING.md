@@ -1,0 +1,170 @@
+# Cómo colaborar
+
+Gracias por pasar. Este es un proyecto personal sin fines de lucro, así que no
+hay apuro ni proceso pesado: issues y pull requests son bienvenidos.
+
+## Qué necesitás
+
+- **Go 1.22 o superior** ([descarga](https://go.dev/dl/)). Desarrollado con 1.27.
+- **Windows 10 u 11.** El código compila en Linux y macOS, pero la detección del
+  cliente de LoL usa rutas de Windows.
+- **El cliente de LoL**, solo si querés probar contra una partida real. Los tests
+  no lo necesitan.
+
+No hay dependencias externas: todo sale de la biblioteca estándar de Go
+([por qué](docs/adr/0007-solo-biblioteca-estandar.md)). No hay nada que
+instalar más allá de Go.
+
+## Compilar y correr
+
+```powershell
+git clone https://github.com/aguss-v/loltips
+cd loltips
+
+go build -o bin\loltips.exe .\cmd\loltips
+.\bin\loltips.exe
+
+# o sin compilar
+go run .\cmd\loltips
+```
+
+### Flags útiles para desarrollar
+
+| Flag | Para qué |
+| --- | --- |
+| `-paths` | lista las rutas candidatas del lockfile y cuál existe; no necesita LoL abierto |
+| `-config` | abre el panel de configuración y termina; no necesita LoL abierto |
+| `-console` | corre en primer plano con la tabla por consola, en vez del ícono en la bandeja |
+| `-once` | imprime el estado actual y termina, en vez de quedarse escuchando |
+| `-interval` | refresco durante champ select (default `1s`) |
+| `-idle-interval` | sondeo fuera de champ select (default `3s`) |
+| `-skip-cert-check` | conecta sin verificar el certificado de Riot; válvula de escape, no para uso normal |
+
+También podés forzar la ubicación del cliente con las variables de entorno
+`LOLTIPS_LOCKFILE` o `LOLTIPS_LEAGUE_DIR`.
+
+### Sin ventana de consola
+
+Así se compila el release, y es lo que conviene usar para probar el modo normal:
+
+```powershell
+go build -ldflags "-H=windowsgui" -o bin\loltips.exe .\cmd\loltips
+```
+
+Así el `.exe` no abre la ventana negra al hacerle doble clic. Los modos de
+diagnóstico siguen imprimiendo porque el programa se engancha a la consola del
+proceso padre, pero **el shell no espera a un binario del subsistema GUI**: la
+salida aparece después del prompt y redirigirla a un archivo puede quedar vacío.
+Para eso, `Start-Process -Wait -RedirectStandardOutput`.
+
+Para desarrollar conviene el build normal (sin `-H=windowsgui`) junto con
+`-console`: ahí la tabla y los tips salen por la terminal y se ve todo.
+
+Y ojo con una consecuencia de no tener consola: **un error en stderr no se ve en
+ningún lado**. Por eso `main` reporta los fallos con un cartel del sistema
+(`ui.ShowError`) cuando no quedó enganchado a una consola. Si agregás un camino
+de error nuevo, acordate de que puede no haber dónde escribirlo.
+
+### Los archivos `.syso` del manifest
+
+En `cmd/loltips/` hay dos archivos binarios versionados,
+`loltips_windows_amd64.syso` y `loltips_windows_arm64.syso`. Son el manifest de
+Windows compilado como recurso: el linker de Go los embebe solo cuando compila
+para esa arquitectura (lo decide el sufijo del nombre, por eso el build de Linux
+los ignora).
+
+Sin ellos el panel usa la versión 5 de los controles comunes y se ve como
+Windows 2000. El manifest también declara `asInvoker`, así que Windows nunca
+pide permisos de administrador.
+
+**El XML de verdad es [`cmd/loltips/loltips.manifest`](cmd/loltips/loltips.manifest)**, que sí
+es legible y revisable. Si lo tocás, regenerá los dos `.syso`:
+
+```powershell
+cd cmd\loltips
+go run github.com/akavel/rsrc@v0.10.2 -manifest loltips.manifest -arch amd64 -o loltips_windows_amd64.syso
+go run github.com/akavel/rsrc@v0.10.2 -manifest loltips.manifest -arch arm64 -o loltips_windows_arm64.syso
+```
+
+`rsrc` es una herramienta de build, no una dependencia del binario: no entra en
+`go.mod` y no se linkea. Se eligió sobre `windres` porque soporta arm64 y no
+necesita instalar paquetes del sistema.
+
+Para verificar que el manifest está surtiendo efecto, mirá de dónde carga
+`comctl32.dll` el proceso: tiene que ser de `C:\WINDOWS\WinSxS\...common-controls_...6.0...`
+y no de `System32`.
+
+## Tests
+
+```powershell
+go test ./...
+```
+
+No necesitan tener LoL abierto: la lógica de champ select se prueba contra
+sesiones sintéticas que replican lo que manda la LCU. Antes de abrir un PR:
+
+```powershell
+gofmt -l .      # no tiene que listar nada
+go vet ./...
+go test ./...
+```
+
+### Probar contra una partida real
+
+Lo que los tests no pueden cubrir es el formato exacto de las respuestas de la
+LCU. Para eso:
+
+1. `go run .\cmd\loltips`
+2. Abrí el cliente de LoL.
+3. Entrá a una partida **de draft o ranked** (ahí es donde más información hay).
+
+El **Practice Tool** es la forma más rápida de llegar a una champ select sin
+esperar matchmaking ni molestar a nadie, pero ojo: no asigna roles y no tiene
+oponentes en esa pantalla, así que no sirve para probar la parte de enemigos.
+
+## Estructura
+
+```
+cmd/loltips/        el ejecutable: flags, reconexión, salida por consola
+internal/lcu/       todo lo que habla con el cliente de LoL
+docs/architecture.md   cómo funciona por dentro
+docs/adr/           por qué está hecho así
+```
+
+Toda la lógica vive en `internal/`, que Go impide importar desde afuera del
+módulo. `cmd/loltips` solo hace *wiring*: si estás agregando lógica ahí,
+probablemente vaya en un paquete de `internal/`.
+
+Leé [docs/architecture.md](docs/architecture.md) antes de tocar `internal/lcu`.
+Tiene las sutilezas que no son obvias leyendo el código, sobre todo cómo se
+resuelve quién pickeó qué.
+
+## Decisiones de diseño
+
+Las decisiones que no son obvias están registradas en
+[docs/adr/](docs/adr/) como *Architecture Decision Records*: qué se decidió, en
+qué contexto y qué consecuencias tiene. Son cortos.
+
+**Si tu cambio contradice un ADR, eso no es un problema** — las decisiones se
+revisan. Lo que pedimos es que lo digas en el PR y que, si se acepta, agregues
+un ADR nuevo que reemplace al viejo (sin borrar el viejo). La idea es que en seis
+meses se pueda entender por qué el código es así, sin tener que arqueologizar el
+historial de git.
+
+Hay una [plantilla](docs/adr/template.md) para copiar.
+
+## Estilo
+
+- `gofmt` manda. No hay discusión de estilo.
+- Los comentarios explican **por qué**, no qué. El qué ya está en el código.
+- Lógica nueva que no sea trivial viene con un test.
+- Nada de dependencias nuevas sin una buena razón, y si la hay, un ADR.
+
+## Seguridad
+
+Si encontrás algo que filtre el token de autenticación del cliente de LoL, que
+mande datos a algún lado sin que el usuario lo sepa, o que permita que algo
+distinto del cliente de LoL se haga pasar por él: abrí un issue o escribí
+directamente. Esas son las tres cosas que más cuidamos — ver
+[0003](docs/adr/0003-verificar-certificado-y-solo-loopback.md) y
+[0004](docs/adr/0004-nunca-loguear-el-token-y-minimo-dato.md).

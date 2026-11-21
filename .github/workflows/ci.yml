@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+          check-latest: true
+
+      - name: gofmt
+        shell: pwsh
+        run: |
+          $sinFormatear = gofmt -l .
+          if ($sinFormatear) {
+            Write-Host "Archivos sin formatear (corre 'gofmt -w .'):"
+            Write-Host $sinFormatear
+            exit 1
+          }
+
+      - name: go vet
+        run: go vet ./...
+
+      - name: go test
+        run: go test ./... -count=1
+
+  portabilidad:
+    # El paquete internal/lcu tiene que seguir compilando fuera de Windows:
+    # es lo que permite correr los tests en cualquier CI. Lo unico especifico
+    # de Windows son las rutas de busqueda del lockfile, que son datos, no APIs.
+    name: Compila en Linux
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+          check-latest: true
+
+      - name: Compilar nativo
+        run: go build ./...
+
+      - name: Compilar cruzado para Windows
+        env:
+          GOOS: windows
+          GOARCH: amd64
+        run: go build ./...

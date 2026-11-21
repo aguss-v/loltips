@@ -1,0 +1,84 @@
+package tips
+
+import (
+	"strings"
+
+	"github.com/aguss-v/loltips/internal/lcu"
+)
+
+// canonicalLanes son los carriles en los que se juega un campeon, para cuando
+// la LCU no da el rol — que es lo normal para el equipo enemigo.
+//
+// **Un solo carril significa certeza**: un Blitzcrank es el support enemigo y
+// no hay nada que deducir. **Varios significa conjetura**: Morgana se juega de
+// support y de mid, asi que se elige el que mas te importa segun tu rol y el
+// tip sale marcado con un "?" en pantalla. Eso es mejor que las dos
+// alternativas: no mostrar nada pierde informacion util, y mostrarlo como
+// certeza es mentir.
+//
+// Cuando exista la inferencia por orden de pick y eliminacion, esos casos se
+// van a resolver de verdad y el "?" va a desaparecer solo.
+//
+// Esta tabla envejece con el meta. Si un tip aparece bajo la relacion
+// equivocada, la correccion probablemente vaya aca.
+//
+// La clave es el alias de Riot en minusculas. Ojo con los que no coinciden con
+// el nombre: Wukong es "MonkeyKing" y Nunu & Willump es "Nunu".
+var canonicalLanes = map[string][]lcu.Position{
+	// Inequivocos
+	"blitzcrank": {lcu.PosSupport},
+	"thresh":     {lcu.PosSupport},
+	"leona":      {lcu.PosSupport},
+	"nautilus":   {lcu.PosSupport},
+	"pyke":       {lcu.PosSupport},
+	"rakan":      {lcu.PosSupport},
+
+	"leesin":  {lcu.PosJungle},
+	"evelynn": {lcu.PosJungle},
+	"amumu":   {lcu.PosJungle},
+	"warwick": {lcu.PosJungle},
+
+	"caitlyn": {lcu.PosBot},
+	"draven":  {lcu.PosBot},
+	"jinx":    {lcu.PosBot},
+	"ashe":    {lcu.PosBot},
+	"twitch":  {lcu.PosBot},
+	"vayne":   {lcu.PosBot},
+
+	"darius":     {lcu.PosTop},
+	"garen":      {lcu.PosTop},
+	"malphite":   {lcu.PosTop},
+	"teemo":      {lcu.PosTop},
+	"chogath":    {lcu.PosTop},
+	"monkeyking": {lcu.PosTop},
+
+	"zed":      {lcu.PosMid},
+	"veigar":   {lcu.PosMid},
+	"annie":    {lcu.PosMid},
+	"katarina": {lcu.PosMid},
+
+	// Ambiguos: se resuelven por relevancia y se muestran como conjetura.
+	"morgana": {lcu.PosSupport, lcu.PosMid},
+	"lux":     {lcu.PosSupport, lcu.PosMid},
+	"yasuo":   {lcu.PosMid, lcu.PosBot},
+}
+
+// lanesFor devuelve los carriles posibles de un campeon, o nil si no lo
+// sabemos.
+func lanesFor(alias string) []lcu.Position {
+	return canonicalLanes[normalizeAlias(alias)]
+}
+
+// normalizeAlias hace que la busqueda no dependa de mayusculas ni de signos.
+// Los alias de la LCU vienen en una forma fija, pero una tabla escrita a mano
+// no deberia romperse por una mayuscula.
+func normalizeAlias(alias string) string {
+	var b strings.Builder
+	b.Grow(len(alias))
+	for _, r := range strings.ToLower(alias) {
+		if (r >= 'a' && r <= 'z') || (r >= '0' && r <= '9') {
+			b.WriteRune(r)
+		}
+	}
+	return b.String()
+}

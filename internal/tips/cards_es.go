@@ -1,0 +1,118 @@
+package tips
+
+// cardsES es la base de fichas en castellano, indexada por el alias de Riot en
+// minusculas.
+//
+// **Esto es una semilla, no la base completa.** El programa funciona con lo que
+// haya: sin ficha no hay tip, y no mostrar nada es un estado aceptable.
+//
+// Al agregar una ficha, tres reglas:
+//
+//  1. Que diga que hacer, no que hace la habilidad.
+//  2. Que sea cierto en varios parches. Un tip que depende del balance de la
+//     semana envejece mal.
+//  3. Que este tambien en cards_en.go, con la misma relacion. Hay un test que
+//     lo verifica.
+//
+// El texto va en castellano correcto, con acentos y enies: estos textos
+// terminan en una UI y en prompts de LLM. El que degrada a ASCII es quien
+// imprime en la consola de Windows, no el dato.
+var cardsES = map[string][]Threat{
+	"blitzcrank": {
+		{On: bot, Text: "No te pares a campo abierto: su gancho es el inicio de casi todas sus muertes. Tené minions o pared entre los dos."},
+		{On: bot, Text: "Si te engancha ya estás en rango de su combo completo: no pelees ese 2v2, alejate."},
+	},
+	"thresh": {
+		{On: bot, Text: "Su gancho se esquiva de costado, pero ojo con lo que sigue: te empuja de vuelta hacia él."},
+		{On: bot, Text: "Su linterna le deja salvar al ADC de un dive: no cantes la muerte hasta que esté lejos."},
+	},
+	"leona": {
+		{On: bot, Text: "Su todo o nada arranca con el aturdimiento. Desde el nivel 2 es el momento más peligroso del carril."},
+	},
+	"nautilus": {
+		{On: bot, Text: "Su gancho lo bloquea cualquier cosa, hasta un minion: no lo esquives, tapalo."},
+	},
+	"pyke": {
+		{Text: "Su ultimate ejecuta: con poca vida no estás en peligro, estás muerto. Volvé antes de lo que te parece."},
+		{On: bot, Text: "Es un support que camina por el río: si desaparece del carril, no está farmeando."},
+	},
+	"rakan": {
+		{On: bot, Text: "Su inicio es a distancia y vuelve solo: aunque lo alejes, no quedó expuesto."},
+	},
+	"morgana": {
+		{On: bot, Text: "Su escudo bloquea el próximo CC: no gastes tu habilidad clave justo contra él."},
+	},
+	"lux": {
+		{On: bot, Text: "Si su primera habilidad te agarra, viene el combo entero: no camines en línea recta."},
+	},
+
+	"leesin": {
+		{On: []Relation{RelJungle}, Text: "Puede gankear desde el nivel 3 y pasa paredes: cuidá los costados del carril temprano."},
+		{On: []Relation{RelJungle}, Text: "Si su primer tiro falla pierde casi todo el combo. Moverse de costado es toda la diferencia."},
+	},
+	"evelynn": {
+		{On: []Relation{RelJungle}, Text: "Desde el nivel 6 es invisible hasta estar encima. Ward de control y no caminar sola."},
+	},
+	"amumu": {
+		{On: []Relation{RelJungle}, Text: "Su inicio es a distancia y lo trae hasta vos: pegado a una pared se lo hacés más fácil."},
+	},
+	"warwick": {
+		{On: []Relation{RelJungle}, Text: "Te detecta con poca vida y corre más rápido hacia vos: con la barra baja no estás a salvo ni lejos."},
+	},
+
+	"caitlyn": {
+		{On: bot, Text: "Tiene el rango más largo del carril: de frente no vas a ganar un cambio de golpes."},
+		{On: bot, Text: "Cuidá dónde pisás: sobre una de sus trampas, el combo que sigue duele mucho más."},
+	},
+	"draven": {
+		{On: bot, Text: "Es muy fuerte temprano, sobre todo en niveles 2 y 3. Jugalo seguro hasta pasar eso."},
+		{On: bot, Text: "Si no junta sus hachas pierde la mitad del daño: pelealo cuando tenga que moverse mal para agarrarlas."},
+	},
+	"jinx": {
+		{On: bot, Text: "Con una muerte cerca se acelera y no para: no pelees a su lado justo cuando acaba de matar a alguien."},
+	},
+	"ashe": {
+		{On: bot, Text: "Su ultimate aturde desde fuera de pantalla y es el inicio de un gank: no te quedes quieto con poca vida."},
+	},
+	"twitch": {
+		{On: bot, Text: "Se vuelve invisible para acercarse: un ward de control en el lugar obvio le arruina el plan."},
+	},
+
+	"darius": {
+		{On: []Relation{RelLane}, Text: "Su sangrado se acumula: a cinco cargas el daño es brutal. Pegá y salí, no pelees largo."},
+		{On: []Relation{RelLane}, Text: "Su tirón te lleva hacia él: si te agarra, ya estás en rango de todo lo que tiene."},
+	},
+	"garen": {
+		{On: []Relation{RelLane}, Text: "Su primer golpe silencia: si te toca, no vas a poder usar nada por unos segundos."},
+		{On: []Relation{RelLane}, Text: "Su ultimate ejecuta con poca vida: no te quedes en el carril pensando que no te alcanza."},
+	},
+	"malphite": {
+		{On: []Relation{RelLane, RelRoamer}, Text: "Desde el nivel 6 su ultimate inicia peleas sin aviso: no se agrupen en línea."},
+	},
+	"teemo": {
+		{On: []Relation{RelLane}, Text: "Su ciegue te deja sin ataques básicos: si vivís de pegar, ese es el problema y no el daño."},
+		{On: []Relation{RelLane, RelLaner}, Text: "Sus hongos son invisibles: un ward de control en el carril te ahorra muertes."},
+	},
+	"chogath": {
+		{On: []Relation{RelLane}, Text: "Su ultimate ejecuta y no lo frena un escudo: con poca vida no te acerques, aunque le ganes el 1v1."},
+	},
+
+	"zed": {
+		{On: []Relation{RelLane, RelRoamer}, Text: "El nivel 6 es el salto: su ultimate más el combo mata de una. Cuidate cuando no sepas dónde está."},
+	},
+	"yasuo": {
+		{On: []Relation{RelLane, RelLaner, RelPartner}, Text: "Su muro bloquea todo lo que vuela: no tires habilidades a distancia contra el muro."},
+	},
+	"veigar": {
+		{On: []Relation{RelLane, RelRoamer}, Text: "Su jaula aturde solo en el borde: si quedás adentro, salir por el lado equivocado es la muerte."},
+	},
+	"annie": {
+		{On: []Relation{RelLane, RelRoamer}, Text: "Cada cuatro habilidades su próximo golpe aturde: mirá ese contador antes de acercarte."},
+	},
+	"katarina": {
+		{On: []Relation{RelLane, RelRoamer}, Text: "Se cura con cada muerte cercana: no peleen alrededor de ella en grupo si está viva."},
+	},
+	"monkeyking": {
+		{On: []Relation{RelLane}, Text: "Deja un clon para engañarte: si parece que se queda quieto, probablemente no sea él."},
+	},
+}

@@ -1,0 +1,80 @@
+# ---------------------------------------------------------------------------
+# Binarios y artefactos de build
+# ---------------------------------------------------------------------------
+/bin/
+/dist/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+coverage.*
+# Ojo: los *.syso de cmd/loltips NO van acá. Son el manifest de Windows
+# compilado como recurso y tienen que estar versionados: sin ellos el panel se
+# ve como Windows 2000. El XML del que salen esta al lado, y CONTRIBUTING.md
+# dice como regenerarlos.
+
+# ---------------------------------------------------------------------------
+# SECRETOS Y CONFIGURACION LOCAL  (nunca versionar)
+# ---------------------------------------------------------------------------
+# Las API keys van al Windows Credential Manager, no a archivos. Estas reglas
+# son la segunda linea de defensa por si algun dia aparece un archivo local.
+.env
+.env.*
+!.env.example
+*.local.yaml
+*.local.yml
+*.local.json
+*.local.toml
+config.local.*
+secrets.*
+*.secret
+*.key
+*.pem
+*.pfx
+# Excepcion: el root CA publico de Riot, que SI va versionado. Es una clave
+# publica, no un secreto, y el binario la necesita embebida para verificar la
+# conexion con el cliente de LoL.
+!internal/lcu/riotgames.pem
+credentials.json
+service-account*.json
+
+# ---------------------------------------------------------------------------
+# Datos locales del usuario (cache de tips, notas personales, DB)
+# ---------------------------------------------------------------------------
+/data/
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# ---------------------------------------------------------------------------
+# Nada derivado del cliente de LoL entra al repo
+# ---------------------------------------------------------------------------
+# El lockfile contiene el token de autenticacion de la LCU. Si alguna vez
+# copiamos uno a la carpeta del proyecto para debuggear, que no se escape.
+lockfile
+*.lockfile
+lcu-dump*.json
+
+# ---------------------------------------------------------------------------
+# Editor / IDE / OS
+# ---------------------------------------------------------------------------
+.vscode/
+.idea/
+*.iml
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# ---------------------------------------------------------------------------
+# Go
+# ---------------------------------------------------------------------------
+vendor/
+go.work
+go.work.sum

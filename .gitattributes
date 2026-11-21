@@ -1,0 +1,16 @@
+# Normalizar los saltos de línea a LF dentro del repositorio.
+#
+# Go, gofmt y el runner de Linux del CI esperan LF, y así el contenido del repo
+# no depende de cómo tenga configurado `core.autocrlf` cada máquina.
+* text=auto eol=lf
+
+# Binarios: que git no los toque nunca.
+#
+# Esto no es precaución genérica: en cmd/loltips/ hay dos .syso versionados, que
+# son el manifest de Windows compilado como recurso. Un .syso con los saltos de
+# línea "normalizados" es un recurso corrupto, y el síntoma sería una ventana
+# que se ve como Windows 2000 sin ninguna pista de por qué.
+*.syso binary
+*.exe  binary
+*.ico  binary
+*.pfx  binary

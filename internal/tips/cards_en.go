@@ -1,0 +1,108 @@
+package tips
+
+// cardsEN is the English card base, keyed by Riot's alias in lowercase.
+//
+// It must stay in sync with cardsES: same champions, same number of cards per
+// champion, same relations. There is a test that fails otherwise.
+//
+// When adding a card, two rules: say what to do rather than what the ability
+// does, and keep it true across patches.
+var cardsEN = map[string][]Threat{
+	"blitzcrank": {
+		{On: bot, Text: "Don't stand in the open: his grab starts nearly every kill he gets. Keep minions or a wall in between."},
+		{On: bot, Text: "If he lands the grab you're already in range of his whole combo: don't take that 2v2, walk away."},
+	},
+	"thresh": {
+		{On: bot, Text: "His hook is dodged sideways, but watch what follows: it drags you back toward him."},
+		{On: bot, Text: "His lantern can save the ADC from a dive: don't count the kill until he's far away."},
+	},
+	"leona": {
+		{On: bot, Text: "Her all-in starts with the stun. From level 2 on, that's the most dangerous moment in lane."},
+	},
+	"nautilus": {
+		{On: bot, Text: "Anything blocks his hook, even a minion: don't dodge it, body-block it."},
+	},
+	"pyke": {
+		{Text: "His ultimate executes: at low health you're not in danger, you're dead. Go back earlier than feels right."},
+		{On: bot, Text: "He's a support who walks the river: if he leaves lane, he isn't farming."},
+	},
+	"rakan": {
+		{On: bot, Text: "His engage is ranged and returns on its own: pushing him away doesn't leave him exposed."},
+	},
+	"morgana": {
+		{On: bot, Text: "Her shield blocks the next CC: don't spend your key ability straight into it."},
+	},
+	"lux": {
+		{On: bot, Text: "If her first ability lands, the whole combo follows: don't walk in a straight line."},
+	},
+
+	"leesin": {
+		{On: []Relation{RelJungle}, Text: "He can gank from level 3 and travels through walls: watch the lane's flanks early."},
+		{On: []Relation{RelJungle}, Text: "If his first shot misses he loses most of the combo. Moving sideways is the whole difference."},
+	},
+	"evelynn": {
+		{On: []Relation{RelJungle}, Text: "From level 6 she's invisible until she's on top of you. Control ward, and don't walk alone."},
+	},
+	"amumu": {
+		{On: []Relation{RelJungle}, Text: "His engage is ranged and pulls him to you: standing against a wall makes it easier for him."},
+	},
+	"warwick": {
+		{On: []Relation{RelJungle}, Text: "He senses low health and runs faster at you: on a low health bar you aren't safe even far away."},
+	},
+
+	"caitlyn": {
+		{On: bot, Text: "She has the longest range in lane: you won't win a straight trade head-on."},
+		{On: bot, Text: "Watch where you step: standing on one of her traps makes the follow-up hurt far more."},
+	},
+	"draven": {
+		{On: bot, Text: "He's very strong early, especially levels 2 and 3. Play it safe until that passes."},
+		{On: bot, Text: "Without catching his axes he loses half his damage: fight him when the catch makes him move badly."},
+	},
+	"jinx": {
+		{On: bot, Text: "A kill nearby makes her unstoppable for a while: don't fight next to her right after she kills someone."},
+	},
+	"ashe": {
+		{On: bot, Text: "Her ultimate stuns from off-screen and starts a gank: don't stand still on low health."},
+	},
+	"twitch": {
+		{On: bot, Text: "He goes invisible to get close: a control ward in the obvious spot ruins the plan."},
+	},
+
+	"darius": {
+		{On: []Relation{RelLane}, Text: "His bleed stacks: at five stacks the damage is brutal. Hit and step out, don't fight long."},
+		{On: []Relation{RelLane}, Text: "His pull drags you to him: once it lands you're in range of everything he has."},
+	},
+	"garen": {
+		{On: []Relation{RelLane}, Text: "His opener silences: if it hits, you can't use anything for a few seconds."},
+		{On: []Relation{RelLane}, Text: "His ultimate executes at low health: don't stay in lane assuming it won't reach you."},
+	},
+	"malphite": {
+		{On: []Relation{RelLane, RelRoamer}, Text: "From level 6 his ultimate starts fights with no warning: don't group up in a line."},
+	},
+	"teemo": {
+		{On: []Relation{RelLane}, Text: "His blind takes away your basic attacks: if you live on attacking, that's the problem, not the damage."},
+		{On: []Relation{RelLane, RelLaner}, Text: "His mushrooms are invisible: a control ward in lane saves you deaths."},
+	},
+	"chogath": {
+		{On: []Relation{RelLane}, Text: "His ultimate executes and a shield won't stop it: at low health don't step up, even if you win the 1v1."},
+	},
+
+	"zed": {
+		{On: []Relation{RelLane, RelRoamer}, Text: "Level 6 is the jump: his ultimate plus the combo kills outright. Be careful when you don't know where he is."},
+	},
+	"yasuo": {
+		{On: []Relation{RelLane, RelLaner, RelPartner}, Text: "His wall blocks anything that flies: don't throw ranged abilities into it."},
+	},
+	"veigar": {
+		{On: []Relation{RelLane, RelRoamer}, Text: "His cage only stuns on the edge: once you're inside, leaving the wrong way is death."},
+	},
+	"annie": {
+		{On: []Relation{RelLane, RelRoamer}, Text: "Every fourth ability makes her next hit stun: check that counter before stepping up."},
+	},
+	"katarina": {
+		{On: []Relation{RelLane, RelRoamer}, Text: "She heals off every nearby death: don't fight around her as a group while she's alive."},
+	},
+	"monkeyking": {
+		{On: []Relation{RelLane}, Text: "He leaves a clone to fool you: if he seems to stand still, that probably isn't him."},
+	},
+}

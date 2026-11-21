@@ -1,0 +1,263 @@
+// Package tips traduce una champ select en consejos concretos.
+//
+// El modelo esta en [ADR 0012]: la unidad de un tip no es el par de campeones
+// sino el par (campeon enemigo, relacion con vos). "Esquiva la Q de Blitzcrank
+// cuando no tengas minions adelante" es el mismo consejo seas Jinx o Caitlyn,
+// asi que los datos se indexan por campeon y relacion, no por matchup.
+//
+// Todo lo que habla de campeones se indexa por el **alias** de Riot
+// ("LeeSin", "MonkeyKing"), nunca por el nombre: el nombre viene en el idioma
+// del cliente y una tabla indexada asi se rompe con el cliente en espaniol.
+//
+// [ADR 0012]: docs/adr/0012-tips-por-relacion-no-por-carril.md
+package tips
+
+import (
+	"github.com/aguss-v/loltips/internal/lcu"
+)
+
+// Relation es el vinculo entre un enemigo y vos, y es lo que decide si un tip
+// aplica: lo que hay que saber de un Blitzcrank cambia segun si lo tenes
+// enfrente en el carril o si esta del otro lado del mapa.
+type Relation string
+
+const (
+	RelNone Relation = ""
+
+	// RelLane es tu rival directo de carril.
+	RelLane Relation = "lane"
+
+	// RelPartner es el acompaniante de tu rival: el support enemigo si sos ADC,
+	// y al reves. En bot el 2v2 es la unidad real.
+	RelPartner Relation = "partner"
+
+	// RelJungle es el jungla enemigo: ganks, dives, invades.
+	RelJungle Relation = "jungle"
+
+	// RelRoamer es un mid o support enemigo que puede rotar a tu carril.
+	RelRoamer Relation = "roamer"
+
+	// RelLaner es un carril enemigo visto desde la jungla: a quien podes
+	// gankear y quien te castiga si invade.
+	RelLaner Relation = "laner"
+)
+
+// Label es la etiqueta corta para mostrar al lado del tip.
+func (r Relation) Label() string {
+	switch r {
+	case RelLane:
+		return "carril"
+	case RelPartner:
+		return "duo"
+	case RelJungle:
+		return "jungla"
+	case RelRoamer:
+		return "rotacion"
+	case RelLaner:
+		return "carril rival"
+	default:
+		return "general"
+	}
+}
+
+// Advice es un tip listo para mostrar.
+type Advice struct {
+	Enemy    string // nombre para mostrar, en el idioma del cliente
+	Relation Relation
+	Text     string
+
+	// Uncertain marca que la relacion es una conjetura: el campeon se juega en
+	// varios carriles y la LCU no dijo cual. Se muestra con un "?" al lado de
+	// la etiqueta, porque mostrarlo como certeza seria mentir.
+	Uncertain bool
+}
+
+// MaxAdvice es cuantos tips se muestran.
+//
+// Es un presupuesto, no un objetivo: diez tips en pantalla durante champ select
+// es lo mismo que ninguno, porque no hay tiempo de leerlos. Seis es lo que
+// permite dos por relacion cuando hay tres relaciones relevantes, que es el
+// caso normal.
+const MaxAdvice = 6
+
+// Advise devuelve los tips que aplican a esta champ select, del mas importante
+// al menos, en el idioma pedido.
+func Advise(v *lcu.ChampSelectView, lang Lang) []Advice {
+	if v == nil {
+		return nil
+	}
+
+	myRole := lcu.PosUnknown
+	mine := Attrs{}
+	if v.You != nil {
+		myRole = v.You.Position
+		mine = attrsFor(v.You.ChampionAlias)
+	}
+
+	// rank convierte el orden de relevancia en algo comparable, y a la vez
+	// filtra: una relacion que no esta en el mapa de mi rol no se muestra.
+	order := relevance(myRole)
+	rank := make(map[Relation]int, len(order))
+	for i, rel := range order {
+		rank[rel] = i
+	}
+
+	byRelation := make(map[Relation][]Advice, len(order))
+	for _, enemy := range v.Enemies {
+		if enemy.ChampionAlias == "" {
+			continue // todavia no sabemos quien es, o no esta en el catalogo
+		}
+
+		relation, uncertain := resolveRelation(myRole, enemy, rank)
+		if _, relevant := rank[relation]; !relevant {
+			continue
+		}
+
+		// Primero las fichas escritas a mano, que son especificas, y despues
+		// lo que se deriva de los atributos. Lo especifico le gana a lo
+		// generico cuando hay que recortar.
+		theirs := attrsFor(enemy.ChampionAlias)
+		texts := threatsFor(lang, enemy.ChampionAlias, relation)
+
+		// Las fichas que se usaron tapan los derivados que dirian lo mismo. Si
+		// no aplico ninguna ficha, los derivados salen completos.
+		var covered Kit
+		if len(texts) > 0 {
+			covered = cardsCover[normalizeAlias(enemy.ChampionAlias)]
+		}
+		texts = append(texts, comparative(lang, mine, theirs, relation, covered)...)
+
+		for _, text := range texts {
+			byRelation[relation] = append(byRelation[relation], Advice{
+				Enemy:     displayName(enemy),
+				Relation:  relation,
+				Text:      text,
+				Uncertain: uncertain,
+			})
+		}
+	}
+
+	// Round-robin entre relaciones: primero un tip de cada una en orden de
+	// prioridad, y recien despues el segundo de las mas importantes.
+	//
+	// Con un presupuesto de cuatro lineas esto es lo que evita que los dos tips
+	// del support enemigo tapen al jungla que te va a gankear. Repartir vence a
+	// ordenar cuando el espacio es chico.
+	var out []Advice
+	for pass := 0; len(out) < MaxAdvice; pass++ {
+		added := false
+		for _, relation := range order {
+			group := byRelation[relation]
+			if pass >= len(group) {
+				continue
+			}
+			out = append(out, group[pass])
+			added = true
+			if len(out) == MaxAdvice {
+				return out
+			}
+		}
+		if !added {
+			break // no queda nada en ninguna relacion
+		}
+	}
+	return out
+}
+
+// relevance es el mapa de relevancia del ADR 0012: a quien hay que mirar segun
+// tu rol, en orden de importancia.
+func relevance(myRole lcu.Position) []Relation {
+	switch myRole {
+	case lcu.PosTop, lcu.PosMid:
+		return []Relation{RelLane, RelJungle, RelRoamer}
+
+	case lcu.PosBot:
+		// El support enemigo PRIMERO, antes que el ADC rival. No es un detalle
+		// de orden: en bot el que te mata en el minuto 2 casi nunca es el ADC.
+		return []Relation{RelPartner, RelLane, RelJungle}
+
+	case lcu.PosSupport:
+		return []Relation{RelLane, RelPartner, RelJungle}
+
+	case lcu.PosJungle:
+		return []Relation{RelJungle, RelRoamer, RelLaner}
+
+	default:
+		// Sin rol propio (ARAM, blind, personalizadas) no hay relaciones que
+		// resolver: solo valen los tips que aplican siempre.
+		return []Relation{RelNone}
+	}
+}
+
+// relationFor decide que es un enemigo respecto de vos.
+func relationFor(myRole, enemyRole lcu.Position) Relation {
+	if myRole == lcu.PosUnknown || enemyRole == lcu.PosUnknown {
+		return RelNone
+	}
+
+	switch {
+	case enemyRole == lcu.PosJungle:
+		// Antes que la igualdad: para un jungla, el jungla enemigo es el jungla
+		// enemigo, no un "rival de carril".
+		return RelJungle
+	case enemyRole == myRole:
+		return RelLane
+	case isBotDuo(myRole, enemyRole):
+		return RelPartner
+	case myRole == lcu.PosJungle:
+		return RelLaner
+	case enemyRole == lcu.PosMid || enemyRole == lcu.PosSupport:
+		return RelRoamer
+	default:
+		return RelNone
+	}
+}
+
+func isBotDuo(a, b lcu.Position) bool {
+	return (a == lcu.PosBot && b == lcu.PosSupport) || (a == lcu.PosSupport && b == lcu.PosBot)
+}
+
+// resolveRelation decide que es un enemigo respecto de vos, y si eso es un
+// dato o una conjetura.
+//
+// Esto es lo que hace que los tips funcionen HOY, sin la inferencia de roles
+// completa: un Blitzcrank solo se juega de support, asi que no hace falta
+// deducir nada para saber que es el support enemigo.
+//
+// Cuando el campeon se juega en varios carriles se elige el que mas te importa
+// segun tu rol —una Morgana enemiga, si vos sos ADC, es mucho mas probable que
+// sea el support que el mid— y se devuelve uncertain para que la pantalla lo
+// muestre con un "?".
+func resolveRelation(myRole lcu.Position, enemy lcu.Slot, rank map[Relation]int) (relation Relation, uncertain bool) {
+	// Si la LCU dio el rol, no hay nada que adivinar.
+	if enemy.Position != lcu.PosUnknown {
+		return relationFor(myRole, enemy.Position), false
+	}
+
+	lanes := lanesFor(enemy.ChampionAlias)
+	switch len(lanes) {
+	case 0:
+		return RelNone, false
+	case 1:
+		return relationFor(myRole, lanes[0]), false
+	}
+
+	best, bestRank := RelNone, len(rank)+1
+	for _, lane := range lanes {
+		candidate := relationFor(myRole, lane)
+		if position, relevant := rank[candidate]; relevant && position < bestRank {
+			best, bestRank = candidate, position
+		}
+	}
+	if best == RelNone {
+		return RelNone, false
+	}
+	return best, true
+}
+
+func displayName(s lcu.Slot) string {
+	if s.ChampionName != "" {
+		return s.ChampionName
+	}
+	return s.ChampionAlias
+}

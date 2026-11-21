@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!--
+  Manifest de la aplicacion. Se compila a un .syso con rsrc y el linker de Go lo
+  embebe en el .exe. Ver CONTRIBUTING.md para regenerarlo.
+
+  Hace tres cosas, y ninguna es decorativa:
+
+  1. Declara la dependencia de Microsoft.Windows.Common-Controls 6.0.0.0, que es
+     lo que hace que los controles se vean como los del Windows actual. Sin
+     esto, el panel usa la version 5 de comctl32 y se ve como Windows 2000.
+
+  2. requestedExecutionLevel asInvoker: LolTips no necesita permisos de
+     administrador y lo dice explicitamente, asi que Windows nunca muestra un
+     cartel de UAC (ver ADR 0008).
+
+  3. dpiAware true: DPI awareness a nivel sistema, que es lo que el panel
+     asume. A proposito NO se declara PerMonitorV2: el codigo calcula el tamanio
+     de la ventana una vez, con el DPI del monitor principal, asi que con
+     per-monitor la ventana quedaria del tamanio equivocado al abrirse en un
+     segundo monitor con otra escala.
+-->
+<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
+  <assemblyIdentity
+      type="win32"
+      name="LolTips"
+      version="1.0.0.0"
+      processorArchitecture="*"/>
+
+  <dependency>
+    <dependentAssembly>
+      <assemblyIdentity
+          type="win32"
+          name="Microsoft.Windows.Common-Controls"
+          version="6.0.0.0"
+          processorArchitecture="*"
+          publicKeyToken="6595b64144ccf1df"
+          language="*"/>
+    </dependentAssembly>
+  </dependency>
+
+  <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3">
+    <security>
+      <requestedPrivileges>
+        <requestedExecutionLevel level="asInvoker" uiAccess="false"/>
+      </requestedPrivileges>
+    </security>
+  </trustInfo>
+
+  <application xmlns="urn:schemas-microsoft-com:asm.v3">
+    <windowsSettings>
+      <dpiAware xmlns="http://schemas.microsoft.com/SMI/2005/WindowsSettings">true</dpiAware>
+      <longPathAware xmlns="http://schemas.microsoft.com/SMI/2016/WindowsSettings">true</longPathAware>
+    </windowsSettings>
+  </application>
+
+  <compatibility xmlns="urn:schemas-microsoft-com:compatibility.v1">
+    <application>
+      <!-- Windows 10 y 11. Sin esto, las APIs de version reportan Windows 8. -->
+      <supportedOS Id="{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}"/>
+    </application>
+  </compatibility>
+</assembly>
