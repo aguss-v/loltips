@@ -10,22 +10,29 @@ minutes. Free, open source and lightweight.
 > small window next to the client. What's missing: the tip database covers
 > around thirty champions so far.
 
-> **Note on language.** The tips come in **English or Spanish**, following your
-> League client's language. The rest of the interface — menus, buttons, the
-> settings panel — is still in Spanish only.
+> **Note on language.** LolTips speaks **English and Spanish**, following your
+> League client. You can also force one in the settings.
 
 ---
 
 ## Install
 
-There's no installer and you don't need one. It's **a single file**:
+Both ways get you the same program. Pick one.
+
+**A single file (recommended).** No installation at all:
 
 1. Go to [the downloads page](https://github.com/aguss-v/loltips/releases/latest).
 2. Download `loltips.exe`.
 3. Put it wherever you like (the Desktop is fine) and double-click it.
 
-That's it. Nothing gets installed, it doesn't touch the Windows registry and it
-doesn't need administrator rights. To uninstall, delete the file.
+Nothing gets installed, it doesn't touch the Windows registry and it doesn't
+need administrator rights. To uninstall, delete the file.
+
+**With an installer**, if you'd rather have shortcuts. Download
+`loltips-setup-<version>.exe` from the same page and run it. It doesn't ask for
+administrator rights either: it installs for your user only, adds a Start Menu
+shortcut and shows up in *Add or remove programs*. Uninstalling leaves your
+settings and your API key alone — those are removed from the settings panel.
 
 > **Windows will warn you that it doesn't recognize the app.** That's normal:
 > the warning shows up for any program that isn't signed with a paid
@@ -45,7 +52,7 @@ The window **doesn't steal focus**: it shows up without interrupting you while
 you're picking. And the tips **don't disappear when the game starts**: they stay
 through the loading screen, which is exactly when you have time to read them. If
 you closed the window and want it back, right-click the tray icon →
-*Ver los tips*.
+*Show the tips*.
 
 That same menu has the settings and the quit option.
 
@@ -58,22 +65,21 @@ anything (around 15 MB of memory).
 .\loltips.exe -console
 ```
 
-This runs it in the foreground and prints the full table with both teams. The
-labels are in Spanish, as noted above:
+This runs it in the foreground and prints the full table with both teams:
 
 ```
 ========================================================================
- CHAMP SELECT - Ranked Solo/Duo (Summoner's Rift) - BAN_PICK - quedan 24s
+ CHAMP SELECT - Ranked Solo/Duo (Summoner's Rift) - BAN_PICK - 24s left
 ========================================================================
-  ROL  TU EQUIPO             ENEMIGO             ROL
-  ---  ---------             -------             ---
-  TOP  Darius                Garen               ?
-  JGL  Amumu                 Lee Sin             ?
-  MID  Zed                   Veigar              ?
-  BOT  Jinx (hover)  <- VOS  Caitlyn             ?
-  SUP  Thresh                Blitzcrank (hover)  ?
+  ROLE  YOUR TEAM             ENEMY               ROLE
+  ----  ---------             -----               ----
+  TOP   Darius                Garen               ?
+  JGL   Amumu                 Lee Sin             ?
+  MID   Zed                   Veigar              ?
+  BOT   Jinx (hover)  <- YOU  Caitlyn             ?
+  SUP   Thresh                Blitzcrank (hover)  ?
 
-  Vos: Jinx (hover) en BOT
+  You: Jinx (hover) in BOT
 
   TIPS
   [duo] Blitzcrank: Don't stand in the open: his grab starts nearly every
@@ -123,8 +129,14 @@ them. Never your name or anyone else's: LolTips doesn't even load those into
 memory. You can also use a local model (Ollama or LM Studio), which sends
 nothing out.
 
-The settings panel has a **Probar** ("Test") button: it makes a real call and
-shows you the tip it got back, so you know it works before you're in a game.
+The settings panel has a **Test** button: it makes a real call, so you know the
+connection works before you're in a game.
+
+**What language is it in?**
+English or Spanish, picked automatically: whatever your League client uses, or
+your Windows language if it can't tell. The settings panel has a *Language*
+box if you want to force one — handy if you play in one language and read in
+another.
 
 **Does it work with the game in fullscreen?**
 LolTips watches the *champion select screen*, which is part of the client, not
@@ -150,7 +162,7 @@ Make sure the client is open and logged in. LolTips retries every 3 seconds, so
 there's no need to restart it. The icon always says what it's doing: waiting,
 connected, or which part of the game you're in.
 
-**It says `lockfile obsoleto` (stale lockfile).**
+**It says the lockfile is stale.**
 This happens when the League client was closed abruptly last time. Open the
 client again and it fixes itself.
 
@@ -161,9 +173,9 @@ Point it at the folder yourself. Open the settings panel:
 .\loltips.exe -config
 ```
 
-There's a *Buscar...* ("Browse") button to pick the folder that contains
-`LeagueClient.exe`, and a *Detectar* ("Detect") one in case it can find it on
-its own. It gets saved, so you only do this once.
+There's a *Browse...* button to pick the folder that contains
+`LeagueClient.exe`, and a *Detect* one in case it can find it on its own. It
+gets saved, so you only do this once.
 
 If you prefer the terminal, `.\loltips.exe -paths` lists everywhere it looked,
 and you can also pass the folder through an environment variable:
@@ -196,9 +208,10 @@ happened and what the program said. That's enough.
 - [x] Tips based on the whole enemy composition, not just your lane opponent
 - [x] Tips rewritten by AI, with your choice of provider (including a local one)
 - [x] Compact window beside the client, never on top of the game
+- [x] Full interface in English and Spanish, following your League client
+- [x] Optional installer, for whoever prefers one
 - [ ] Grow the tip database (there's a seed of champions today)
 - [ ] Infer roles for champions played in several lanes
-- [ ] Translate the interface to English
 - [ ] Your own notes per matchup
 
 ## For developers

@@ -1,7 +1,9 @@
 name: Release
 
-# Publica un unico .exe por arquitectura cuando se empuja un tag v*.
+# Publica un .exe por arquitectura cuando se empuja un tag v*, y ademas un
+# instalador para quien prefiera uno.
 # Ver docs/adr/0008-distribuir-un-solo-exe-sin-instalador.md
+#     docs/adr/0016-instalador-opcional-sin-reemplazar-el-exe.md
 #
 #   git tag v0.1.0 && git push origin v0.1.0
 
@@ -54,6 +56,15 @@ jobs:
       - name: Checksums
         run: cd dist && sha256sum *.exe | tee SHA256SUMS.txt
 
+      # El instalador se arma en otro job, con Windows. Que use ESTE binario y
+      # no uno recompilado es lo que hace que el checksum publicado valga
+      # tambien para lo que hay adentro del instalador.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: binarios
+          path: dist/loltips.exe
+          retention-days: 1
+
       - name: Publicar release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -64,3 +75,34 @@ jobs:
             dist/loltips.exe \
             dist/loltips-arm64.exe \
             dist/SHA256SUMS.txt
+
+  instalador:
+    name: Armar y publicar el instalador
+    needs: release
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: binarios
+          path: bin
+
+      # Las imagenes de GitHub no garantizan traer Inno Setup, asi que lo
+      # instalamos solo si falta: si algun dia viene, este paso no cuesta nada.
+      - name: Inno Setup
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          "ISCC=$iscc" >> $env:GITHUB_ENV
+
+      - name: Compilar el instalador
+        run: |
+          $version = "${{ github.ref_name }}".TrimStart("v")
+          & "$env:ISCC" /DAppVersion=$version installer\loltips.iss
+          Get-ChildItem bin\loltips-setup-*.exe
+
+      - name: Publicar el instalador
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.ref_name }}" (Get-ChildItem bin\loltips-setup-*.exe).FullName

@@ -94,6 +94,54 @@ Para verificar que el manifest está surtiendo efecto, mirá de dónde carga
 `comctl32.dll` el proceso: tiene que ser de `C:\WINDOWS\WinSxS\...common-controls_...6.0...`
 y no de `System32`.
 
+### Textos en los dos idiomas
+
+Todo lo que ve el usuario pasa por `ui.T`, con las dos versiones escritas ahí
+mismo ([ADR 0015](docs/adr/0015-dos-textos-por-cadena-en-vez-de-catalogo.md)):
+
+```go
+p.button(ui.T("Guardar", "Save"), ...)
+```
+
+No hay catálogo ni ids: si agregás una pantalla, escribís el texto dos veces y
+listo. El idioma lo fija `ui.SetLang` desde `main`, con el mismo valor que se le
+pasa al motor de tips, así que la interfaz y los tips nunca hablan idiomas
+distintos.
+
+Dos cosas para tener en cuenta:
+
+- **En los tests hay que ponerlo a mano.** `printView` recibe el idioma de los
+  tips por parámetro, pero el de su propia tabla sale del global. En
+  `cmd/loltips/main_test.go` está el helper `enEspaniol(t)`.
+- **Lo que lee quien desarrolla no se traduce**: el detalle de por qué falló
+  cada lockfile, los errores internos. Ahí el castellano está bien.
+
+Para probar la interfaz en inglés sin cambiar el idioma de Windows, poné
+`"language": "en"` en `%APPDATA%\LolTips\config.json`, o elegilo en el panel.
+
+### El instalador
+
+Es **opcional**: el camino principal sigue siendo el `.exe` suelto
+([ADR 0016](docs/adr/0016-instalador-opcional-sin-reemplazar-el-exe.md)). Se
+arma con [Inno Setup 6](https://jrsoftware.org/isdl.php)
+(`winget install JRSoftware.InnoSetup`), a partir del binario ya compilado:
+
+```powershell
+go build -ldflags "-H=windowsgui" -o bin\loltips.exe .\cmd\loltips
+& "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" /DAppVersion=0.1.0 installer\loltips.iss
+```
+
+Queda en `bin\loltips-setup-0.1.0.exe`. Para probarlo sin clicks:
+
+```powershell
+.\bin\loltips-setup-0.1.0.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+& "$env:LOCALAPPDATA\Programs\LolTips\unins000.exe" /VERYSILENT /SUPPRESSMSGBOXES
+```
+
+Lo que hay que verificar después de desinstalar: que no quede la carpeta, ni el
+acceso directo, ni la entrada en *Agregar o quitar programas*, y que **sí** siga
+estando `%APPDATA%\LolTips\config.json`.
+
 ## Tests
 
 ```powershell

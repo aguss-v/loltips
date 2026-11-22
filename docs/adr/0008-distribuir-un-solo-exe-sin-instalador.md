@@ -1,7 +1,10 @@
 # 0008. Distribuir un solo .exe, sin instalador
 
-- **Estado:** Aceptada
+- **Estado:** Aceptada, ampliada por [0016](0016-instalador-opcional-sin-reemplazar-el-exe.md)
 - **Fecha:** 2026-11-21
+
+> El 0016 agrega un instalador **como opción adicional**. Lo que dice este
+> documento sigue valiendo: el camino principal es el `.exe` suelto.
 
 ## Contexto
 
