@@ -131,15 +131,15 @@ func DefaultModelFor(providerID string) string {
 	return ""
 }
 
-// Probe hace una llamada minima para verificar que el proveedor contesta.
+// Probe verifica que el proveedor contesta, haciendo una llamada de verdad y
+// recorriendo la cadena entera: la key, el modelo, el pedido y el parseo.
 //
-// Devuelve el modelo que se uso y la linea que escribio, no un "ok": que el
-// usuario vea un tip reescrito de verdad es la unica prueba de que la cadena
-// entera funciona, desde la key hasta el parseo de la respuesta.
-func Probe(ctx context.Context, settings config.Settings, key string) (model, text string, err error) {
+// Devuelve solo el error. Al panel le alcanza con saber si funciona o no, y lo
+// demas —que modelo contesto, que escribio— es ruido para quien no desarrolla.
+func Probe(ctx context.Context, settings config.Settings, key string) error {
 	rewriter, err := NewWithKey(settings, key)
 	if err != nil {
-		return "", "", err
+		return err
 	}
 
 	req := Request{
@@ -155,12 +155,12 @@ func Probe(ctx context.Context, settings config.Settings, key string) (model, te
 
 	lines, err := rewriter.Rewrite(ctx, req)
 	if err != nil {
-		return rewriter.Name(), "", err
+		return err
 	}
 	if len(lines) == 0 {
-		return rewriter.Name(), "", errors.New("llm: el proveedor contesto pero no escribio nada")
+		return errors.New("llm: el proveedor contesto pero no escribio nada")
 	}
-	return rewriter.Name(), lines[0], nil
+	return nil
 }
 
 // FactsFrom es un helper para que quien llama no tenga que armar los Facts a

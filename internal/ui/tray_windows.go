@@ -269,14 +269,16 @@ func (t *trayIcon) showMenu() {
 	}
 	defer procDestroyMenu.Call(menu)
 
+	// El menu se arma en cada clic, asi que un cambio de idioma se ve sin
+	// reiniciar nada.
 	procAppendMenu.Call(menu, mfString, idMenuTips,
-		uintptr(unsafe.Pointer(utf16Ptr("Ver los tips"))))
+		uintptr(unsafe.Pointer(utf16Ptr(T("Ver los tips", "Show the tips")))))
 	procAppendMenu.Call(menu, mfSeparator, 0, 0)
 	procAppendMenu.Call(menu, mfString, idMenuSettings,
-		uintptr(unsafe.Pointer(utf16Ptr("Configuración..."))))
+		uintptr(unsafe.Pointer(utf16Ptr(T("Configuración...", "Settings...")))))
 	procAppendMenu.Call(menu, mfSeparator, 0, 0)
 	procAppendMenu.Call(menu, mfString, idMenuQuit,
-		uintptr(unsafe.Pointer(utf16Ptr("Salir"))))
+		uintptr(unsafe.Pointer(utf16Ptr(T("Salir", "Quit")))))
 
 	var point struct{ X, Y int32 }
 	procGetCursorPos.Call(uintptr(unsafe.Pointer(&point)))
@@ -298,7 +300,8 @@ func (t *trayIcon) openSettings() {
 		procMessageBox.Call(
 			uintptr(t.hwnd),
 			uintptr(unsafe.Pointer(utf16Ptr(err.Error()))),
-			uintptr(unsafe.Pointer(utf16Ptr("No se pudo abrir la configuración"))),
+			uintptr(unsafe.Pointer(utf16Ptr(T("No se pudo abrir la configuración",
+				"Couldn't open the settings")))),
 			mbIconError,
 		)
 	}

@@ -65,6 +65,11 @@ func main() {
 		fmt.Fprintf(os.Stderr, "aviso: %v\n", err)
 	}
 
+	// El idioma de la interfaz, antes de que haya algo que mostrar. Al conectar
+	// se vuelve a resolver con el idioma del cliente de LoL, que es el que mas
+	// sabe; esto es lo que se puede saber sin el cliente abierto.
+	ui.SetLang(string(tips.ResolveLang(settings.Language, tips.SystemLanguage())))
+
 	if *showPaths {
 		printLockfilePaths(os.Stdout, settings.LeagueDir)
 		return
@@ -85,19 +90,28 @@ func main() {
 		// verificacion apagada, LolTips no puede distinguir al cliente de LoL
 		// de cualquier otro proceso que haya tomado ese puerto, y le manda el
 		// token de la LCU igual.
-		const aviso = "Sin la verificacion del certificado, LolTips no puede saber si del otro lado " +
-			"esta el cliente de LoL o cualquier otro programa de tu PC que haya tomado ese puerto, " +
-			"y le manda el token de la LCU igual. Quien reciba ese token puede usar tu cuenta desde " +
-			"el cliente mientras lo tengas abierto.\n\n" +
-			"Usalo solo si Riot cambio su certificado y LolTips dejo de conectar.\n" +
-			"La conexion sigue restringida a 127.0.0.1."
+		aviso := ui.T(
+			"Sin la verificacion del certificado, LolTips no puede saber si del otro lado "+
+				"esta el cliente de LoL o cualquier otro programa de tu PC que haya tomado ese puerto, "+
+				"y le manda el token de la LCU igual. Quien reciba ese token puede usar tu cuenta desde "+
+				"el cliente mientras lo tengas abierto.\n\n"+
+				"Usalo solo si Riot cambio su certificado y LolTips dejo de conectar.\n"+
+				"La conexion sigue restringida a 127.0.0.1.",
+			"Without certificate verification, LolTips can't tell whether the other end is the "+
+				"League client or any other program on your PC that took that port, and it sends "+
+				"the LCU token anyway. Whoever receives that token can use your account from the "+
+				"client while you have it open.\n\n"+
+				"Only use it if Riot changed their certificate and LolTips stopped connecting.\n"+
+				"The connection is still restricted to 127.0.0.1.")
 
-		fmt.Println("AVISO: -skip-cert-check desactiva la verificacion del certificado.")
+		fmt.Println(ui.T("AVISO: -skip-cert-check desactiva la verificacion del certificado.",
+			"WARNING: -skip-cert-check turns off certificate verification."))
 		fmt.Println(aviso)
 		// Sin consola ese aviso no se ve en ningun lado, y es justo el que no
 		// puede pasar desapercibido.
 		if !hasConsole {
-			ui.ShowWarning("LolTips: verificación de certificado desactivada", aviso)
+			ui.ShowWarning(ui.T("LolTips: verificación de certificado desactivada",
+				"LolTips: certificate verification is off"), aviso)
 		}
 	}
 
@@ -120,11 +134,11 @@ func main() {
 
 	switch {
 	case err == nil, errors.Is(err, context.Canceled):
-		fmt.Println("\nChau.")
+		fmt.Println(ui.T("\nChau.", "\nBye."))
 	default:
 		fmt.Fprintf(os.Stderr, "error: %v\n", err)
 		if !hasConsole {
-			ui.ShowError("LolTips no pudo arrancar", err.Error())
+			ui.ShowError(ui.T("LolTips no pudo arrancar", "LolTips couldn't start"), err.Error())
 		}
 		os.Exit(1)
 	}
@@ -162,7 +176,8 @@ func connect(ctx context.Context, leagueDir string, opts []lcu.Option) (*lcu.Cli
 			// Credentials lo redacta, pero igual elegimos explicitamente que
 			// mostrar.
 			fmt.Printf("Conectado a la LCU en 127.0.0.1:%d  (lockfile: %s)\n", creds.Port, creds.LockfilePath)
-			ui.SetTrayStatus("LolTips - conectado al cliente de LoL")
+			ui.SetTrayStatus(ui.T("LolTips - conectado al cliente de LoL",
+				"LolTips - connected to the League client"))
 			return client, nil
 		}
 		// Ctrl+C no es un candidato fallido: hay que salir ya.
@@ -212,15 +227,17 @@ func runOnce(ctx context.Context, settings config.Settings, opts []lcu.Option) e
 		return err
 	}
 	lang := resolveLang(ctx, client, settings)
+	ui.SetLang(string(lang))
 
 	phase, err := client.GameflowPhase(ctx)
 	if err != nil {
 		return err
 	}
-	fmt.Printf("Fase actual: %s\n", phase)
+	fmt.Printf(ui.T("Fase actual: %s\n", "Current phase: %s\n"), phase)
 
 	if phase != lcu.PhaseChampSelect {
-		fmt.Println("No estas en champ select; no hay campeones para mostrar.")
+		fmt.Println(ui.T("No estas en champ select; no hay campeones para mostrar.",
+			"You're not in champion select; there are no champions to show."))
 		return nil
 	}
 
@@ -281,10 +298,10 @@ func runForever(ctx context.Context, cfg lcu.WatchConfig, settings config.Settin
 
 	if rewriter, err := llm.New(settings); err == nil {
 		upgrader.client = rewriter
-		fmt.Printf("Tips con IA: %s\n", rewriter.Name())
+		fmt.Printf(ui.T("Tips con IA: %s\n", "AI tips: %s\n"), rewriter.Name())
 	} else if !errors.Is(err, llm.ErrNoProvider) {
 		// Una key ilegible si merece un aviso; que no haya proveedor, no.
-		fmt.Printf("Tips con IA desactivados: %v\n", err)
+		fmt.Printf(ui.T("Tips con IA desactivados: %v\n", "AI tips are off: %v\n"), err)
 	}
 
 	for {
@@ -300,8 +317,10 @@ func runForever(ctx context.Context, cfg lcu.WatchConfig, settings config.Settin
 			if !warned {
 				// Solo una vez: si el cliente esta cerrado no tiene sentido
 				// escribir la misma linea cada 3 segundos.
-				fmt.Printf("Esperando el cliente de LoL... (%v)\n", err)
-				ui.SetTrayStatus("LolTips - esperando el cliente de LoL")
+				fmt.Printf(ui.T("Esperando el cliente de LoL... (%v)\n",
+					"Waiting for the League client... (%v)\n"), err)
+				ui.SetTrayStatus(ui.T("LolTips - esperando el cliente de LoL",
+					"LolTips - waiting for the League client"))
 				warned = true
 			}
 			if !sleepCtx(ctx, retryDelay) {
@@ -311,6 +330,10 @@ func runForever(ctx context.Context, cfg lcu.WatchConfig, settings config.Settin
 		}
 		warned = false
 		lang := resolveLang(ctx, client, settings)
+		// Ahora que hay cliente, la interfaz habla el mismo idioma que los
+		// tips: si alguien juega en ingles con Windows en castellano, el
+		// idioma que importa es el del juego que esta mirando.
+		ui.SetLang(string(lang))
 
 		handlers := lcu.Handlers{
 			OnPhase: func(prev, curr lcu.GameflowPhase) {
@@ -341,7 +364,7 @@ func runForever(ctx context.Context, cfg lcu.WatchConfig, settings config.Settin
 				upgrader.schedule(llmRequest(v, lang, advice), func(lines []string) {
 					mejorados := withLines(advice, lines)
 					ui.ShowTips(windowTitleFor(v), entriesFrom(mejorados))
-					printTips(os.Stdout, "TIPS (reescritos con IA)", mejorados)
+					printTips(os.Stdout, ui.T("TIPS (reescritos con IA)", "TIPS (rewritten by AI)"), mejorados)
 				})
 			},
 			OnChampSelectEnd: func() {
@@ -352,7 +375,8 @@ func runForever(ctx context.Context, cfg lcu.WatchConfig, settings config.Settin
 				// que conservar.
 				if !gameRunning(currentPhase) {
 					fmt.Println("Selección cancelada.")
-					ui.SetTrayStatus("LolTips - esperando la próxima partida")
+					ui.SetTrayStatus(ui.T("LolTips - esperando la próxima partida",
+						"LolTips - waiting for the next game"))
 					last = nil
 					return
 				}
@@ -399,6 +423,12 @@ func runTray(ctx context.Context, cfg lcu.WatchConfig, settings config.Settings,
 		// Se llama desde el hilo de la UI, asi que no puede bloquear: si
 		// bloqueara, se congelaria la ventana que acaba de guardar.
 		OnSettingsChanged: func(s config.Settings) {
+			// SetLang es un store atomico, asi que no bloquea el hilo de la
+			// UI. Sin el idioma del cliente de LoL, que se resuelve recien al
+			// reconectar: lo que importa es que el panel que acaba de guardar
+			// se reabra ya traducido.
+			ui.SetLang(string(tips.ResolveLang(s.Language, tips.SystemLanguage())))
+
 			go func() {
 				select {
 				case reload <- s:
@@ -440,7 +470,8 @@ func superviseWatcher(ctx context.Context, cfg lcu.WatchConfig, settings config.
 			settings = nuevas
 			cancel()
 			<-done // que termine de cortar antes de arrancar el siguiente
-			ui.SetTrayStatus("LolTips - aplicando la configuración nueva")
+			ui.SetTrayStatus(ui.T("LolTips - aplicando la configuración nueva",
+				"LolTips - applying the new settings"))
 		}
 	}
 }
@@ -474,7 +505,7 @@ func printView(w io.Writer, v *lcu.ChampSelectView, lang tips.Lang) {
 		title += " - " + v.TimerPhase
 	}
 	if v.TimeLeft > 0 {
-		title += fmt.Sprintf(" - quedan %ds", int(v.TimeLeft.Seconds()))
+		title += fmt.Sprintf(ui.T(" - quedan %ds", " - %ds left"), int(v.TimeLeft.Seconds()))
 	}
 
 	fmt.Fprintln(w)
@@ -483,8 +514,8 @@ func printView(w io.Writer, v *lcu.ChampSelectView, lang tips.Lang) {
 	fmt.Fprintln(w, strings.Repeat("=", consoleWidth))
 
 	tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
-	fmt.Fprintln(tw, "  ROL\tTU EQUIPO\t\tENEMIGO\tROL")
-	fmt.Fprintln(tw, "  ---\t---------\t\t-------\t---")
+	fmt.Fprintln(tw, ui.T("  ROL\tTU EQUIPO\t\tENEMIGO\tROL", "  ROLE\tYOUR TEAM\t\tENEMY\tROLE"))
+	fmt.Fprintln(tw, ui.T("  ---\t---------\t\t-------\t---", "  ----\t---------\t\t-----\t----"))
 
 	rows := max(len(v.Allies), len(v.Enemies))
 
@@ -494,7 +525,7 @@ func printView(w io.Writer, v *lcu.ChampSelectView, lang tips.Lang) {
 			a := v.Allies[i]
 			allyRole, allyName = a.Position.Short(), asciiFold(a.Display())
 			if a.IsLocalPlayer {
-				mark = "<- VOS"
+				mark = ui.T("<- VOS", "<- YOU")
 			}
 		}
 		enemyRole, enemyName := "", "-"
@@ -507,7 +538,8 @@ func printView(w io.Writer, v *lcu.ChampSelectView, lang tips.Lang) {
 	tw.Flush()
 
 	if v.You != nil && v.You.Known() {
-		fmt.Fprintf(w, "\n  Vos: %s en %s\n", asciiFold(v.You.Display()), v.You.Position.Short())
+		fmt.Fprintf(w, ui.T("\n  Vos: %s en %s\n", "\n  You: %s in %s\n"),
+			asciiFold(v.You.Display()), v.You.Position.Short())
 	}
 
 	printTips(w, "TIPS", tips.Advise(v, lang))
@@ -515,13 +547,17 @@ func printView(w io.Writer, v *lcu.ChampSelectView, lang tips.Lang) {
 	// Avisos segun el modo, para que lo que falta no parezca un bug.
 	switch {
 	case !v.RolesAssigned:
-		fmt.Fprintln(w, "  Nota: esta partida no asigna roles (personalizada, Practice Tool, ARAM o blind).")
+		fmt.Fprintln(w, ui.T("  Nota: esta partida no asigna roles (personalizada, Practice Tool, ARAM o blind).",
+			"  Note: this mode doesn't assign roles (custom, Practice Tool, ARAM or blind pick)."))
 	default:
-		fmt.Fprintln(w, "  Nota: la LCU no revela los roles del equipo enemigo.")
+		fmt.Fprintln(w, ui.T("  Nota: la LCU no revela los roles del equipo enemigo.",
+			"  Note: the LCU doesn't reveal the enemy team's roles."))
 	}
 	if len(v.Enemies) == 0 {
-		fmt.Fprintln(w, "  Nota: todavia no hay oponentes en esta pantalla; en Practice Tool y partidas")
-		fmt.Fprintln(w, "        con bots se agregan al entrar a la partida.")
+		fmt.Fprintln(w, ui.T("  Nota: todavia no hay oponentes en esta pantalla; en Practice Tool y partidas",
+			"  Note: there are no opponents on this screen yet; in Practice Tool and bot"))
+		fmt.Fprintln(w, ui.T("        con bots se agregan al entrar a la partida.",
+			"        games they're added once the game starts."))
 	}
 }
 
@@ -589,7 +625,7 @@ func tipsWindowContent(v *lcu.ChampSelectView, lang tips.Lang) (string, []ui.Tip
 func windowTitleFor(v *lcu.ChampSelectView) string {
 	var title string
 	if v != nil && v.You != nil && v.You.Known() {
-		title = v.You.Display() + " en " + v.You.Position.Short()
+		title = v.You.Display() + ui.T(" en ", " in ") + v.You.Position.Short()
 	}
 	if v != nil && v.Mode.Label != "" {
 		if title != "" {
@@ -744,7 +780,7 @@ func withLines(advice []tips.Advice, lines []string) []tips.Advice {
 // admite 127 caracteres y ningun salto de linea.
 func trayLine(v *lcu.ChampSelectView) string {
 	if v != nil && v.You != nil && v.You.Known() {
-		return "LolTips - champ select, vos: " + v.You.Display()
+		return ui.T("LolTips - champ select, vos: ", "LolTips - champ select, you: ") + v.You.Display()
 	}
 	return "LolTips - champ select"
 }

@@ -244,8 +244,10 @@ func windowTitle(title string) string {
 // necesitan \r\n: con \n solo, todo sale en una linea.
 func tipsText(entries []TipEntry) string {
 	if len(entries) == 0 {
-		return "Todavía no hay tips.\r\n\r\n" +
-			"Entrá a una selección de campeones y aparecen acá."
+		return T("Todavía no hay tips.\r\n\r\n"+
+			"Entrá a una selección de campeones y aparecen acá.",
+			"No tips yet.\r\n\r\n"+
+				"Join a champion select and they show up here.")
 	}
 
 	var b strings.Builder

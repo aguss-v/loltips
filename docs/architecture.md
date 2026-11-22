@@ -490,6 +490,19 @@ la cadena sigue sin romperse.
 Los textos derivados salen de plantillas (`lang.go`), así que agregar un idioma
 cuesta traducir unas veinte frases más un archivo de fichas — no la base entera.
 
+**La interfaz usa el mismo idioma, por otro camino.** `main` llama a
+`ui.SetLang` con el valor que resolvió `ResolveLang`: una vez al arrancar (sin
+el cliente, que puede no estar abierto), otra al conectar —ahí ya pesa el idioma
+del cliente— y otra al guardar el panel. Los textos de la interfaz no salen de
+un catálogo sino de llamadas `ui.T("...", "...")` con las dos versiones en el
+lugar donde se usan ([ADR 0015](adr/0015-dos-textos-por-cadena-en-vez-de-catalogo.md)).
+
+El idioma de la interfaz es estado global del paquete `ui` y no un parámetro,
+porque un `WndProc` lo llama Windows sin contexto propio. La consecuencia a
+tener presente: `printView` recibe el idioma de los tips por parámetro pero el
+de su tabla del global. En producción los fija el mismo valor; en un test hay
+que ponerlo a mano.
+
 ### Las fichas son datos escritos a mano
 
 `cards.go` es una **semilla**, no la base completa. El programa funciona con lo
@@ -571,11 +584,17 @@ lista" habría intentado pedirle un chat a un modelo de embeddings.
 
 ### El botón Probar
 
-Hace una llamada de verdad con la configuración que está en pantalla y muestra
-**el tip que devolvió el modelo**, no un "ok" que no prueba nada. Usa la key
-escrita en el campo y, si está vacío, la que ya estaba guardada: así se puede
-probar una key antes de guardarla, que es el orden en que uno quiere hacer las
-cosas.
+Hace una llamada de verdad con la configuración que está en pantalla, y
+recorre la cadena entera: la key, el descubrimiento del modelo, el pedido y el
+parseo de la respuesta. Usa la key escrita en el campo y, si está vacío, la que
+ya estaba guardada: así se puede probar una key antes de guardarla, que es el
+orden en que uno quiere hacer las cosas.
+
+**Muestra solo si funciona o no**, y el error cuando no. Antes mostraba el
+modelo que contestó y el tip que escribió, con el argumento de que ver un tip
+de verdad es la única prueba real; en la práctica es información de desarrollo
+y el usuario solo necesita saber si puede seguir. Por eso `llm.Probe` devuelve
+nada más que un `error`.
 
 Mientras dura la llamada la ventana se queda quieta, y es deliberado: la
 alternativa es marshalar el resultado al hilo de la UI desde otra goroutine, y

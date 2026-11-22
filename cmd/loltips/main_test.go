@@ -9,6 +9,7 @@ import (
 
 	"github.com/aguss-v/loltips/internal/lcu"
 	"github.com/aguss-v/loltips/internal/tips"
+	"github.com/aguss-v/loltips/internal/ui"
 )
 
 // vistaDePrueba arma una champ select completa: sos Jinx en bot, con un
@@ -39,7 +40,21 @@ func vistaDePrueba() *lcu.ChampSelectView {
 	return view
 }
 
+// enEspaniol pone la interfaz en castellano para el test que sigue.
+//
+// Hace falta porque los textos de la tabla salen de ui.T, que lee un idioma
+// global, y no del parametro lang de printView: ese parametro es el de los
+// tips. En produccion no pueden separarse —main llama a ui.SetLang con el
+// mismo valor que le pasa a printView— pero un test arranca sin nada puesto.
+func enEspaniol(t *testing.T) {
+	t.Helper()
+	ui.SetLang("es")
+	t.Cleanup(func() { ui.SetLang("en") })
+}
+
 func TestPrintViewMuestraLosTips(t *testing.T) {
+	enEspaniol(t)
+
 	var buf bytes.Buffer
 	printView(&buf, vistaDePrueba(), tips.ES)
 	salida := buf.String()
@@ -65,6 +80,8 @@ func TestPrintViewMuestraLosTips(t *testing.T) {
 // La consola de Windows no siempre está en UTF-8, así que todo lo que sale por
 // ahí tiene que ser ASCII aunque los datos estén en castellano con acentos.
 func TestPrintViewNoImprimeNadaFueraDeASCII(t *testing.T) {
+	enEspaniol(t) // el idioma con acentos es el que puede romper esto
+
 	var buf bytes.Buffer
 
 	view := vistaDePrueba()
@@ -76,6 +93,34 @@ func TestPrintViewNoImprimeNadaFueraDeASCII(t *testing.T) {
 	for i, r := range buf.String() {
 		if r > unicode.MaxASCII {
 			t.Fatalf("carácter no ASCII en la posición %d: %q", i, r)
+		}
+	}
+}
+
+// La tabla y los tips tienen que salir en el mismo idioma: una pantalla mitad
+// en ingles y mitad en castellano es peor que una sin traducir.
+func TestPrintViewSaleEnIngles(t *testing.T) {
+	ui.SetLang("en")
+
+	var buf bytes.Buffer
+	printView(&buf, vistaDePrueba(), tips.EN)
+	salida := buf.String()
+	t.Log("\n" + salida)
+
+	for _, esperado := range []string{
+		"ROLE", "YOUR TEAM", "<- YOU", // la tabla
+		"You: Jinx (hover) in BOT",
+		"[duo] ", "[jungle] ", // las etiquetas de los tips
+		"24s left",              // el timer
+		"Note: the LCU doesn't", // los avisos del final
+	} {
+		if !strings.Contains(salida, esperado) {
+			t.Errorf("la salida en ingles no contiene %q", esperado)
+		}
+	}
+	for _, sobra := range []string{"Vos:", "EQUIPO", "quedan", "Nota:", "[carril", "[jungla"} {
+		if strings.Contains(salida, sobra) {
+			t.Errorf("quedo texto en castellano: %q", sobra)
 		}
 	}
 }
@@ -114,6 +159,7 @@ func TestPrintViewConTipsDerivados(t *testing.T) {
 		},
 	}
 	view.You = &view.Allies[0]
+	enEspaniol(t)
 
 	var buf bytes.Buffer
 	printView(&buf, view, tips.ES)

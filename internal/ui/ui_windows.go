@@ -144,6 +144,7 @@ const (
 	idBtnTest
 	idBtnSave
 	idBtnClose
+	idComboLang
 )
 
 type wndClassExW struct {
@@ -207,6 +208,7 @@ type panel struct {
 	editKey   syscall.Handle
 	lblKey    syscall.Handle
 	btnDelKey syscall.Handle
+	comboLang syscall.Handle
 	font      syscall.Handle
 
 	dpi      int
@@ -219,6 +221,12 @@ type panel struct {
 	// la ventana hija mataria la bandeja.
 	standalone bool
 	destroyed  bool
+
+	// reopen pide que showPanel vuelva a crear la ventana al cerrarse esta.
+	// Es como se aplica un cambio de idioma: las etiquetas ya creadas no se
+	// pueden retraducir, y recrear la ventana con los valores guardados es
+	// mas corto y mas seguro que guardar el handle de cada una.
+	reopen bool
 
 	// onSaved avisa que la configuracion cambio, para que el watcher se
 	// reconecte con la carpeta nueva sin reiniciar el programa.
@@ -262,15 +270,23 @@ func showPanel(settings config.Settings, standalone bool, onSaved func(config.Se
 		return err
 	}
 
-	p := &panel{settings: settings, dpi: screenDPI(), standalone: standalone, onSaved: onSaved}
-	if err := p.create(); err != nil {
-		return err
-	}
-	current = p
 	defer func() { current = nil }()
 
-	p.loop()
-	return nil
+	// El for existe por el cambio de idioma: la ventana se cierra y se vuelve
+	// a crear, ya con los textos del idioma nuevo y con lo que se guardo.
+	for {
+		p := &panel{settings: settings, dpi: screenDPI(), standalone: standalone, onSaved: onSaved}
+		if err := p.create(); err != nil {
+			return err
+		}
+		current = p
+
+		p.loop()
+		if !p.reopen {
+			return nil
+		}
+		settings = p.settings
+	}
 }
 
 func registerClass() error {
@@ -300,7 +316,7 @@ func (p *panel) create() error {
 	// Tamanio fijo: es un formulario de tres campos y no hay nada que
 	// redimensionar. AdjustWindowRect convierte el area de cliente que
 	// queremos en el tamanio total de la ventana, bordes y titulo incluidos.
-	want := rect{Right: int32(p.s(470)), Bottom: int32(p.s(470))}
+	want := rect{Right: int32(p.s(470)), Bottom: int32(p.s(528))}
 	procAdjustWindowRect.Call(uintptr(unsafe.Pointer(&want)), style, 0)
 	width := int(want.Right - want.Left)
 	height := int(want.Bottom - want.Top)
@@ -311,7 +327,7 @@ func (p *panel) create() error {
 	hwnd, _, callErr := procCreateWindowEx.Call(
 		0,
 		uintptr(unsafe.Pointer(utf16Ptr(className))),
-		uintptr(unsafe.Pointer(utf16Ptr("LolTips - Configuración"))),
+		uintptr(unsafe.Pointer(utf16Ptr(T("LolTips - Configuración", "LolTips - Settings")))),
 		style,
 		uintptr((int(screenW)-width)/2),
 		uintptr((int(screenH)-height)/2),
@@ -337,45 +353,65 @@ func (p *panel) buildControls(instance syscall.Handle) {
 	const pad = 16
 	y := pad
 
-	p.static("Carpeta de League of Legends", pad, y, 300, 18, instance)
+	p.static(T("Idioma", "Language"), pad, y, 300, 18, instance)
+	y += 22
+	p.comboLang = p.comboBox(pad, y, 300, 140, idComboLang, instance)
+	y += 36
+
+	p.static(T("Carpeta de League of Legends", "League of Legends folder"), pad, y, 300, 18, instance)
 	y += 22
 	p.editDir = p.edit(pad, y, 300, 24, 0, idEditDir, instance)
-	p.button("Buscar...", pad+308, y, 70, 24, idBtnBrowse, instance, false)
-	p.button("Detectar", pad+384, y, 70, 24, idBtnDetect, instance, false)
+	p.button(T("Buscar...", "Browse..."), pad+308, y, 70, 24, idBtnBrowse, instance, false)
+	p.button(T("Detectar", "Detect"), pad+384, y, 70, 24, idBtnDetect, instance, false)
 	y += 30
 	p.lblDir = p.static("", pad, y, 438, 34, instance)
 	y += 44
 
-	p.static("Proveedor de los tips", pad, y, 300, 18, instance)
+	p.static(T("Proveedor de los tips", "Tip provider"), pad, y, 300, 18, instance)
 	y += 22
 	p.combo = p.comboBox(pad, y, 300, 140, idComboProvider, instance)
 	y += 36
 
-	p.static("Modelo (opcional)", pad, y, 300, 18, instance)
+	p.static(T("Modelo (opcional)", "Model (optional)"), pad, y, 300, 18, instance)
 	y += 22
 	p.editModel = p.edit(pad, y, 300, 24, 0, idEditModel, instance)
 	y += 28
 	p.lblModel = p.static("", pad, y, 438, 18, instance)
 	y += 28
 
-	p.static("Dirección del modelo local", pad, y, 300, 18, instance)
+	p.static(T("Dirección del modelo local", "Local model address"), pad, y, 300, 18, instance)
 	y += 22
 	p.editEnd = p.edit(pad, y, 300, 24, 0, idEditEndpoint, instance)
 	y += 28
 	p.lblEnd = p.static("", pad, y, 438, 18, instance)
 	y += 28
 
-	p.static("API key", pad, y, 300, 18, instance)
+	p.static(T("API key", "API key"), pad, y, 300, 18, instance)
 	y += 22
 	p.editKey = p.edit(pad, y, 300, 24, esPassword, idEditKey, instance)
-	p.btnDelKey = p.button("Borrar", pad+308, y, 70, 24, idBtnDeleteKey, instance, false)
+	p.btnDelKey = p.button(T("Borrar", "Delete"), pad+308, y, 70, 24, idBtnDeleteKey, instance, false)
 	y += 30
 	p.lblKey = p.static("", pad, y, 438, 34, instance)
 	y += 46
 
-	p.btnTest = p.button("Probar", pad, y, 90, 28, idBtnTest, instance, false)
-	p.button("Guardar", pad+248, y, 100, 28, idBtnSave, instance, true)
-	p.button("Cerrar", pad+356, y, 100, 28, idBtnClose, instance, false)
+	p.btnTest = p.button(T("Probar", "Test"), pad, y, 90, 28, idBtnTest, instance, false)
+	p.button(T("Guardar", "Save"), pad+248, y, 100, 28, idBtnSave, instance, true)
+	p.button(T("Cerrar", "Close"), pad+356, y, 100, 28, idBtnClose, instance, false)
+}
+
+// languages son las opciones del combo de idioma. El codigo vacio es el
+// automatico, que es el default: lo normal es no tocar esto.
+//
+// Es una funcion y no una variable porque T tiene que correr cuando se abre la
+// ventana, no cuando arranca el programa: ahi SetLang todavia no corrio.
+// Español e English van sin traducir a proposito: un idioma se nombra en si
+// mismo, para que lo reconozca quien no entiende el idioma actual.
+func languages() []struct{ code, label string } {
+	return []struct{ code, label string }{
+		{"", T("Automático (el del cliente de LoL)", "Automatic (your League client's)")},
+		{"es", "Español"},
+		{"en", "English"},
+	}
 }
 
 func (p *panel) fillValues() {
@@ -386,9 +422,17 @@ func (p *panel) fillValues() {
 	actual := config.ProviderByID(p.settings.Provider)
 	for i, provider := range config.Providers {
 		procSendMessage.Call(uintptr(p.combo), cbAddString, 0,
-			uintptr(unsafe.Pointer(utf16Ptr(provider.Label))))
+			uintptr(unsafe.Pointer(utf16Ptr(providerLabel(provider)))))
 		if provider.ID == actual.ID {
 			procSendMessage.Call(uintptr(p.combo), cbSetCurSel, uintptr(i), 0)
+		}
+	}
+
+	for i, lang := range languages() {
+		procSendMessage.Call(uintptr(p.comboLang), cbAddString, 0,
+			uintptr(unsafe.Pointer(utf16Ptr(lang.label))))
+		if lang.code == p.settings.Language {
+			procSendMessage.Call(uintptr(p.comboLang), cbSetCurSel, uintptr(i), 0)
 		}
 	}
 
@@ -434,7 +478,10 @@ func wndProc(hwnd syscall.Handle, message uint32, wparam, lparam uintptr) uintpt
 	case wmDestroy:
 		if current != nil && current.hwnd == hwnd {
 			current.destroyed = true
-			if current.standalone {
+			// Si la ventana se va a reabrir no hay que encolar WM_QUIT: ese
+			// mensaje es del hilo, y el message loop de la ventana nueva lo
+			// leeria y se cortaria antes de empezar.
+			if current.standalone && !current.reopen {
 				procPostQuitMessage.Call(0)
 			}
 		}
@@ -459,8 +506,11 @@ func (p *panel) onCommand(wparam uintptr) {
 			setText(p.editDir, dir)
 			p.refreshDirStatus()
 		} else {
-			p.box("No la encontré", "No pude detectar la carpeta de LoL.\n\n"+
-				"Probá con «Buscar...» y elegí la carpeta donde está LeagueClient.exe.", mbIconInfo)
+			p.box(T("No la encontré", "Couldn't find it"),
+				T("No pude detectar la carpeta de LoL.\n\n"+
+					"Probá con «Buscar...» y elegí la carpeta donde está LeagueClient.exe.",
+					"I couldn't detect the League folder.\n\n"+
+						"Use «Browse...» and pick the folder that contains LeagueClient.exe."), mbIconInfo)
 		}
 	case idComboProvider:
 		if notification == cbnSelChange {
@@ -479,6 +529,25 @@ func (p *panel) onCommand(wparam uintptr) {
 	}
 }
 
+// providerLabel traduce el unico nombre de proveedor que no es un nombre
+// propio. "Anthropic (Claude)" y "OpenAI" se llaman igual en los dos idiomas.
+func providerLabel(provider config.Provider) string {
+	if provider.ID == "local" {
+		return T("Modelo local (nada sale de tu PC)", "Local model (nothing leaves your PC)")
+	}
+	return provider.Label
+}
+
+func (p *panel) selectedLanguage() string {
+	index, _, _ := procSendMessage.Call(uintptr(p.comboLang), cbGetCurSel, 0, 0)
+	options := languages()
+	i := int(int32(index))
+	if i < 0 || i >= len(options) {
+		return ""
+	}
+	return options[i].code
+}
+
 func (p *panel) selectedProvider() config.Provider {
 	index, _, _ := procSendMessage.Call(uintptr(p.combo), cbGetCurSel, 0, 0)
 	i := int(int32(index))
@@ -493,14 +562,17 @@ func (p *panel) refreshDirStatus() {
 
 	switch {
 	case dir == "":
-		setText(p.lblDir, "Vacío: LolTips va a autodetectar la carpeta.")
+		setText(p.lblDir, T("Vacío: LolTips va a autodetectar la carpeta.",
+			"Empty: LolTips will detect the folder on its own."))
 	default:
 		if err := config.CheckLeagueDir(dir); err != nil {
-			setText(p.lblDir, "Ojo: "+err.Error())
+			setText(p.lblDir, T("Ojo: ", "Careful: ")+err.Error())
 		} else if config.HasLockfile(dir) {
-			setText(p.lblDir, "Carpeta válida. El cliente de LoL está abierto.")
+			setText(p.lblDir, T("Carpeta válida. El cliente de LoL está abierto.",
+				"Valid folder. The League client is open."))
 		} else {
-			setText(p.lblDir, "Carpeta válida. El cliente está cerrado, por eso todavía no hay lockfile.")
+			setText(p.lblDir, T("Carpeta válida. El cliente está cerrado, por eso todavía no hay lockfile.",
+				"Valid folder. The client is closed, so there's no lockfile yet."))
 		}
 	}
 }
@@ -517,10 +589,12 @@ func (p *panel) refreshModelStatus() {
 		return
 	}
 	if porDefecto := llm.DefaultModelFor(provider.ID); porDefecto != "" {
-		setText(p.lblModel, "Vacío: se usa "+porDefecto+", el más rápido y barato.")
+		setText(p.lblModel, T("Vacío: se usa "+porDefecto+", el más rápido y barato.",
+			"Empty: uses "+porDefecto+", the fastest and cheapest one."))
 		return
 	}
-	setText(p.lblModel, "Vacío: se le pregunta al servidor qué modelos tiene y se usa uno.")
+	setText(p.lblModel, T("Vacío: se le pregunta al servidor qué modelos tiene y se usa uno.",
+		"Empty: asks the server which models it has and uses one."))
 }
 
 // probe prueba la configuración actual con una llamada de verdad.
@@ -544,7 +618,7 @@ func (p *panel) probe() {
 	}
 	if key != "" && provider.NeedsKey {
 		if problema := keyMismatch(provider, key); problema != "" {
-			p.box("Esa key no es de ese proveedor", problema, mbIconError)
+			p.box(T("Esa key no es de ese proveedor", "That key isn't from that provider"), problema, mbIconError)
 			return
 		}
 	}
@@ -554,28 +628,26 @@ func (p *panel) probe() {
 	settings.Model = strings.TrimSpace(textOf(p.editModel))
 	settings.LocalEndpoint = strings.TrimSpace(textOf(p.editEnd))
 
-	setText(p.btnTest, "Probando...")
+	setText(p.btnTest, T("Probando...", "Testing..."))
 	enable(p.btnTest, false)
 	procUpdateWindow.Call(uintptr(p.btnTest)) // repintar antes de bloquear
 
 	ctx, cancel := context.WithTimeout(context.Background(), probeTimeout)
 	defer cancel()
-	modelo, texto, err := llm.Probe(ctx, settings, key)
+	err := llm.Probe(ctx, settings, key)
 
-	setText(p.btnTest, "Probar")
+	setText(p.btnTest, T("Probar", "Test"))
 	enable(p.btnTest, true)
 
+	// Dos resultados posibles y nada mas: funciona o no. Si no funciona va el
+	// error, que es lo unico accionable; si funciona, una linea. Que modelo
+	// contesto y que escribio es informacion de desarrollo.
 	if err != nil {
-		detalle := err.Error()
-		if modelo != "" {
-			detalle = "Proveedor: " + modelo + "\n\n" + detalle
-		}
-		p.box("No funcionó", detalle, mbIconError)
+		p.box(T("No funcionó", "It didn't work"), err.Error(), mbIconError)
 		return
 	}
-
-	p.box("Funciona",
-		"Modelo: "+modelo+"\n\nAsí reescribió un tip de ejemplo:\n\n"+texto, mbIconInfo)
+	p.box(T("Funciona", "It works"),
+		T("La conexión con la IA funciona.", "The AI connection works."), mbIconInfo)
 }
 
 // refreshEndpointStatus explica a qué dirección se le va a hablar. Es necesario
@@ -586,28 +658,31 @@ func (p *panel) refreshEndpointStatus() {
 
 	if provider.NeedsKey {
 		enable(p.editEnd, false)
-		setText(p.lblEnd, "Solo se usa con el modelo local.")
+		setText(p.lblEnd, T("Solo se usa con el modelo local.", "Only used with the local model."))
 		return
 	}
 	enable(p.editEnd, true)
 
 	endpoint := strings.TrimSpace(textOf(p.editEnd))
 	if err := config.CheckLocalEndpoint(endpoint); err != nil {
-		setText(p.lblEnd, "Ojo: "+err.Error())
+		setText(p.lblEnd, T("Ojo: ", "Careful: ")+err.Error())
 		return
 	}
 	if endpoint == "" {
-		setText(p.lblEnd, "Vacío: se usa "+config.DefaultLocalEndpoint+" (Ollama). LM Studio usa el 1234.")
+		setText(p.lblEnd, T("Vacío: se usa "+config.DefaultLocalEndpoint+" (Ollama). LM Studio usa el 1234.",
+			"Empty: uses "+config.DefaultLocalEndpoint+" (Ollama). LM Studio uses 1234."))
 		return
 	}
-	setText(p.lblEnd, "Se le van a pedir los tips a "+endpoint+".")
+	setText(p.lblEnd, T("Se le van a pedir los tips a "+endpoint+".",
+		"Tips will be requested from "+endpoint+"."))
 }
 
 func (p *panel) refreshKeyStatus() {
 	provider := p.selectedProvider()
 
 	if !provider.NeedsKey {
-		setText(p.lblKey, "Este proveedor no usa API key: nada sale de tu PC.")
+		setText(p.lblKey, T("Este proveedor no usa API key: nada sale de tu PC.",
+			"This provider doesn't use an API key: nothing leaves your PC."))
 		enable(p.editKey, false)
 		enable(p.btnDelKey, false)
 		return
@@ -618,13 +693,16 @@ func (p *panel) refreshKeyStatus() {
 	secret, err := secrets.Get(secrets.Target(provider.ID))
 	switch {
 	case errors.Is(err, secrets.ErrNotFound):
-		setText(p.lblKey, "No configurada. Se guarda en el Credential Manager de Windows, no en un archivo.")
+		setText(p.lblKey, T("No configurada. Se guarda en el Credential Manager de Windows, no en un archivo.",
+			"Not set. It's stored in the Windows Credential Manager, not in a file."))
 	case err != nil:
-		setText(p.lblKey, "No se pudo leer el Credential Manager: "+err.Error())
+		setText(p.lblKey, T("No se pudo leer el Credential Manager: ",
+			"Couldn't read the Credential Manager: ")+err.Error())
 	case secrets.Hint(secret) != "":
-		setText(p.lblKey, "Configurada. Termina en "+secrets.Hint(secret)+".")
+		setText(p.lblKey, T("Configurada. Termina en "+secrets.Hint(secret)+".",
+			"Set. It ends in "+secrets.Hint(secret)+"."))
 	default:
-		setText(p.lblKey, "Configurada.")
+		setText(p.lblKey, T("Configurada.", "Set."))
 	}
 }
 
@@ -632,14 +710,14 @@ func (p *panel) save() {
 	dir := strings.TrimSpace(textOf(p.editDir))
 	if dir != "" {
 		if err := config.CheckLeagueDir(dir); err != nil {
-			p.box("Esa carpeta no sirve", err.Error(), mbIconError)
+			p.box(T("Esa carpeta no sirve", "That folder won't work"), err.Error(), mbIconError)
 			return
 		}
 	}
 
 	endpoint := strings.TrimSpace(textOf(p.editEnd))
 	if err := config.CheckLocalEndpoint(endpoint); err != nil {
-		p.box("Esa dirección no sirve", err.Error(), mbIconError)
+		p.box(T("Esa dirección no sirve", "That address won't work"), err.Error(), mbIconError)
 		return
 	}
 
@@ -650,7 +728,7 @@ func (p *panel) save() {
 	// que no guardar.
 	if key != "" && provider.NeedsKey {
 		if problema := keyMismatch(provider, key); problema != "" {
-			p.box("Esa key no es de ese proveedor", problema, mbIconError)
+			p.box(T("Esa key no es de ese proveedor", "That key isn't from that provider"), problema, mbIconError)
 			return
 		}
 	}
@@ -660,20 +738,23 @@ func (p *panel) save() {
 	updated.Provider = provider.ID
 	updated.Model = strings.TrimSpace(textOf(p.editModel))
 	updated.LocalEndpoint = endpoint
+	updated.Language = p.selectedLanguage()
 	if err := config.Save(updated); err != nil {
-		p.box("No se pudo guardar", err.Error(), mbIconError)
+		p.box(T("No se pudo guardar", "Couldn't save"), err.Error(), mbIconError)
 		return
 	}
+	languageChanged := updated.Language != p.settings.Language
 	p.settings = updated
 
 	if key != "" {
 		switch {
 		case !provider.NeedsKey:
-			p.box("Ese proveedor no usa API key",
-				"El modelo local no manda nada afuera, así que no necesita una key.", mbIconInfo)
+			p.box(T("Ese proveedor no usa API key", "That provider doesn't use an API key"),
+				T("El modelo local no manda nada afuera, así que no necesita una key.",
+					"The local model doesn't send anything out, so it needs no key."), mbIconInfo)
 		default:
 			if err := secrets.Set(secrets.Target(provider.ID), key); err != nil {
-				p.box("No se pudo guardar la API key", err.Error(), mbIconError)
+				p.box(T("No se pudo guardar la API key", "Couldn't save the API key"), err.Error(), mbIconError)
 				return
 			}
 		}
@@ -686,10 +767,24 @@ func (p *panel) save() {
 	p.refreshEndpointStatus()
 	p.refreshKeyStatus()
 
+	// onSaved primero: es quien resuelve el idioma elegido (el automatico sale
+	// del cliente de LoL o de Windows, que el panel no conoce) y llama a
+	// SetLang. Asi la ventana que se recrea abajo ya sale en el idioma nuevo.
 	if p.onSaved != nil {
 		p.onSaved(p.settings)
 	}
-	p.box("Listo", "Configuración guardada.", mbIconInfo)
+	// En `loltips -config` no hay onSaved y nadie mas va a llamar a SetLang,
+	// asi que el panel aplica lo que puede resolver solo: un idioma elegido a
+	// mano. El automatico sale igual, porque es el que ya estaba puesto.
+	if p.settings.Language != "" {
+		SetLang(p.settings.Language)
+	}
+	p.box(T("Listo", "Done"), T("Configuración guardada.", "Settings saved."), mbIconInfo)
+
+	if languageChanged {
+		p.reopen = true
+		procDestroyWindow.Call(uintptr(p.hwnd))
+	}
 }
 
 // keyMismatch detecta la confusion mas facil del panel: elegir un proveedor y
@@ -704,11 +799,15 @@ func (p *panel) save() {
 func keyMismatch(provider config.Provider, key string) string {
 	switch {
 	case provider.ID != "anthropic" && strings.HasPrefix(key, "sk-ant-"):
-		return "Esa key parece de Anthropic: empieza con «sk-ant-».\n\n" +
-			"Elegí «Anthropic (Claude)» como proveedor y volvé a pegarla."
+		return T("Esa key parece de Anthropic: empieza con «sk-ant-».\n\n"+
+			"Elegí «Anthropic (Claude)» como proveedor y volvé a pegarla.",
+			"That key looks like an Anthropic one: it starts with «sk-ant-».\n\n"+
+				"Pick «Anthropic (Claude)» as the provider and paste it again.")
 	case provider.ID != "openai" && strings.HasPrefix(key, "sk-proj-"):
-		return "Esa key parece de OpenAI: empieza con «sk-proj-».\n\n" +
-			"Elegí «OpenAI» como proveedor y volvé a pegarla."
+		return T("Esa key parece de OpenAI: empieza con «sk-proj-».\n\n"+
+			"Elegí «OpenAI» como proveedor y volvé a pegarla.",
+			"That key looks like an OpenAI one: it starts with «sk-proj-».\n\n"+
+				"Pick «OpenAI» as the provider and paste it again.")
 	default:
 		return ""
 	}
@@ -719,7 +818,7 @@ func (p *panel) deleteKey() {
 
 	err := secrets.Delete(secrets.Target(provider.ID))
 	if err != nil && !errors.Is(err, secrets.ErrNotFound) {
-		p.box("No se pudo borrar", err.Error(), mbIconError)
+		p.box(T("No se pudo borrar", "Couldn't delete it"), err.Error(), mbIconError)
 		return
 	}
 	setText(p.editKey, "")
@@ -731,8 +830,9 @@ func (p *panel) pickFolder() string {
 	info := browseInfoW{
 		Owner:       p.hwnd,
 		DisplayName: &display[0],
-		Title:       utf16Ptr("Elegí la carpeta donde está LeagueClient.exe"),
-		Flags:       bifReturnOnlyFSDirs | bifNewDialogStyle,
+		Title: utf16Ptr(T("Elegí la carpeta donde está LeagueClient.exe",
+			"Pick the folder that contains LeagueClient.exe")),
+		Flags: bifReturnOnlyFSDirs | bifNewDialogStyle,
 	}
 
 	pidl, _, _ := procSHBrowseForFolder.Call(uintptr(unsafe.Pointer(&info)))
