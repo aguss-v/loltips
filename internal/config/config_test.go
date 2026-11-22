@@ -40,6 +40,29 @@ func TestLoadYSave(t *testing.T) {
 		}
 	})
 
+	// Editar el config a mano esta documentado, y varias herramientas de
+	// Windows le meten un BOM al guardar en UTF-8. Sin tolerarlo, el archivo
+	// no parsea y el programa arranca con los valores por defecto sin que se
+	// note: en modo bandeja no hay stderr donde ver el aviso.
+	t.Run("tolera el BOM de UTF-8", func(t *testing.T) {
+		path, err := Path()
+		if err != nil {
+			t.Fatal(err)
+		}
+		conBOM := append([]byte{0xEF, 0xBB, 0xBF}, []byte(`{"language":"en","provider":"openai"}`)...)
+		if err := os.WriteFile(path, conBOM, 0o600); err != nil {
+			t.Fatal(err)
+		}
+
+		got, err := Load()
+		if err != nil {
+			t.Fatalf("un BOM no puede romper la lectura: %v", err)
+		}
+		if got.Language != "en" || got.Provider != "openai" {
+			t.Errorf("got %+v, esperaba que leyera el contenido igual", got)
+		}
+	})
+
 	// El test que importa de este paquete: la API key no se guarda aca.
 	t.Run("el archivo no contiene secretos", func(t *testing.T) {
 		if err := Save(Settings{Provider: "anthropic"}); err != nil {

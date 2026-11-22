@@ -9,6 +9,7 @@
 package config
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -146,7 +147,19 @@ func Load() (Settings, error) {
 	}
 	defer f.Close()
 
-	if err := json.NewDecoder(io.LimitReader(f, maxConfigBytes)).Decode(&s); err != nil {
+	raw, err := io.ReadAll(io.LimitReader(f, maxConfigBytes))
+	if err != nil {
+		return Settings{}, fmt.Errorf("config: %s no se pudo leer: %w", path, err)
+	}
+
+	// Sacamos el BOM si esta. Nosotros nunca lo escribimos, pero este archivo
+	// esta documentado como editable a mano y medio Windows lo agrega al
+	// guardar en UTF-8: el Set-Content de PowerShell 5.1, por ejemplo. Sin
+	// esto, json falla, se cae a los valores por defecto y el usuario pierde
+	// su configuracion sin enterarse, porque en modo bandeja no hay stderr.
+	raw = bytes.TrimPrefix(raw, []byte{0xEF, 0xBB, 0xBF})
+
+	if err := json.Unmarshal(raw, &s); err != nil {
 		return Settings{}, fmt.Errorf("config: %s no se pudo leer: %w", path, err)
 	}
 	return s, nil
