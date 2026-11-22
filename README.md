@@ -186,7 +186,7 @@ qué dice la ventana. Con eso alcanza.
 - [x] Tips según la composición enemiga, no solo contra tu rival de carril
 - [ ] Ampliar la base de tips (hoy hay una semilla de campeones)
 - [ ] Adivinar los roles de los campeones que se juegan en varios carriles
-- [ ] Tips generados con IA, con el proveedor a elección (incluido uno local)
+- [x] Tips reescritos con IA, con el proveedor a elección (incluido uno local)
 - [x] Ventana compacta al costado del cliente, nunca encima del juego
 - [ ] Tus propias notas por matchup
 

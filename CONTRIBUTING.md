@@ -109,6 +109,25 @@ go vet ./...
 go test ./...
 ```
 
+### Probar la capa de IA contra el proveedor de verdad
+
+Los tests de `internal/llm` usan un servidor falso, así que verifican nuestro
+código pero no que el pedido tenga la forma que el proveedor espera **hoy**. Para
+eso hay un test opt-in, que gasta plata (o necesita el servidor local prendido):
+
+```powershell
+$env:LOLTIPS_LLM_E2E = "1"
+go test ./internal/llm/ -run Real -v
+```
+
+Usa la configuración y la API key reales, las mismas que usa el programa. No
+corre en el CI porque no tiene credenciales.
+
+Vale la pena correrlo cuando toques el formato del pedido: las dos cosas que
+rompían la capa al principio —que el razonamiento viene activado por default y
+se come todo el presupuesto de tokens, y que `temperature` está deprecado— no
+las podía encontrar ningún test con servidor falso.
+
 ### Probar contra una partida real
 
 Lo que los tests no pueden cubrir es el formato exacto de las respuestas de la

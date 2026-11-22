@@ -24,6 +24,7 @@ historial de git. El código dice *qué* hace; estos documentos dicen *por qué*
 | [0011](0011-panel-win32-en-vez-de-navegador-embebido.md) | El panel de configuración es Win32 a mano, no un navegador embebido | Aceptada |
 | [0012](0012-tips-por-relacion-no-por-carril.md) | Los tips se arman por relación con cada enemigo, no por matchup de carril | Aceptada |
 | [0013](0013-derivar-tips-de-atributos.md) | Derivar tips de atributos del campeón, no escribirlos par por par | Aceptada |
+| [0014](0014-la-ia-reescribe-no-opina.md) | La IA reescribe, no opina: razonamiento apagado, timeout y fallback | Aceptada |
 
 ## Cómo agregar una
 

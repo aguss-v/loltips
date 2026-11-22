@@ -544,6 +544,17 @@ func (p *panel) save() {
 	}
 
 	provider := p.selectedProvider()
+	key := strings.TrimSpace(textOf(p.editKey))
+
+	// Todas las validaciones antes de escribir nada: guardar a medias es peor
+	// que no guardar.
+	if key != "" && provider.NeedsKey {
+		if problema := keyMismatch(provider, key); problema != "" {
+			p.box("Esa key no es de ese proveedor", problema, mbIconError)
+			return
+		}
+	}
+
 	updated := p.settings
 	updated.LeagueDir = dir
 	updated.Provider = provider.ID
@@ -554,7 +565,7 @@ func (p *panel) save() {
 	}
 	p.settings = updated
 
-	if key := strings.TrimSpace(textOf(p.editKey)); key != "" {
+	if key != "" {
 		switch {
 		case !provider.NeedsKey:
 			p.box("Ese proveedor no usa API key",
@@ -577,6 +588,28 @@ func (p *panel) save() {
 		p.onSaved(p.settings)
 	}
 	p.box("Listo", "Configuración guardada.", mbIconInfo)
+}
+
+// keyMismatch detecta la confusion mas facil del panel: elegir un proveedor y
+// pegar la key de otro.
+//
+// Vale la pena atajarlo acá porque el sintoma de no hacerlo aparece mucho
+// despues y no se parece en nada a la causa: un 401 del proveedor cuando ya
+// nadie se acuerda de lo que configuro. Paso de verdad durante el desarrollo.
+//
+// Los prefijos son publicos y estables. Si alguno cambia, el peor caso es que
+// esta funcion deje de avisar, no que bloquee una key valida de su proveedor.
+func keyMismatch(provider config.Provider, key string) string {
+	switch {
+	case provider.ID != "anthropic" && strings.HasPrefix(key, "sk-ant-"):
+		return "Esa key parece de Anthropic: empieza con «sk-ant-».\n\n" +
+			"Elegí «Anthropic (Claude)» como proveedor y volvé a pegarla."
+	case provider.ID != "openai" && strings.HasPrefix(key, "sk-proj-"):
+		return "Esa key parece de OpenAI: empieza con «sk-proj-».\n\n" +
+			"Elegí «OpenAI» como proveedor y volvé a pegarla."
+	default:
+		return ""
+	}
 }
 
 func (p *panel) deleteKey() {

@@ -39,6 +39,7 @@ solo lee de ahí.
 | `internal/config` | preferencias del usuario en `%APPDATA%\LolTips\config.json` | todas |
 | `internal/secrets` | API keys en el Credential Manager de Windows | Windows (stub en el resto) |
 | `internal/tips` | traduce una champ select en consejos: relaciones, relevancia y fichas | todas |
+| `internal/llm` | reescribe los tips con un modelo; Anthropic, OpenAI y modelo local | todas |
 | `internal/ui` | el panel de configuración, Win32 a mano | Windows (stub en el resto) |
 | `cmd/loltips` | el programa: conexión, reintentos y salida por consola | todas |
 
@@ -502,6 +503,68 @@ Los textos van en **castellano correcto, con acentos y eñes**, porque terminan
 en una UI y en prompts. El que degrada a ASCII es `printView`, con `asciiFold`:
 la consola de Windows no siempre está en UTF-8 y ahí un "daño" sale como basura.
 Hay un test que falla si algo no ASCII llega a la salida de consola.
+
+## 11. La capa de IA
+
+`internal/llm` reescribe los tips que ya resolvió `internal/tips`. El por qué
+está en el [ADR 0014](adr/0014-la-ia-reescribe-no-opina.md); acá va cómo.
+
+**El modelo nunca aporta conocimiento de League.** Recibe los tips
+deterministas como únicos hechos y devuelve uno por cada uno, en el mismo orden.
+Las etiquetas, el orden y la marca de conjetura las decide `internal/tips`.
+
+```
+tips.Advise()  ──>  llmRequest()  ──>  Rewrite()  ──>  withLines()
+  (determinista)      (los hechos)      (el modelo)    (mismo orden,
+   ya en pantalla                                        texto nuevo)
+```
+
+`tipUpgrader` en `cmd/loltips` es el que hace cumplir las garantías: **2 s de
+debounce** (durante la selección los picks cambian seguido y la llamada que vale
+es la última, así que la anterior se cancela) y **4 s de timeout**. Si no llega
+o la respuesta no cierra, no pasa nada: lo determinista ya está en pantalla
+desde el primer segundo.
+
+### Dos cosas que solo aparecieron llamando a la API de verdad
+
+1. **El razonamiento viene activado por default** y se come todo el
+   `max_tokens` pensando: la respuesta llega con `stop_reason: max_tokens`,
+   `thinking_tokens: 184` de 184 pedidos, y **cero líneas de texto**. Hay que
+   mandar `thinking: {"type": "disabled"}`. Con eso, la misma llamada tarda
+   0,95 s.
+2. **`temperature` está deprecado** para esos modelos y la API responde 400.
+
+Los tests con servidor falso no podían encontrar ninguna de las dos: responden
+lo que *nosotros creemos* que el proveedor responde. Para eso está el test
+opt-in (`LOLTIPS_LLM_E2E=1`), que llama al proveedor configurado de verdad.
+Ambas cosas tienen ahora un test de regresión contra el servidor falso.
+
+### Los proveedores
+
+| Proveedor | Protocolo | Autenticación |
+| --- | --- | --- |
+| Anthropic | `POST /v1/messages` | header `x-api-key` |
+| OpenAI | `POST /v1/chat/completions` | `Authorization: Bearer` |
+| Modelo local | `POST /v1/chat/completions` | ninguna |
+
+El modelo local y OpenAI comparten implementación porque Ollama y LM Studio
+hablan el protocolo de OpenAI. Si no hay modelo elegido, se le pregunta al
+servidor por su lista (`GET /v1/models`): un servidor local tiene dos o tres y
+cualquiera sirve, pero OpenAI devuelve cientos —incluidos los de embeddings,
+audio e imágenes— así que se descarta lo que no puede contestar un chat y se
+prefiere lo que el nombre delata como chico y rápido.
+
+### La API key
+
+Se lee **en el momento de la llamada** y solo va al header. Los errores
+incluyen el mensaje del proveedor, porque es el que dice "key inválida" o "sin
+crédito", pero nunca los headers; hay un test que falla si la key aparece en un
+error.
+
+El panel ataja de antemano la confusión más fácil: elegir un proveedor y pegar
+la key de otro. Los prefijos (`sk-ant-`, `sk-proj-`) son públicos y estables, y
+sin ese chequeo el síntoma aparece mucho después, como un 401 que no se parece
+en nada a la causa. Pasó de verdad durante el desarrollo.
 
 ## Qué no está cubierto por los tests
 

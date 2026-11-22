@@ -19,11 +19,13 @@ import (
 	"os"
 	"os/signal"
 	"strings"
+	"sync"
 	"text/tabwriter"
 	"time"
 
 	"github.com/aguss-v/loltips/internal/config"
 	"github.com/aguss-v/loltips/internal/lcu"
+	"github.com/aguss-v/loltips/internal/llm"
 	"github.com/aguss-v/loltips/internal/tips"
 	"github.com/aguss-v/loltips/internal/ui"
 )
@@ -271,6 +273,20 @@ func runForever(ctx context.Context, cfg lcu.WatchConfig, settings config.Settin
 		currentPhase lcu.GameflowPhase
 	)
 
+	// El reescritor de tips con IA. Si no hay proveedor configurado queda en
+	// nil y todo sigue funcionando con los tips deterministas: es el camino
+	// normal, no un error.
+	upgrader := &tipUpgrader{parent: ctx}
+	defer upgrader.stop()
+
+	if rewriter, err := llm.New(settings); err == nil {
+		upgrader.client = rewriter
+		fmt.Printf("Tips con IA: %s\n", rewriter.Name())
+	} else if !errors.Is(err, llm.ErrNoProvider) {
+		// Una key ilegible si merece un aviso; que no haya proveedor, no.
+		fmt.Printf("Tips con IA desactivados: %v\n", err)
+	}
+
 	for {
 		if err := ctx.Err(); err != nil {
 			return err
@@ -314,9 +330,19 @@ func runForever(ctx context.Context, cfg lcu.WatchConfig, settings config.Settin
 			},
 			OnChampSelect: func(v *lcu.ChampSelectView) {
 				last = v
+				advice := tips.Advise(v, lang)
+
+				// Primero lo determinista, siempre. La IA viene despues y solo
+				// si llega: nunca se espera por ella para mostrar algo.
 				printView(os.Stdout, v, lang)
-				ui.ShowTips(tipsWindowContent(v, lang))
+				ui.ShowTips(windowTitleFor(v), entriesFrom(advice))
 				ui.SetTrayStatus(trayLine(v))
+
+				upgrader.schedule(llmRequest(v, lang, advice), func(lines []string) {
+					mejorados := withLines(advice, lines)
+					ui.ShowTips(windowTitleFor(v), entriesFrom(mejorados))
+					printTips(os.Stdout, "TIPS (reescritos con IA)", mejorados)
+				})
 			},
 			OnChampSelectEnd: func() {
 				if last == nil {
@@ -347,6 +373,7 @@ func runForever(ctx context.Context, cfg lcu.WatchConfig, settings config.Settin
 		default:
 			// Caso tipico: cerraste el cliente de LoL. Volvemos a descubrir el
 			// lockfile, porque el puerto y el token cambian en cada arranque.
+			upgrader.stop() // no reescribir tips de una partida que ya murio
 			fmt.Printf("Conexion perdida (%v). Reintentando...\n", err)
 			if !sleepCtx(ctx, retryDelay) {
 				return ctx.Err()
@@ -450,11 +477,10 @@ func printView(w io.Writer, v *lcu.ChampSelectView, lang tips.Lang) {
 		title += fmt.Sprintf(" - quedan %ds", int(v.TimeLeft.Seconds()))
 	}
 
-	const width = 72
 	fmt.Fprintln(w)
-	fmt.Fprintln(w, strings.Repeat("=", width))
+	fmt.Fprintln(w, strings.Repeat("=", consoleWidth))
 	fmt.Fprintln(w, title)
-	fmt.Fprintln(w, strings.Repeat("=", width))
+	fmt.Fprintln(w, strings.Repeat("=", consoleWidth))
 
 	tw := tabwriter.NewWriter(w, 0, 2, 2, ' ', 0)
 	fmt.Fprintln(tw, "  ROL\tTU EQUIPO\t\tENEMIGO\tROL")
@@ -484,17 +510,7 @@ func printView(w io.Writer, v *lcu.ChampSelectView, lang tips.Lang) {
 		fmt.Fprintf(w, "\n  Vos: %s en %s\n", asciiFold(v.You.Display()), v.You.Position.Short())
 	}
 
-	if advice := tips.Advise(v, lang); len(advice) > 0 {
-		fmt.Fprintln(w)
-		fmt.Fprintln(w, "  TIPS")
-		for _, a := range advice {
-			head := fmt.Sprintf("  [%s] %s: ", adviceLabel(a), asciiFold(a.Enemy))
-			for _, line := range wrap(head, asciiFold(a.Text), width) {
-				fmt.Fprintln(w, line)
-			}
-		}
-		fmt.Fprintln(w)
-	}
+	printTips(w, "TIPS", tips.Advise(v, lang))
 
 	// Avisos segun el modo, para que lo que falta no parezca un bug.
 	switch {
@@ -567,6 +583,10 @@ func adviceLabel(a tips.Advice) string {
 // Sin asciiFold, al contrario que la consola: la ventana es UTF-16 y los
 // acentos y las enies salen bien.
 func tipsWindowContent(v *lcu.ChampSelectView, lang tips.Lang) (string, []ui.TipEntry) {
+	return windowTitleFor(v), entriesFrom(tips.Advise(v, lang))
+}
+
+func windowTitleFor(v *lcu.ChampSelectView) string {
 	var title string
 	if v != nil && v.You != nil && v.You.Known() {
 		title = v.You.Display() + " en " + v.You.Position.Short()
@@ -577,8 +597,10 @@ func tipsWindowContent(v *lcu.ChampSelectView, lang tips.Lang) (string, []ui.Tip
 		}
 		title += v.Mode.Label
 	}
+	return title
+}
 
-	advice := tips.Advise(v, lang)
+func entriesFrom(advice []tips.Advice) []ui.TipEntry {
 	entries := make([]ui.TipEntry, 0, len(advice))
 	for _, a := range advice {
 		entries = append(entries, ui.TipEntry{
@@ -587,7 +609,7 @@ func tipsWindowContent(v *lcu.ChampSelectView, lang tips.Lang) (string, []ui.Tip
 			Text:  a.Text,
 		})
 	}
-	return title, entries
+	return entries
 }
 
 // gameRunning dice si la fase forma parte de la partida que salió de la champ
@@ -606,6 +628,118 @@ func gameRunning(phase lcu.GameflowPhase) bool {
 	}
 }
 
+const (
+	// llmDebounce es lo que se espera despues del ultimo cambio de picks antes
+	// de pedirle al modelo que reescriba. Durante la seleccion los picks
+	// cambian cada pocos segundos y no tiene sentido pagar una llamada por
+	// cada uno: la que vale es la ultima.
+	llmDebounce = 2 * time.Second
+
+	// llmTimeout es todo el presupuesto de la llamada. Pasado eso quedan los
+	// tips deterministas, que ya estan en pantalla desde el primer segundo.
+	llmTimeout = 4 * time.Second
+)
+
+// tipUpgrader le pide al modelo que reescriba los tips, con debounce y una sola
+// llamada en vuelo.
+//
+// Es la pieza que hace cumplir la regla del diseño: la IA solo puede mejorar la
+// salida, nunca demorarla. Los tips deterministas se muestran primero y esto
+// los reemplaza despues, si llega a tiempo y si la respuesta cierra.
+type tipUpgrader struct {
+	parent context.Context
+	client llm.Rewriter
+
+	mu     sync.Mutex
+	timer  *time.Timer
+	cancel context.CancelFunc
+}
+
+func (u *tipUpgrader) schedule(req llm.Request, apply func([]string)) {
+	if u == nil || u.client == nil || len(req.Facts) == 0 {
+		return
+	}
+
+	u.mu.Lock()
+	defer u.mu.Unlock()
+
+	// Lo que estaba en curso ya no sirve: los picks cambiaron.
+	if u.cancel != nil {
+		u.cancel()
+		u.cancel = nil
+	}
+	if u.timer != nil {
+		u.timer.Stop()
+	}
+
+	u.timer = time.AfterFunc(llmDebounce, func() {
+		ctx, cancel := context.WithTimeout(u.parent, llmTimeout)
+		defer cancel()
+
+		u.mu.Lock()
+		u.cancel = cancel
+		u.mu.Unlock()
+
+		lines, err := u.client.Rewrite(ctx, req)
+		if err != nil || len(lines) != len(req.Facts) {
+			// Silencio a proposito: no mostrar la version de IA no es una
+			// falla, es el estado normal cuando no hay internet o el modelo
+			// tarda. Los tips de siempre siguen en pantalla.
+			return
+		}
+		apply(lines)
+	})
+}
+
+// stop corta lo pendiente. Se llama al perder la conexion con el cliente de
+// LoL, para no reescribir tips de una partida que ya termino.
+func (u *tipUpgrader) stop() {
+	if u == nil {
+		return
+	}
+	u.mu.Lock()
+	defer u.mu.Unlock()
+
+	if u.timer != nil {
+		u.timer.Stop()
+	}
+	if u.cancel != nil {
+		u.cancel()
+		u.cancel = nil
+	}
+}
+
+// llmRequest arma el pedido para el modelo: los tips deterministas como unica
+// fuente de hechos, mas con que campeon y rol esta jugando quien lee.
+func llmRequest(v *lcu.ChampSelectView, lang tips.Lang, advice []tips.Advice) llm.Request {
+	req := llm.Request{Lang: string(lang), Facts: make([]llm.Fact, 0, len(advice))}
+
+	if v != nil && v.You != nil && v.You.Known() {
+		req.MyChamp = v.You.ChampionName
+		req.MyRole = v.You.Position.Short()
+	}
+	for _, a := range advice {
+		req.Facts = append(req.Facts, llm.Fact{
+			Label: adviceLabel(a),
+			Enemy: a.Enemy,
+			Text:  a.Text,
+		})
+	}
+	return req
+}
+
+// withLines reemplaza los textos por los que escribio el modelo, conservando
+// etiquetas, enemigos y orden: eso lo decide internal/tips y el modelo no lo
+// toca. Es la mitad del contrato uno a uno.
+func withLines(advice []tips.Advice, lines []string) []tips.Advice {
+	out := make([]tips.Advice, len(advice))
+	copy(out, advice)
+	for i := range out {
+		out[i].Text = lines[i]
+	}
+	return out
+}
+
 // trayLine resume la vista en una linea para el tooltip de la bandeja, que
 // admite 127 caracteres y ningun salto de linea.
 func trayLine(v *lcu.ChampSelectView) string {
@@ -613,6 +747,28 @@ func trayLine(v *lcu.ChampSelectView) string {
 		return "LolTips - champ select, vos: " + v.You.Display()
 	}
 	return "LolTips - champ select"
+}
+
+// consoleWidth es el ancho al que se envuelve la salida de consola. 72 entra en
+// cualquier terminal sin que el usuario tenga que agrandarla.
+const consoleWidth = 72
+
+// printTips escribe el bloque de tips. El encabezado distingue los
+// deterministas de la version reescrita por el modelo, que llega despues.
+func printTips(w io.Writer, header string, advice []tips.Advice) {
+	if len(advice) == 0 {
+		return
+	}
+
+	fmt.Fprintln(w)
+	fmt.Fprintln(w, "  "+header)
+	for _, a := range advice {
+		head := fmt.Sprintf("  [%s] %s: ", adviceLabel(a), asciiFold(a.Enemy))
+		for _, line := range wrap(head, asciiFold(a.Text), consoleWidth) {
+			fmt.Fprintln(w, line)
+		}
+	}
+	fmt.Fprintln(w)
 }
 
 // printLockfilePaths es el modo diagnostico: muestra el orden de busqueda y
