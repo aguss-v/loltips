@@ -243,11 +243,15 @@ func windowTitle(title string) string {
 // tipsText arma el contenido de la ventana. Los controles EDIT de Windows
 // necesitan \r\n: con \n solo, todo sale en una linea.
 func tipsText(entries []TipEntry) string {
+	// El texto no puede decir "entrá a una champ select": esta ventana tambien
+	// se abre DENTRO de una, cuando todavia no hay rivales que analizar
+	// (Practice Tool, los primeros segundos de un draft). Decirle que entre a
+	// una pantalla en la que ya esta parece un error del programa.
 	if len(entries) == 0 {
 		return T("Todavía no hay tips.\r\n\r\n"+
-			"Entrá a una selección de campeones y aparecen acá.",
+			"Aparecen acá cuando el equipo rival empieza a elegir campeones.",
 			"No tips yet.\r\n\r\n"+
-				"Join a champion select and they show up here.")
+				"They show up here once the enemy team starts picking.")
 	}
 
 	var b strings.Builder

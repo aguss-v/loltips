@@ -21,9 +21,10 @@ const (
 
 // ChampionSummary es una entrada de /lol-game-data/assets/v1/champion-summary.json.
 type ChampionSummary struct {
-	ID    int    `json:"id"`
-	Name  string `json:"name"`  // "Lee Sin"
-	Alias string `json:"alias"` // "LeeSin"
+	ID    int      `json:"id"`
+	Name  string   `json:"name"`  // "Lee Sin"
+	Alias string   `json:"alias"` // "LeeSin"
+	Roles []string `json:"roles"` // ["fighter", "assassin"], la clase segun Riot
 }
 
 // Champion es lo que sabemos de un campeon, ya limpio.
@@ -37,7 +38,60 @@ type Champion struct {
 	// que hable de campeones: una tabla indexada por Name se rompe en cuanto
 	// alguien juega con el cliente en otro idioma.
 	Alias string
+
+	// Roles es la clase del campeon segun Riot ("mage", "tank", "assassin",
+	// "marksman", "fighter", "support"), en ingles y en todos los idiomas.
+	//
+	// Es lo unico que sabemos de los ~140 campeones que todavia no tienen
+	// ficha escrita a mano, y alcanza para un tip generico que sea CIERTO: lo
+	// clasifico Riot, no nosotros.
+	Roles []string
 }
+
+// championDetail es lo que nos interesa de
+// /lol-game-data/assets/v1/champions/{id}.json. El archivo real trae 88 KB de
+// skins, locuciones y descripciones de habilidades; declaramos cuatro campos.
+type championDetail struct {
+	Tactical struct {
+		Difficulty int    `json:"difficulty"` // 1 a 3
+		DamageType string `json:"damageType"` // "kMagic", "kPhysical", "kMixed"
+		AttackType string `json:"attackType"` // "ranged", "melee"
+	} `json:"tacticalInfo"`
+	Playstyle struct {
+		Damage       int `json:"damage"`
+		Durability   int `json:"durability"`
+		CrowdControl int `json:"crowdControl"`
+		Mobility     int `json:"mobility"`
+		Utility      int `json:"utility"`
+	} `json:"playstyleInfo"`
+}
+
+// Ratings es como Riot describe a un campeon, en numeros del 1 al 3.
+//
+// Sale del cliente, no de una tabla nuestra, asi que **existe para los ~170
+// campeones** y no envejece con los parches: cuando Riot rehace a alguien,
+// estos numeros cambian con el parche. Es lo que permite decir algo cierto de
+// un campeon del que nadie escribio una ficha, y sin internet.
+//
+// Cero significa "no sabemos": si el endpoint falla o el cliente es viejo,
+// todo queda en cero y los tips derivados de aca simplemente no salen.
+type Ratings struct {
+	Damage       int // cuanto daño hace
+	Durability   int // cuanto aguanta
+	CrowdControl int // cuanto control de masas tiene
+	Mobility     int // cuanto se mueve
+	Utility      int // cuanto le da al equipo
+
+	// DamageType es "magic", "physical", "mixed" o "". Es el dato que decide
+	// que resistencia comprar, que es la decision que mas se equivoca quien
+	// esta empezando.
+	DamageType string
+
+	Ranged bool // ataca a distancia
+}
+
+// Known dice si el cliente nos contesto algo util.
+func (r Ratings) Known() bool { return r.Damage > 0 || r.Durability > 0 }
 
 // ChampSelectSession es la respuesta de /lol-champ-select/v1/session.
 //

@@ -22,6 +22,14 @@ type Slot struct {
 	// tips; ChampionName es solo para mostrar.
 	ChampionAlias string
 
+	// ChampionRoles es la clase segun Riot ("mage", "tank", ...). Es lo que
+	// permite decir algo cierto de un campeon que todavia no tiene ficha.
+	ChampionRoles []string
+
+	// Ratings son los numeros con los que Riot describe al campeon. Los
+	// completa Client.FillRatings; en los tests se arman a mano.
+	Ratings Ratings
+
 	Position      Position // PosUnknown es muy comun para el equipo enemigo
 	LockedIn      bool     // false = solo hover, puede cambiar
 	IsLocalPlayer bool
@@ -175,6 +183,7 @@ func resolveSlot(p ChampSelectPlayer, picks map[int]ChampSelectAction, catalog m
 		champion := catalog[slot.ChampionID]
 		slot.ChampionName = champion.Name
 		slot.ChampionAlias = champion.Alias
+		slot.ChampionRoles = champion.Roles
 	}
 	return slot
 }

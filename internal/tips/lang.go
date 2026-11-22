@@ -72,6 +72,19 @@ const (
 	msgSurviveEarly
 	msgNoEscape
 	msgPunishLate
+
+	// Los que siguen salen de los numeros con los que Riot describe a cada
+	// campeon (ratings.go), no de una tabla nuestra.
+	msgDamageMagic
+	msgDamagePhysical
+	msgGlassCannon
+	msgTanky
+	msgHurts
+	msgLotsOfCC
+	msgSlippery
+	msgImmobile
+	msgTeamMagic
+	msgTeamPhysical
 )
 
 var messages = map[Lang]map[msgID]string{
@@ -84,6 +97,17 @@ var messages = map[Lang]map[msgID]string{
 		msgSurviveEarly:     "Es más fuerte que vos temprano: aguantá los primeros niveles, tu momento llega después.",
 		msgNoEscape:         "No tenés escape: no te pares dentro de su alcance de entrada.",
 		msgPunishLate:       "Se vuelve más peligroso con el tiempo: aprovechá que ahora sos más fuerte.",
+
+		msgDamageMagic:    "Su daño es mágico: la armadura no te sirve contra él, lo que te salva es resistencia mágica.",
+		msgDamagePhysical: "Su daño es físico: comprar armadura le baja mucho lo que te pega.",
+		msgGlassCannon:    "Pega muchísimo pero aguanta poco: si lo alcanzás se muere rápido, el problema es llegar.",
+		msgTanky:          "Aguanta mucho más de lo que pega: no gastes todo en matarlo a él, no es el que te mata.",
+		msgHurts:          "Pega muy fuerte: no te confíes de tu vida, con él no alcanza para tantear.",
+		msgLotsOfCC:       "Tiene mucho control de masas: lo peligroso no es su daño, es el tiempo que no te deja moverte.",
+		msgSlippery:       "Se escapa muy fácil: no lo persigas con poca vida, es como te matan a vos.",
+		msgImmobile:       "Es poco móvil: si lo agarrás fuera de posición, no se va a poder ir.",
+		msgTeamMagic:      "Casi todo su daño es mágico: una resistencia mágica temprana te cambia la partida.",
+		msgTeamPhysical:   "Casi todo su daño es físico: una armadura temprana te cambia la partida.",
 	},
 	EN: {
 		msgPressureImmobile: "Low mobility: pressure the lane, it's hard for them to dodge or escape.",
@@ -94,6 +118,17 @@ var messages = map[Lang]map[msgID]string{
 		msgSurviveEarly:     "Stronger than you early: survive the first levels, your window comes later.",
 		msgNoEscape:         "You have no escape: don't stand inside their engage range.",
 		msgPunishLate:       "They get more dangerous over time: use the window where you're stronger.",
+
+		msgDamageMagic:    "Their damage is magic: armor does nothing against them, magic resist is what saves you.",
+		msgDamagePhysical: "Their damage is physical: buying armor cuts a lot of what they hit you for.",
+		msgGlassCannon:    "Hits very hard but dies fast: if you reach them they go down, the hard part is getting there.",
+		msgTanky:          "Survives far more than they hurt: don't spend everything killing them, they're not what kills you.",
+		msgHurts:          "Hits very hard: don't trust your health bar, there's no poking at them.",
+		msgLotsOfCC:       "Lots of crowd control: the danger isn't their damage, it's the time you can't move.",
+		msgSlippery:       "Escapes very easily: don't chase them low, that's how you die.",
+		msgImmobile:       "Low mobility: catch them out of position and they can't get away.",
+		msgTeamMagic:      "Almost all their damage is magic: early magic resist changes the game for you.",
+		msgTeamPhysical:   "Almost all their damage is physical: early armor changes the game for you.",
 	},
 }
 

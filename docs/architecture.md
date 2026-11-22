@@ -503,6 +503,33 @@ tener presente: `printView` recibe el idioma de los tips por parámetro pero el
 de su tabla del global. En producción los fija el mismo valor; en un test hay
 que ponerlo a mano.
 
+### Las cuatro capas de un tip
+
+Para cada enemigo se busca algo que decir, de lo más específico a lo más
+general, y sale **la primera capa que tenga contenido**
+([ADR 0017](adr/0017-los-numeros-de-riot-antes-que-una-tabla-nuestra.md)):
+
+| Capa | Archivo | Cubre | De dónde sale |
+| --- | --- | --- | --- |
+| 1. Fichas | `cards_es.go` / `cards_en.go` | ~28 campeones | escritas a mano |
+| 2. Atributos | `attrs.go` + `compare.go` | ~29 campeones | escritos a mano, comparados contra **tu** campeón |
+| 3. Números de Riot | `ratings.go` | **todos** | el cliente de LoL |
+| 4. Clase | `classes.go` | **todos** | el catálogo del cliente |
+
+Las capas 3 y 4 son las que hacen que la app **sirva sin IA y sin internet**.
+La 3 dispara solo en los extremos (un 1 o un 3 en los números de Riot): con un
+2 no se puede afirmar nada, y "tiene algo de movilidad" no le sirve a nadie.
+
+Aparte de las cuatro hay un tip de composición —si casi todo el daño enemigo
+es de un tipo, avisarlo— que no habla de un campeón sino del equipo. Va
+primero y fuera del reparto por relaciones, con la etiqueta `[composicion]` y
+sin nombre de campeón: los dos renderers toleran un `Advice` con `Enemy`
+vacío.
+
+Los números de Riot los completa `Client.FillRatings` **antes** de llamar a
+`Advise`, y se cachean por proceso: cada campeón se pide una sola vez. Si el
+endpoint falla quedan en cero y la capa simplemente no sale.
+
 ### Las fichas son datos escritos a mano
 
 `cards.go` es una **semilla**, no la base completa. El programa funciona con lo

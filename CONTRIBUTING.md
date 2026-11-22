@@ -176,6 +176,27 @@ rompían la capa al principio —que el razonamiento viene activado por default 
 se come todo el presupuesto de tokens, y que `temperature` está deprecado— no
 las podía encontrar ningún test con servidor falso.
 
+### Probar los números de Riot contra el cliente
+
+La capa que hace que **todos** los campeones digan algo sale de un endpoint sin
+documentar del cliente ([ADR 0017](docs/adr/0017-los-numeros-de-riot-antes-que-una-tabla-nuestra.md)).
+Ningún test con servidor falso se entera si Riot le cambia el nombre a un
+campo, así que hay uno opt-in que lo verifica de verdad:
+
+```powershell
+$env:LOLTIPS_LCU_E2E = "1"
+go test ./internal/lcu/ -run RatingsReales -v
+```
+
+Necesita el cliente de LoL abierto. Imprime los números de tres campeones muy
+distintos, así se ve de un vistazo si siguen teniendo sentido:
+
+```
+Ahri      daño=3 aguante=1 cc=2 movilidad=3  magic     distancia=true
+Malphite  daño=1 aguante=3 cc=3 movilidad=1  magic     distancia=false
+Jinx      daño=3 aguante=1 cc=2 movilidad=1  physical  distancia=true
+```
+
 ### Probar el modelo local sin instalar Ollama
 
 El proveedor "modelo local" habla el protocolo de OpenAI, así que alcanza con

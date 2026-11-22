@@ -7,8 +7,8 @@ ability to dodge, when they can kill you, what not to do in the first few
 minutes. Free, open source and lightweight.
 
 > **Early version.** It already detects champion select and shows the tips in a
-> small window next to the client. What's missing: the tip database covers
-> around thirty champions so far.
+> small window next to the client. Every champion gets something useful; around
+> thirty of them have hand-written tips, which are the sharpest ones.
 
 > **Note on language.** LolTips speaks **English and Spanish**, following your
 > League client. You can also force one in the settings.
@@ -119,9 +119,20 @@ game files, doesn't automate anything, doesn't touch the live game and doesn't
 play for you. That said, we're not affiliated with Riot Games and can't make
 promises on their behalf.
 
+**Do I need an AI or an API key?**
+No. LolTips works on its own, offline, and that's the default. The tips are
+built from your own League client: what it knows about every champion — how
+much they hurt, how much they take, how much crowd control they have, whether
+their damage is magic or physical — plus hand-written tips for the champions
+that have one. Buying the right resistance wins more games than any lane
+advice, and you get that without an account anywhere.
+
+An AI provider is optional, and all it does is rewrite those same tips so they
+read better. It never adds facts of its own.
+
 **Does it send my data anywhere?**
-That's up to you, and by default it doesn't. The tips come from a local
-database: without changing anything, LolTips never connects to the internet.
+That's up to you, and by default it doesn't. Everything comes from your own
+computer: without changing anything, LolTips never connects to the internet.
 
 If you pick an AI provider in the settings, it sends **only** the list of
 champions in the game and the tips it already computed, so the model can rewrite
@@ -210,7 +221,8 @@ happened and what the program said. That's enough.
 - [x] Compact window beside the client, never on top of the game
 - [x] Full interface in English and Spanish, following your League client
 - [x] Optional installer, for whoever prefers one
-- [ ] Grow the tip database (there's a seed of champions today)
+- [x] Works offline with no AI and no account: every champion gets a tip
+- [ ] More hand-written tips (the sharpest ones, about thirty champions today)
 - [ ] Infer roles for champions played in several lanes
 - [ ] Your own notes per matchup
 

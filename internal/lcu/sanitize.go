@@ -52,3 +52,29 @@ func sanitize(s string) string {
 
 	return strings.TrimSpace(b.String())
 }
+
+// maxLCUListLen acota cuantos elementos aceptamos de una lista de la LCU. Un
+// campeon tiene una o dos clases; ocho es holgado y evita que una respuesta
+// absurda crezca sin limite.
+const maxLCUListLen = 8
+
+// sanitizeAll limpia una lista y descarta lo que quedo vacio.
+func sanitizeAll(in []string) []string {
+	if len(in) == 0 {
+		return nil
+	}
+
+	out := make([]string, 0, min(len(in), maxLCUListLen))
+	for _, s := range in {
+		if clean := sanitize(s); clean != "" {
+			out = append(out, clean)
+			if len(out) == maxLCUListLen {
+				break
+			}
+		}
+	}
+	if len(out) == 0 {
+		return nil
+	}
+	return out
+}

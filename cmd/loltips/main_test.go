@@ -125,6 +125,29 @@ func TestPrintViewSaleEnIngles(t *testing.T) {
 	}
 }
 
+// El título de la ventana sale de acá, y en Practice Tool, ARAM y
+// personalizadas no hay roles: "Vayne en ?" parece un error, no un dato.
+func TestWindowTitleForSinRol(t *testing.T) {
+	enEspaniol(t)
+
+	sinRol := &lcu.ChampSelectView{
+		Mode: lcu.Mode{Label: "Practice Tool"},
+		Allies: []lcu.Slot{
+			{ChampionID: 67, ChampionAlias: "Vayne", ChampionName: "Vayne",
+				Position: lcu.PosUnknown, LockedIn: true, IsLocalPlayer: true},
+		},
+	}
+	sinRol.You = &sinRol.Allies[0]
+	if got, want := windowTitleFor(sinRol), "Vayne - Practice Tool"; got != want {
+		t.Errorf("sin rol: got %q, esperaba %q", got, want)
+	}
+
+	conRol := vistaDePrueba()
+	if got := windowTitleFor(conRol); !strings.Contains(got, "en BOT") {
+		t.Errorf("con rol: %q tendría que incluir el carril", got)
+	}
+}
+
 func TestAsciiFold(t *testing.T) {
 	cases := map[string]string{
 		"daño":              "dano",

@@ -254,6 +254,7 @@ func runOnce(ctx context.Context, settings config.Settings, opts []lcu.Option) e
 	if mode, err := client.Mode(ctx); err == nil {
 		view.Mode = mode
 	}
+	client.FillRatings(ctx, view)
 	printView(os.Stdout, view, lang)
 	return nil
 }
@@ -352,6 +353,12 @@ func runForever(ctx context.Context, cfg lcu.WatchConfig, settings config.Settin
 				ui.SetTrayStatus("LolTips - " + string(curr))
 			},
 			OnChampSelect: func(v *lcu.ChampSelectView) {
+				// Los numeros con los que Riot describe a cada campeon. Van
+				// antes de Advise porque son la base de los tips de los ~140
+				// campeones sin ficha. Si el cliente no contesta, quedan en
+				// cero y los tips degradan solos.
+				client.FillRatings(ctx, v)
+
 				last = v
 				advice := tips.Advise(v, lang)
 
@@ -625,7 +632,13 @@ func tipsWindowContent(v *lcu.ChampSelectView, lang tips.Lang) (string, []ui.Tip
 func windowTitleFor(v *lcu.ChampSelectView) string {
 	var title string
 	if v != nil && v.You != nil && v.You.Known() {
-		title = v.You.Display() + ui.T(" en ", " in ") + v.You.Position.Short()
+		title = v.You.Display()
+		// El rol solo si lo sabemos: en Practice Tool, ARAM y personalizadas
+		// no hay roles, y un titulo que dice "Vayne en ?" no informa nada, solo
+		// parece roto.
+		if v.You.Position != lcu.PosUnknown {
+			title += ui.T(" en ", " in ") + v.You.Position.Short()
+		}
 	}
 	if v != nil && v.Mode.Label != "" {
 		if title != "" {
@@ -799,7 +812,12 @@ func printTips(w io.Writer, header string, advice []tips.Advice) {
 	fmt.Fprintln(w)
 	fmt.Fprintln(w, "  "+header)
 	for _, a := range advice {
-		head := fmt.Sprintf("  [%s] %s: ", adviceLabel(a), asciiFold(a.Enemy))
+		// Enemy vacio es el tip de composicion: habla del equipo entero, no
+		// de un campeon, y poner ": " sin nombre adelante queda roto.
+		head := fmt.Sprintf("  [%s] ", adviceLabel(a))
+		if a.Enemy != "" {
+			head += asciiFold(a.Enemy) + ": "
+		}
 		for _, line := range wrap(head, asciiFold(a.Text), consoleWidth) {
 			fmt.Fprintln(w, line)
 		}

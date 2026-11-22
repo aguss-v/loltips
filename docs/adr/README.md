@@ -27,6 +27,7 @@ historial de git. El código dice *qué* hace; estos documentos dicen *por qué*
 | [0014](0014-la-ia-reescribe-no-opina.md) | La IA reescribe, no opina: razonamiento apagado, timeout y fallback | Aceptada |
 | [0015](0015-dos-textos-por-cadena-en-vez-de-catalogo.md) | Dos textos por cadena, en vez de un catálogo de traducciones | Aceptada |
 | [0016](0016-instalador-opcional-sin-reemplazar-el-exe.md) | El instalador es una opción, no reemplaza al .exe suelto | Aceptada |
+| [0017](0017-los-numeros-de-riot-antes-que-una-tabla-nuestra.md) | Los números de Riot antes que una tabla nuestra | Aceptada |
 
 ## Cómo agregar una
 

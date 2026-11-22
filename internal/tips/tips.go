@@ -40,6 +40,11 @@ const (
 	// RelLaner es un carril enemigo visto desde la jungla: a quien podes
 	// gankear y quien te castiga si invade.
 	RelLaner Relation = "laner"
+
+	// RelTeam no habla de un campeon sino del equipo enemigo entero. Hoy lo
+	// usa un solo tip, el del tipo de daño, que es el unico de composicion
+	// que se puede afirmar sin IA.
+	RelTeam Relation = "team"
 )
 
 // relationLabels son las etiquetas cortas que acompañan al tip en pantalla.
@@ -48,6 +53,8 @@ const (
 // "[carril]" es una feature a medio traducir, que es peor que no traducirla.
 var relationLabels = map[Lang]map[Relation]string{
 	ES: {
+		RelNone:    "rival",
+		RelTeam:    "composicion",
 		RelLane:    "carril",
 		RelPartner: "duo",
 		RelJungle:  "jungla",
@@ -55,6 +62,8 @@ var relationLabels = map[Lang]map[Relation]string{
 		RelLaner:   "carril rival",
 	},
 	EN: {
+		RelNone:    "enemy",
+		RelTeam:    "comp",
 		RelLane:    "lane",
 		RelPartner: "duo",
 		RelJungle:  "jungle",
@@ -123,7 +132,22 @@ func Advise(v *lcu.ChampSelectView, lang Lang) []Advice {
 		rank[rel] = i
 	}
 
+	// El tip de composicion va primero y fuera del reparto: no compite con
+	// ningun carril porque no habla de un campeon, y es el que mas rinde para
+	// alguien que esta empezando.
+	var out []Advice
+	if text := teamDamageAdvice(lang, v.Enemies); text != "" {
+		out = append(out, Advice{Relation: RelTeam, Label: RelTeam.Label(lang), Text: text})
+	}
+
 	byRelation := make(map[Relation][]Advice, len(order))
+
+	// generic son los enemigos que no pudimos ubicar en la composicion: sin
+	// rol de la LCU y sin un carril tipico conocido. Van aparte y solo llenan
+	// lo que sobra del presupuesto, para que nunca le ganen a un tip que si
+	// sabe de quien habla.
+	var generic []Advice
+
 	for _, enemy := range v.Enemies {
 		if enemy.ChampionAlias == "" {
 			continue // todavia no sabemos quien es, o no esta en el catalogo
@@ -131,6 +155,20 @@ func Advise(v *lcu.ChampSelectView, lang Lang) []Advice {
 
 		relation, uncertain := resolveRelation(myRole, enemy, rank)
 		if _, relevant := rank[relation]; !relevant {
+			texts := ratingAdvice(lang, enemy.Ratings)
+			if len(texts) == 0 {
+				if text := classAdvice(lang, enemy.ChampionRoles); text != "" {
+					texts = []string{text}
+				}
+			}
+			for _, text := range texts {
+				generic = append(generic, Advice{
+					Enemy:    displayName(enemy),
+					Relation: RelNone,
+					Label:    RelNone.Label(lang),
+					Text:     text,
+				})
+			}
 			continue
 		}
 
@@ -147,6 +185,18 @@ func Advise(v *lcu.ChampSelectView, lang Lang) []Advice {
 			covered = cardsCover[normalizeAlias(enemy.ChampionAlias)]
 		}
 		texts = append(texts, comparative(lang, mine, theirs, relation, covered)...)
+
+		// Ni ficha ni atributos: es uno de los ~140 campeones sin datos
+		// escritos a mano. Lo que sabemos es su clase, y con eso alcanza para
+		// no dejarlo sin una linea.
+		if len(texts) == 0 {
+			texts = ratingAdvice(lang, enemy.Ratings)
+		}
+		if len(texts) == 0 {
+			if text := classAdvice(lang, enemy.ChampionRoles); text != "" {
+				texts = []string{text}
+			}
+		}
 
 		for _, text := range texts {
 			byRelation[relation] = append(byRelation[relation], Advice{
@@ -165,7 +215,6 @@ func Advise(v *lcu.ChampSelectView, lang Lang) []Advice {
 	// Con un presupuesto de cuatro lineas esto es lo que evita que los dos tips
 	// del support enemigo tapen al jungla que te va a gankear. Repartir vence a
 	// ordenar cuando el espacio es chico.
-	var out []Advice
 	for pass := 0; len(out) < MaxAdvice; pass++ {
 		added := false
 		for _, relation := range order {
@@ -182,6 +231,25 @@ func Advise(v *lcu.ChampSelectView, lang Lang) []Advice {
 		if !added {
 			break // no queda nada en ninguna relacion
 		}
+	}
+
+	// Lo que sobra del presupuesto se llena con los enemigos que no pudimos
+	// ubicar. Van al final a proposito: valen menos que cualquier tip que sepa
+	// en que relacion esta el enemigo.
+	//
+	// Sin repetir el texto: dos campeones de la misma clase dan la misma
+	// frase, y la misma linea dos veces no informa nada y parece un error.
+	// Se queda el primero, que es el que antes eligieron.
+	dicho := make(map[string]bool, len(generic))
+	for _, advice := range generic {
+		if len(out) == MaxAdvice {
+			break
+		}
+		if dicho[advice.Text] {
+			continue
+		}
+		dicho[advice.Text] = true
+		out = append(out, advice)
 	}
 	return out
 }

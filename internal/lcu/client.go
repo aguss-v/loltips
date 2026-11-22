@@ -13,6 +13,7 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+	"strings"
 	"sync"
 	"syscall"
 	"time"
@@ -25,6 +26,7 @@ const (
 	pathChampSelect     = "/lol-champ-select/v1/session"
 	pathChampionSummary = "/lol-game-data/assets/v1/champion-summary.json"
 	pathRegionLocale    = "/riotclient/region-locale"
+	pathChampionDetail  = "/lol-game-data/assets/v1/champions/%d.json"
 )
 
 // riotRootPEM es el certificado raiz publico de Riot, descargado de
@@ -98,6 +100,9 @@ type Client struct {
 	// que lo pedimos una vez y lo guardamos.
 	catalogMu sync.RWMutex
 	catalog   map[int]Champion
+
+	ratingsMu sync.RWMutex
+	ratings   map[int]Ratings
 }
 
 // NewClient construye el cliente a partir de las credenciales del lockfile.
@@ -350,7 +355,11 @@ func (c *Client) ChampionCatalog(ctx context.Context) (map[int]Champion, error) 
 		name := sanitize(ch.Name)
 		// El catalogo trae una entrada con id -1 ("None") que no nos sirve.
 		if ch.ID > 0 && name != "" {
-			catalog[ch.ID] = Champion{Name: name, Alias: sanitize(ch.Alias)}
+			catalog[ch.ID] = Champion{
+				Name:  name,
+				Alias: sanitize(ch.Alias),
+				Roles: sanitizeAll(ch.Roles),
+			}
 		}
 	}
 	if len(catalog) == 0 {
@@ -416,3 +425,84 @@ func unwrapURLError(err error) error {
 // drain consume lo que queda del body para que la conexion keep-alive se
 // pueda reutilizar en vez de descartarse.
 func drain(r io.Reader) { _, _ = io.Copy(io.Discard, io.LimitReader(r, 4<<10)) }
+
+// Ratings devuelve como describe Riot a un campeon, cacheado por proceso.
+//
+// Cada archivo pesa unos 88 KB —casi todo skins y locuciones que descartamos—
+// pero viene del cliente local, no de internet, y se pide una sola vez por
+// campeon. Si falla, devolvemos el cero: no tener estos numeros degrada los
+// tips, no rompe nada.
+func (c *Client) Ratings(ctx context.Context, championID int) Ratings {
+	if championID <= 0 {
+		return Ratings{}
+	}
+
+	c.ratingsMu.RLock()
+	cached, ok := c.ratings[championID]
+	c.ratingsMu.RUnlock()
+	if ok {
+		return cached
+	}
+
+	var detail championDetail
+	if err := c.GetJSON(ctx, fmt.Sprintf(pathChampionDetail, championID), &detail); err != nil {
+		// Cacheamos el fallo igual, como cero: si el cliente no tiene este
+		// endpoint, no tiene sentido reintentar diez veces por champ select.
+		c.cacheRatings(championID, Ratings{})
+		return Ratings{}
+	}
+
+	r := Ratings{
+		Damage:       detail.Playstyle.Damage,
+		Durability:   detail.Playstyle.Durability,
+		CrowdControl: detail.Playstyle.CrowdControl,
+		Mobility:     detail.Playstyle.Mobility,
+		Utility:      detail.Playstyle.Utility,
+		DamageType:   damageType(detail.Tactical.DamageType),
+		Ranged:       strings.EqualFold(detail.Tactical.AttackType, "ranged"),
+	}
+	c.cacheRatings(championID, r)
+	return r
+}
+
+func (c *Client) cacheRatings(championID int, r Ratings) {
+	c.ratingsMu.Lock()
+	defer c.ratingsMu.Unlock()
+	if c.ratings == nil {
+		c.ratings = make(map[int]Ratings)
+	}
+	c.ratings[championID] = r
+}
+
+// damageType normaliza el enum de Riot ("kMagic") a algo con lo que se pueda
+// escribir un tip. Lo que no reconocemos queda en "", y entonces no se dice
+// nada: inventar que el daño es fisico seria peor que callarse.
+func damageType(raw string) string {
+	switch strings.ToLower(strings.TrimPrefix(raw, "k")) {
+	case "magic":
+		return "magic"
+	case "physical":
+		return "physical"
+	case "mixed":
+		return "mixed"
+	default:
+		return ""
+	}
+}
+
+// FillRatings completa los Ratings de cada campeon de la vista.
+//
+// Vive aca y no en BuildView porque necesita pedirle cosas al cliente, y
+// BuildView es una transformacion pura que los tests arman a mano.
+func (c *Client) FillRatings(ctx context.Context, v *ChampSelectView) {
+	if v == nil {
+		return
+	}
+	for _, team := range [][]Slot{v.Allies, v.Enemies} {
+		for i := range team {
+			if team[i].ChampionID > 0 {
+				team[i].Ratings = c.Ratings(ctx, team[i].ChampionID)
+			}
+		}
+	}
+}
