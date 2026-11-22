@@ -338,7 +338,7 @@ func TestLasFichasEstanBienFormadas(t *testing.T) {
 				}
 
 				for _, relation := range ficha.On {
-					if relation.Label() == "general" {
+					if relation.Label(lang) == "general" {
 						t.Errorf("%s/%s[%d]: relación desconocida %q", lang, alias, i, relation)
 					}
 				}
@@ -388,5 +388,32 @@ func TestSystemLanguage(t *testing.T) {
 
 	if runtime.GOOS == "windows" && got == "" {
 		t.Error("en Windows GetUserDefaultLocaleName siempre debería devolver algo")
+	}
+}
+
+// Las etiquetas se traducen igual que los tips: un consejo en inglés con la
+// etiqueta "[carril]" seria una feature a medio traducir.
+func TestLasEtiquetasSeTraducen(t *testing.T) {
+	if got := RelJungle.Label(ES); got != "jungla" {
+		t.Errorf("en español = %q", got)
+	}
+	if got := RelJungle.Label(EN); got != "jungle" {
+		t.Errorf("en inglés = %q", got)
+	}
+
+	// Un idioma desconocido cae al default, no a una etiqueta vacía.
+	if got := RelLane.Label(Lang("ja")); got == "" || got == "general" {
+		t.Errorf("un idioma desconocido tiene que caer al default, got %q", got)
+	}
+
+	// Y el Advice ya la trae resuelta, para que quien muestre no arrastre el idioma.
+	advice := Advise(adcView(), EN)
+	if len(advice) == 0 {
+		t.Fatal("sin tips no se puede verificar")
+	}
+	for _, a := range advice {
+		if a.Label != a.Relation.Label(EN) {
+			t.Errorf("Advice.Label = %q, esperaba %q", a.Label, a.Relation.Label(EN))
+		}
 	}
 }

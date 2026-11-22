@@ -1,59 +1,65 @@
 # LolTips
 
-**Tips para jugar contra cada campeón enemigo, directo en la pantalla de selección de campeones.**
+**Matchup tips for every enemy champion, right on the champion select screen.**
 
-Mientras elegís campeón, LolTips te dice qué tener en cuenta contra cada rival:
-qué habilidad esquivar, cuándo te puede matar, qué no hacer en los primeros
-minutos. Gratis, open source y liviano.
+While you pick, LolTips tells you what matters against each opponent: which
+ability to dodge, when they can kill you, what not to do in the first few
+minutes. Free, open source and lightweight.
 
-> **Versión temprana.** Ya detecta la selección de campeones y te muestra los
-> tips en una ventanita al costado. Lo que falta: la base de tips cubre unos
-> treinta campeones por ahora, y los tips generados con IA todavía no están.
+> **Early version.** It already detects champion select and shows the tips in a
+> small window next to the client. What's missing: the tip database covers
+> around thirty champions so far.
+
+> **Note on language.** The tips come in **English or Spanish**, following your
+> League client's language. The rest of the interface — menus, buttons, the
+> settings panel — is still in Spanish only.
 
 ---
 
-## Instalación
+## Install
 
-No hay instalador y no hace falta. Es **un solo archivo**:
+There's no installer and you don't need one. It's **a single file**:
 
-1. Entrá a [la página de descargas](https://github.com/aguss-v/loltips/releases/latest).
-2. Bajá `loltips.exe`.
-3. Guardalo donde quieras (el Escritorio está bien) y hacele doble clic.
+1. Go to [the downloads page](https://github.com/aguss-v/loltips/releases/latest).
+2. Download `loltips.exe`.
+3. Put it wherever you like (the Desktop is fine) and double-click it.
 
-Eso es todo. No se instala nada, no toca el registro de Windows y no necesita
-permisos de administrador. Para desinstalarlo, borrá el archivo.
+That's it. Nothing gets installed, it doesn't touch the Windows registry and it
+doesn't need administrator rights. To uninstall, delete the file.
 
-> **Windows te va a avisar que no reconoce la aplicación.** Es normal: el aviso
-> aparece con cualquier programa que no esté firmado con un certificado pago.
-> Hacé clic en *Más información* → *Ejecutar de todas formas*. Si preferís no
-> confiar en un binario, podés [compilarlo vos mismo](CONTRIBUTING.md) — el
-> código está acá y se compila con un solo comando.
+> **Windows will warn you that it doesn't recognize the app.** That's normal:
+> the warning shows up for any program that isn't signed with a paid
+> certificate. Click *More info* → *Run anyway*. If you'd rather not trust a
+> binary, you can [build it yourself](CONTRIBUTING.md) — the code is right here
+> and it builds with a single command.
 
-## Cómo se usa
+## How to use it
 
-1. Hacele doble clic a `loltips.exe`. **No abre ninguna ventana**: queda un
-   ícono al lado del reloj, abajo a la derecha.
-2. Abrí League of Legends e iniciá sesión. LolTips se conecta solo.
-3. Entrá a una partida. Al llegar a la selección de campeones se abre una
-   ventanita al costado con los tips, y se va actualizando con cada pick.
+1. Double-click `loltips.exe`. **No window opens**: you get an icon in the
+   system tray, next to the clock.
+2. Open League of Legends and log in. LolTips connects on its own.
+3. Join a game. When you reach champion select, a small window opens to the
+   side with the tips, and it updates with every pick.
 
-La ventana **no te roba el foco**: aparece sin interrumpirte mientras elegís.
-Y los tips **no se van cuando arranca la partida**: quedan durante la pantalla
-de carga, que es justamente cuando hay tiempo de leerlos. Si la cerraste y
-querés volver a verla, clic derecho en el ícono → *Ver los tips*.
+The window **doesn't steal focus**: it shows up without interrupting you while
+you're picking. And the tips **don't disappear when the game starts**: they stay
+through the loading screen, which is exactly when you have time to read them. If
+you closed the window and want it back, right-click the tray icon →
+*Ver los tips*.
 
-Ese mismo menú tiene la configuración y la opción de salir.
+That same menu has the settings and the quit option.
 
-Podés dejarlo abierto todo el tiempo: mientras no estés en selección de
-campeones casi no consume nada (unos 15 MB de memoria).
+You can leave it running all the time: outside of champion select it barely does
+anything (around 15 MB of memory).
 
-### Si preferís la terminal
+### If you prefer the terminal
 
 ```powershell
 .\loltips.exe -console
 ```
 
-Así corre en primer plano y escribe la tabla completa con los dos equipos:
+This runs it in the foreground and prints the full table with both teams. The
+labels are in Spanish, as noted above:
 
 ```
 ========================================================================
@@ -70,143 +76,142 @@ Así corre en primer plano y escribe la tabla completa con los dos equipos:
   Vos: Jinx (hover) en BOT
 
   TIPS
-  [duo] Blitzcrank: No te pares a campo abierto: su gancho es el inicio
-                    de casi todas sus muertes. Tene minions o pared
-                    entre los dos.
-  [carril] Caitlyn: Tiene el rango mas largo del carril: de frente no
-                    vas a ganar un cambio de golpes.
-  [jungla] Lee Sin: Puede gankear desde el nivel 3 y pasa paredes: cuida
-                    los costados del carril temprano.
-
-  Nota: la LCU no revela los roles del equipo enemigo.
+  [duo] Blitzcrank: Don't stand in the open: his grab starts nearly every
+                    kill he gets. Keep minions or a wall in between.
+  [lane] Caitlyn: She has the longest range in lane: you won't win a
+                  straight trade head-on.
+  [jungle] Lee Sin: He can gank from level 3 and travels through walls:
+                    watch the lane's flanks early.
 ```
 
-El support enemigo va primero, antes que tu rival directo: en bot el que te mata
-en el minuto 2 casi nunca es el otro ADC.
+Note the order: **the enemy support comes first**, before your direct lane
+opponent. In the bot lane, whoever kills you at minute 2 is almost never the
+other ADC.
 
-Los campeones enemigos van apareciendo a medida que los van eligiendo.
+Enemy champions show up as they get picked.
 
-**Los tips no se van cuando arranca la partida.** Quedan ahí durante la pantalla
-de carga, que es justamente cuando hay tiempo de leerlos, y recién se renuevan
-en la próxima selección de campeones.
+### Which modes work
 
-### En qué modos funciona
-
-| Modo | Funciona | Qué esperar |
+| Mode | Works | What to expect |
 | --- | --- | --- |
-| Ranked y Normal Draft | Sí | es donde mejor anda: muestra roles y picks enemigos |
-| Blind pick | Parcial | sin roles, y los picks enemigos recién al final |
-| ARAM | Parcial | sin roles (el modo no tiene posiciones) |
-| Practice Tool | Sí | solo tu campeón: los bots se agregan al entrar a la partida |
-| Partidas personalizadas | Sí | sin roles asignados |
-| Co-op vs. IA | Parcial | sin roles, y los campeones de los bots no siempre se muestran |
+| Ranked and Normal Draft | Yes | works best here: shows roles and enemy picks |
+| Blind pick | Partly | no roles, and enemy picks only at the end |
+| ARAM | Partly | no roles (the mode has no positions) |
+| Practice Tool | Yes | your champion only: bots are added once the game starts |
+| Custom games | Yes | no assigned roles |
+| Co-op vs. AI | Partly | no roles, and bot champions aren't always shown |
 
-LolTips te avisa en pantalla cuando el modo no da roles, así no parece un error.
+LolTips tells you on screen when a mode doesn't provide roles, so it doesn't
+look like a bug.
 
-## Preguntas frecuentes
+## FAQ
 
-**¿Me pueden banear por usar esto?**
-LolTips solo *lee* información que tu propio cliente de LoL ya tiene, usando el
-mismo mecanismo que Blitz, op.gg, Porofessor y similares. No modifica archivos
-del juego, no automatiza nada, no toca la partida en vivo y no te juega nada por
-vos. Dicho eso, no estamos afiliados a Riot Games y no podemos darte garantías
-en nombre de ellos.
+**Can I get banned for using this?**
+LolTips only *reads* information your own League client already has, through the
+same mechanism Blitz, op.gg, Porofessor and similar tools use. It doesn't modify
+game files, doesn't automate anything, doesn't touch the live game and doesn't
+play for you. That said, we're not affiliated with Riot Games and can't make
+promises on their behalf.
 
-**¿Manda mis datos a algún servidor?**
-Depende de vos, y por defecto no. Los tips salen de una base local: sin tocar
-nada, LolTips no se conecta a internet.
+**Does it send my data anywhere?**
+That's up to you, and by default it doesn't. The tips come from a local
+database: without changing anything, LolTips never connects to the internet.
 
-Si elegís un proveedor de IA en la configuración, se le manda **solo** la lista
-de campeones de la partida y los tips que ya calculó, para que los reescriba.
-Nunca tu nombre ni el de las otras personas de la partida: LolTips no los carga
-ni siquiera en memoria. Y podés usar un modelo local (Ollama o LM Studio), que
-no manda nada afuera.
+If you pick an AI provider in the settings, it sends **only** the list of
+champions in the game and the tips it already computed, so the model can rewrite
+them. Never your name or anyone else's: LolTips doesn't even load those into
+memory. You can also use a local model (Ollama or LM Studio), which sends
+nothing out.
 
-En la configuración hay un botón **Probar**: hace una llamada de verdad y te
-muestra el tip que devolvió, así sabés que funciona antes de entrar a una
-partida.
+The settings panel has a **Probar** ("Test") button: it makes a real call and
+shows you the tip it got back, so you know it works before you're in a game.
 
-**¿Funciona con el juego en pantalla completa?**
-LolTips mira la *pantalla de selección de campeones*, que es parte del cliente,
-no de la partida. No se dibuja encima del juego.
+**Does it work with the game in fullscreen?**
+LolTips watches the *champion select screen*, which is part of the client, not
+the game. It doesn't draw on top of the game.
 
-**¿Es un overlay?**
-No, y no va a serlo. LolTips vive al costado del cliente y solo trabaja en la
-selección de campeones: no se dibuja sobre el juego, no lee la partida en vivo y
-no te muestra nada que no estés viendo ya en pantalla. Lo que hace es explicarte
-lo que significan los campeones que el rival acaba de elegir.
+**Is it an overlay?**
+No, and it won't be. LolTips lives beside the client and only works during
+champion select: it doesn't draw over the game, doesn't read the live match and
+doesn't show you anything you can't already see on screen. What it does is
+explain what the champions your opponents just picked actually mean for you.
 
-**¿Hace que el juego vaya más lento?**
-No debería. Es un programa chico que pregunta algo al cliente una vez por
-segundo mientras estás eligiendo campeón, y cada 3 segundos el resto del tiempo.
+**Does it slow the game down?**
+It shouldn't. It's a small program that asks the client one question per second
+while you're in champion select, and every 3 seconds the rest of the time.
 
-**¿Mac o Linux?**
-Todavía no. Por ahora solo Windows.
+**Mac or Linux?**
+Not yet. Windows only for now.
 
-## Si algo no funciona
+## If something doesn't work
 
-**Pasás el mouse por el ícono y dice "esperando el cliente de LoL".**
-Asegurate de que el cliente esté abierto y con la sesión iniciada. LolTips
-reintenta cada 3 segundos, así que no hace falta reiniciarlo. El ícono siempre
-dice en qué está: esperando, conectado, o en qué parte de la partida estás.
+**You hover the tray icon and it says it's waiting for the League client.**
+Make sure the client is open and logged in. LolTips retries every 3 seconds, so
+there's no need to restart it. The icon always says what it's doing: waiting,
+connected, or which part of the game you're in.
 
-**Dice "lockfile obsoleto".**
-Pasa cuando el cliente de LoL se cerró de golpe la última vez. Abrí el cliente
-de nuevo y se arregla solo.
+**It says `lockfile obsoleto` (stale lockfile).**
+This happens when the League client was closed abruptly last time. Open the
+client again and it fixes itself.
 
-**Dice que no encuentra el cliente de LoL.**
-Indicale la carpeta vos. Abrí el panel de configuración:
+**It says it can't find the League client.**
+Point it at the folder yourself. Open the settings panel:
 
 ```powershell
 .\loltips.exe -config
 ```
 
-Se abre una ventana con el botón *Buscar...* para elegir la carpeta donde está
-`LeagueClient.exe` (y uno de *Detectar*, por si la encuentra sola). Queda
-guardada: no hay que repetirlo.
+There's a *Buscar...* ("Browse") button to pick the folder that contains
+`LeagueClient.exe`, and a *Detectar* ("Detect") one in case it can find it on
+its own. It gets saved, so you only do this once.
 
-Si preferís la terminal, `.\loltips.exe -paths` lista dónde buscó, y también
-podés pasarle la carpeta por variable de entorno:
+If you prefer the terminal, `.\loltips.exe -paths` lists everywhere it looked,
+and you can also pass the folder through an environment variable:
 
 ```powershell
-$env:LOLTIPS_LEAGUE_DIR = "D:\mi\ruta\League of Legends"
+$env:LOLTIPS_LEAGUE_DIR = "D:\my\path\League of Legends"
 .\loltips.exe
 ```
 
-Y si te pasa, [contanos](https://github.com/aguss-v/loltips/issues) dónde lo
-tenés instalado así lo detectamos automáticamente en la próxima versión.
+And if this happens to you, [tell us](https://github.com/aguss-v/loltips/issues)
+where you have it installed so we detect it automatically in the next version.
 
-**Dice algo sobre el certificado.**
-Significa que LolTips no pudo confirmar que está hablando con el cliente de LoL
-de verdad. Lo más probable es que Riot haya cambiado su certificado y que haya
-que actualizar LolTips: fijate si hay una versión nueva. Como último recurso
-existe `-skip-cert-check`, que conecta sin esa verificación.
+**It says something about the certificate.**
+It means LolTips couldn't confirm it's really talking to the League client. The
+most likely cause is that Riot changed their certificate and LolTips needs
+updating: check whether there's a new version. As a last resort there's
+`-skip-cert-check`, which connects without that verification — and sends the
+client's auth token to whatever is listening on that port, so only use it if you
+know why you need it.
 
-**Otra cosa.**
-[Abrí un issue](https://github.com/aguss-v/loltips/issues) contando qué pasó y
-qué dice la ventana. Con eso alcanza.
+**Anything else.**
+[Open an issue](https://github.com/aguss-v/loltips/issues) telling us what
+happened and what the program said. That's enough.
 
-## Qué viene
+## Roadmap
 
-- [x] Detectar la selección de campeones y los campeones de la partida
-- [x] Panel de configuración: carpeta de LoL, proveedor de tips y API key
-- [x] Correr con un ícono en la bandeja, sin ventana de terminal
-- [x] Tips según la composición enemiga, no solo contra tu rival de carril
-- [ ] Ampliar la base de tips (hoy hay una semilla de campeones)
-- [ ] Adivinar los roles de los campeones que se juegan en varios carriles
-- [x] Tips reescritos con IA, con el proveedor a elección (incluido uno local)
-- [x] Ventana compacta al costado del cliente, nunca encima del juego
-- [ ] Tus propias notas por matchup
+- [x] Detect champion select and the champions in the game
+- [x] Settings panel: League folder, tip provider and API key
+- [x] Run from the system tray, with no terminal window
+- [x] Tips based on the whole enemy composition, not just your lane opponent
+- [x] Tips rewritten by AI, with your choice of provider (including a local one)
+- [x] Compact window beside the client, never on top of the game
+- [ ] Grow the tip database (there's a seed of champions today)
+- [ ] Infer roles for champions played in several lanes
+- [ ] Translate the interface to English
+- [ ] Your own notes per matchup
 
-## Para desarrolladores
+## For developers
 
-- [CONTRIBUTING.md](CONTRIBUTING.md) — cómo compilar, correr los tests y colaborar
-- [docs/architecture.md](docs/architecture.md) — cómo funciona por dentro
-- [docs/adr/](docs/adr/) — por qué está hecho así: el registro de decisiones de diseño
+- [CONTRIBUTING.md](CONTRIBUTING.md) — how to build, run the tests and contribute
+- [docs/architecture.md](docs/architecture.md) — how it works inside
+- [docs/adr/](docs/adr/) — why it's built this way: the design decision log
 
-## Licencia
+Those documents are in Spanish.
 
-[MIT](LICENSE). Proyecto personal sin fines de lucro.
+## License
 
-LolTips no está afiliado, asociado, autorizado ni respaldado por Riot Games.
-League of Legends es una marca registrada de Riot Games, Inc.
+[MIT](LICENSE). Personal, non-commercial project.
+
+LolTips isn't affiliated with, associated with, authorized by or endorsed by
+Riot Games. League of Legends is a trademark of Riot Games, Inc.

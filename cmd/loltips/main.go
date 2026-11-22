@@ -573,9 +573,9 @@ func asciiFold(s string) string { return asciiFolder.Replace(s) }
 // carriles y la LCU no dijo cual.
 func adviceLabel(a tips.Advice) string {
 	if a.Uncertain {
-		return a.Relation.Label() + "?"
+		return a.Label + "?"
 	}
-	return a.Relation.Label()
+	return a.Label
 }
 
 // tipsWindowContent traduce la vista a lo que necesita la ventana de tips.

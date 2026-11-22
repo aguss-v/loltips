@@ -42,29 +42,50 @@ const (
 	RelLaner Relation = "laner"
 )
 
+// relationLabels son las etiquetas cortas que acompañan al tip en pantalla.
+//
+// Van traducidas igual que los tips: un consejo en inglés con la etiqueta
+// "[carril]" es una feature a medio traducir, que es peor que no traducirla.
+var relationLabels = map[Lang]map[Relation]string{
+	ES: {
+		RelLane:    "carril",
+		RelPartner: "duo",
+		RelJungle:  "jungla",
+		RelRoamer:  "rotacion",
+		RelLaner:   "carril rival",
+	},
+	EN: {
+		RelLane:    "lane",
+		RelPartner: "duo",
+		RelJungle:  "jungle",
+		RelRoamer:  "roam",
+		RelLaner:   "their lane",
+	},
+}
+
 // Label es la etiqueta corta para mostrar al lado del tip.
-func (r Relation) Label() string {
-	switch r {
-	case RelLane:
-		return "carril"
-	case RelPartner:
-		return "duo"
-	case RelJungle:
-		return "jungla"
-	case RelRoamer:
-		return "rotacion"
-	case RelLaner:
-		return "carril rival"
-	default:
-		return "general"
+func (r Relation) Label(lang Lang) string {
+	if byLang, ok := relationLabels[lang]; ok {
+		if label, ok := byLang[r]; ok {
+			return label
+		}
 	}
+	if label, ok := relationLabels[DefaultLang][r]; ok {
+		return label
+	}
+	return "general"
 }
 
 // Advice es un tip listo para mostrar.
 type Advice struct {
 	Enemy    string // nombre para mostrar, en el idioma del cliente
 	Relation Relation
-	Text     string
+
+	// Label es la etiqueta de la relacion, ya traducida. Viene resuelta desde
+	// acá para que quien muestre el tip no tenga que arrastrar el idioma.
+	Label string
+
+	Text string
 
 	// Uncertain marca que la relacion es una conjetura: el campeon se juega en
 	// varios carriles y la LCU no dijo cual. Se muestra con un "?" al lado de
@@ -131,6 +152,7 @@ func Advise(v *lcu.ChampSelectView, lang Lang) []Advice {
 			byRelation[relation] = append(byRelation[relation], Advice{
 				Enemy:     displayName(enemy),
 				Relation:  relation,
+				Label:     relation.Label(lang),
 				Text:      text,
 				Uncertain: uncertain,
 			})
