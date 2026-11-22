@@ -113,10 +113,18 @@ vos. Dicho eso, no estamos afiliados a Riot Games y no podemos darte garantías
 en nombre de ellos.
 
 **¿Manda mis datos a algún servidor?**
-No. En esta versión LolTips no se conecta a internet: todo lo que muestra sale
-de tu cliente de LoL, en tu propia computadora. Cuando se agregue la generación
-de tips con inteligencia artificial vas a poder elegir el proveedor, o usar un
-modelo local sin que salga nada de tu máquina.
+Depende de vos, y por defecto no. Los tips salen de una base local: sin tocar
+nada, LolTips no se conecta a internet.
+
+Si elegís un proveedor de IA en la configuración, se le manda **solo** la lista
+de campeones de la partida y los tips que ya calculó, para que los reescriba.
+Nunca tu nombre ni el de las otras personas de la partida: LolTips no los carga
+ni siquiera en memoria. Y podés usar un modelo local (Ollama o LM Studio), que
+no manda nada afuera.
+
+En la configuración hay un botón **Probar**: hace una llamada de verdad y te
+muestra el tip que devolvió, así sabés que funciona antes de entrar a una
+partida.
 
 **¿Funciona con el juego en pantalla completa?**
 LolTips mira la *pantalla de selección de campeones*, que es parte del cliente,

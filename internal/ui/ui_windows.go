@@ -3,6 +3,7 @@
 package ui
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"os"
@@ -11,12 +12,20 @@ import (
 	"strings"
 	"sync"
 	"syscall"
+	"time"
 	"unsafe"
 
 	"github.com/aguss-v/loltips/internal/config"
 	"github.com/aguss-v/loltips/internal/lcu"
+	"github.com/aguss-v/loltips/internal/llm"
 	"github.com/aguss-v/loltips/internal/secrets"
 )
+
+// probeTimeout es lo que espera el boton "Probar". Es mucho mas generoso que
+// los 4 segundos del camino normal a proposito: la primera llamada a un
+// servidor local puede tardar en cargar el modelo en memoria, y acá el usuario
+// esta esperando una respuesta, no una partida.
+const probeTimeout = 20 * time.Second
 
 var (
 	user32   = syscall.NewLazyDLL("user32.dll")
@@ -128,9 +137,11 @@ const (
 	idBtnBrowse
 	idBtnDetect
 	idComboProvider
+	idEditModel
 	idEditEndpoint
 	idEditKey
 	idBtnDeleteKey
+	idBtnTest
 	idBtnSave
 	idBtnClose
 )
@@ -188,8 +199,11 @@ type panel struct {
 	editDir   syscall.Handle
 	lblDir    syscall.Handle
 	combo     syscall.Handle
+	editModel syscall.Handle
+	lblModel  syscall.Handle
 	editEnd   syscall.Handle
 	lblEnd    syscall.Handle
+	btnTest   syscall.Handle
 	editKey   syscall.Handle
 	lblKey    syscall.Handle
 	btnDelKey syscall.Handle
@@ -286,7 +300,7 @@ func (p *panel) create() error {
 	// Tamanio fijo: es un formulario de tres campos y no hay nada que
 	// redimensionar. AdjustWindowRect convierte el area de cliente que
 	// queremos en el tamanio total de la ventana, bordes y titulo incluidos.
-	want := rect{Right: int32(p.s(470)), Bottom: int32(p.s(400))}
+	want := rect{Right: int32(p.s(470)), Bottom: int32(p.s(470))}
 	procAdjustWindowRect.Call(uintptr(unsafe.Pointer(&want)), style, 0)
 	width := int(want.Right - want.Left)
 	height := int(want.Bottom - want.Top)
@@ -337,6 +351,13 @@ func (p *panel) buildControls(instance syscall.Handle) {
 	p.combo = p.comboBox(pad, y, 300, 140, idComboProvider, instance)
 	y += 36
 
+	p.static("Modelo (opcional)", pad, y, 300, 18, instance)
+	y += 22
+	p.editModel = p.edit(pad, y, 300, 24, 0, idEditModel, instance)
+	y += 28
+	p.lblModel = p.static("", pad, y, 438, 18, instance)
+	y += 28
+
 	p.static("Dirección del modelo local", pad, y, 300, 18, instance)
 	y += 22
 	p.editEnd = p.edit(pad, y, 300, 24, 0, idEditEndpoint, instance)
@@ -352,12 +373,14 @@ func (p *panel) buildControls(instance syscall.Handle) {
 	p.lblKey = p.static("", pad, y, 438, 34, instance)
 	y += 46
 
+	p.btnTest = p.button("Probar", pad, y, 90, 28, idBtnTest, instance, false)
 	p.button("Guardar", pad+248, y, 100, 28, idBtnSave, instance, true)
 	p.button("Cerrar", pad+356, y, 100, 28, idBtnClose, instance, false)
 }
 
 func (p *panel) fillValues() {
 	setText(p.editDir, p.settings.LeagueDir)
+	setText(p.editModel, p.settings.Model)
 	setText(p.editEnd, p.settings.LocalEndpoint)
 
 	actual := config.ProviderByID(p.settings.Provider)
@@ -370,6 +393,7 @@ func (p *panel) fillValues() {
 	}
 
 	p.refreshDirStatus()
+	p.refreshModelStatus()
 	p.refreshEndpointStatus()
 	p.refreshKeyStatus()
 }
@@ -440,9 +464,12 @@ func (p *panel) onCommand(wparam uintptr) {
 		}
 	case idComboProvider:
 		if notification == cbnSelChange {
+			p.refreshModelStatus()
 			p.refreshEndpointStatus()
 			p.refreshKeyStatus()
 		}
+	case idBtnTest:
+		p.probe()
 	case idBtnDeleteKey:
 		p.deleteKey()
 	case idBtnSave, idOK:
@@ -476,6 +503,79 @@ func (p *panel) refreshDirStatus() {
 			setText(p.lblDir, "Carpeta válida. El cliente está cerrado, por eso todavía no hay lockfile.")
 		}
 	}
+}
+
+// refreshModelStatus explica qué pasa si el campo queda vacío, que es lo que
+// nadie puede adivinar: con el modelo local se le pregunta al servidor qué
+// tiene, y con un proveedor por internet hay un default elegido por ser el más
+// rápido y barato.
+func (p *panel) refreshModelStatus() {
+	provider := p.selectedProvider()
+
+	if strings.TrimSpace(textOf(p.editModel)) != "" {
+		setText(p.lblModel, "")
+		return
+	}
+	if porDefecto := llm.DefaultModelFor(provider.ID); porDefecto != "" {
+		setText(p.lblModel, "Vacío: se usa "+porDefecto+", el más rápido y barato.")
+		return
+	}
+	setText(p.lblModel, "Vacío: se le pregunta al servidor qué modelos tiene y se usa uno.")
+}
+
+// probe prueba la configuración actual con una llamada de verdad.
+//
+// Usa la key que esté escrita en el campo, y si está vacío la que ya estaba
+// guardada: así se puede probar una key antes de guardarla, que es el orden en
+// que uno quiere hacer las cosas.
+//
+// La ventana se queda quieta mientras dura la llamada. Es deliberado: la
+// alternativa es marshalar el resultado al hilo de la UI desde otra goroutine,
+// y para algo que el usuario dispara a mano y dura unos segundos no vale la
+// complejidad. Lo que sí hace falta es que el botón lo diga.
+func (p *panel) probe() {
+	provider := p.selectedProvider()
+
+	key := strings.TrimSpace(textOf(p.editKey))
+	if key == "" && provider.NeedsKey {
+		if guardada, err := secrets.Get(secrets.Target(provider.ID)); err == nil {
+			key = guardada
+		}
+	}
+	if key != "" && provider.NeedsKey {
+		if problema := keyMismatch(provider, key); problema != "" {
+			p.box("Esa key no es de ese proveedor", problema, mbIconError)
+			return
+		}
+	}
+
+	settings := p.settings
+	settings.Provider = provider.ID
+	settings.Model = strings.TrimSpace(textOf(p.editModel))
+	settings.LocalEndpoint = strings.TrimSpace(textOf(p.editEnd))
+
+	setText(p.btnTest, "Probando...")
+	enable(p.btnTest, false)
+	procUpdateWindow.Call(uintptr(p.btnTest)) // repintar antes de bloquear
+
+	ctx, cancel := context.WithTimeout(context.Background(), probeTimeout)
+	defer cancel()
+	modelo, texto, err := llm.Probe(ctx, settings, key)
+
+	setText(p.btnTest, "Probar")
+	enable(p.btnTest, true)
+
+	if err != nil {
+		detalle := err.Error()
+		if modelo != "" {
+			detalle = "Proveedor: " + modelo + "\n\n" + detalle
+		}
+		p.box("No funcionó", detalle, mbIconError)
+		return
+	}
+
+	p.box("Funciona",
+		"Modelo: "+modelo+"\n\nAsí reescribió un tip de ejemplo:\n\n"+texto, mbIconInfo)
 }
 
 // refreshEndpointStatus explica a qué dirección se le va a hablar. Es necesario
@@ -558,6 +658,7 @@ func (p *panel) save() {
 	updated := p.settings
 	updated.LeagueDir = dir
 	updated.Provider = provider.ID
+	updated.Model = strings.TrimSpace(textOf(p.editModel))
 	updated.LocalEndpoint = endpoint
 	if err := config.Save(updated); err != nil {
 		p.box("No se pudo guardar", err.Error(), mbIconError)
@@ -581,6 +682,7 @@ func (p *panel) save() {
 	}
 
 	p.refreshDirStatus()
+	p.refreshModelStatus()
 	p.refreshEndpointStatus()
 	p.refreshKeyStatus()
 

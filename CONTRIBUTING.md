@@ -128,6 +128,28 @@ rompían la capa al principio —que el razonamiento viene activado por default 
 se come todo el presupuesto de tokens, y que `temperature` está deprecado— no
 las podía encontrar ningún test con servidor falso.
 
+### Probar el modelo local sin instalar Ollama
+
+El proveedor "modelo local" habla el protocolo de OpenAI, así que alcanza con
+levantar algo que responda `GET /v1/models` y `POST /v1/chat/completions` en el
+puerto donde escucha Ollama (11434), que es el default:
+
+```go
+http.HandleFunc("/v1/models", func(w http.ResponseWriter, r *http.Request) {
+    io.WriteString(w, `{"data":[{"id":"nomic-embed-text"},{"id":"llama3.2:3b"}]}`)
+})
+http.HandleFunc("/v1/chat/completions", func(w http.ResponseWriter, r *http.Request) {
+    io.WriteString(w, `{"choices":[{"message":{"content":"una linea"}}]}`)
+})
+http.ListenAndServe("127.0.0.1:11434", nil)
+```
+
+Con eso se verifica la cadena entera —panel, configuración, descubrimiento del
+modelo, pedido y parseo— y además se puede ver en el log del servidor qué
+modelo eligió y que no mandó ningún header de autenticación. Poner un modelo de
+embeddings primero en la lista es a propósito: es lo que prueba que el filtro
+funciona.
+
 ### Probar contra una partida real
 
 Lo que los tests no pueden cubrir es el formato exacto de las respuestas de la

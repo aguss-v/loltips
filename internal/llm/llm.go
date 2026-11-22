@@ -78,21 +78,32 @@ type Rewriter interface {
 func New(settings config.Settings) (Rewriter, error) {
 	provider := config.ProviderByID(settings.Provider)
 
-	if !provider.NeedsKey {
-		// Modelo local: no hay key y no sale nada de la maquina.
-		return newOpenAICompatible(
-			provider.ID,
-			strings.TrimRight(settings.LocalEndpointOrDefault(), "/"),
-			"", settings.Model,
-		), nil
+	var key string
+	if provider.NeedsKey {
+		stored, err := secrets.Get(secrets.Target(provider.ID))
+		switch {
+		case errors.Is(err, secrets.ErrNotFound):
+			return nil, fmt.Errorf("%w: falta la API key de %s", ErrNoProvider, provider.Label)
+		case err != nil:
+			return nil, fmt.Errorf("llm: no se pudo leer la API key: %w", err)
+		}
+		key = stored
 	}
+	return NewWithKey(settings, key)
+}
 
-	key, err := secrets.Get(secrets.Target(provider.ID))
-	switch {
-	case errors.Is(err, secrets.ErrNotFound), err == nil && strings.TrimSpace(key) == "":
+// NewWithKey arma el proveedor con una API key explicita en vez de leerla del
+// Credential Manager.
+//
+// Existe para que el panel pueda probar una key ANTES de guardarla: sin esto
+// habria que guardarla para saber si sirve, que es justo al reves de lo que
+// uno quiere hacer.
+func NewWithKey(settings config.Settings, key string) (Rewriter, error) {
+	provider := config.ProviderByID(settings.Provider)
+	key = strings.TrimSpace(key)
+
+	if provider.NeedsKey && key == "" {
 		return nil, fmt.Errorf("%w: falta la API key de %s", ErrNoProvider, provider.Label)
-	case err != nil:
-		return nil, fmt.Errorf("llm: no se pudo leer la API key: %w", err)
 	}
 
 	switch provider.ID {
@@ -101,8 +112,55 @@ func New(settings config.Settings) (Rewriter, error) {
 	case "openai":
 		return newOpenAICompatible(provider.ID, "https://api.openai.com", key, settings.Model), nil
 	default:
-		return nil, fmt.Errorf("%w: proveedor %q desconocido", ErrNoProvider, provider.ID)
+		// El modelo local: no hay key y no sale nada de la maquina.
+		return newOpenAICompatible(
+			provider.ID,
+			strings.TrimRight(settings.LocalEndpointOrDefault(), "/"),
+			"", settings.Model,
+		), nil
 	}
+}
+
+// DefaultModelFor dice que modelo se usa cuando el usuario no eligio ninguno,
+// o "" si se le pregunta al servidor. Es para que el panel pueda explicarlo sin
+// duplicar la constante.
+func DefaultModelFor(providerID string) string {
+	if providerID == "anthropic" {
+		return defaultAnthropicModel
+	}
+	return ""
+}
+
+// Probe hace una llamada minima para verificar que el proveedor contesta.
+//
+// Devuelve el modelo que se uso y la linea que escribio, no un "ok": que el
+// usuario vea un tip reescrito de verdad es la unica prueba de que la cadena
+// entera funciona, desde la key hasta el parseo de la respuesta.
+func Probe(ctx context.Context, settings config.Settings, key string) (model, text string, err error) {
+	rewriter, err := NewWithKey(settings, key)
+	if err != nil {
+		return "", "", err
+	}
+
+	req := Request{
+		Lang:    "es",
+		MyChamp: "Jinx",
+		MyRole:  "BOT",
+		Facts: []Fact{{
+			Label: "duo",
+			Enemy: "Blitzcrank",
+			Text:  "No te pares a campo abierto: su gancho es el inicio de casi todas sus muertes.",
+		}},
+	}
+
+	lines, err := rewriter.Rewrite(ctx, req)
+	if err != nil {
+		return rewriter.Name(), "", err
+	}
+	if len(lines) == 0 {
+		return rewriter.Name(), "", errors.New("llm: el proveedor contesto pero no escribio nada")
+	}
+	return rewriter.Name(), lines[0], nil
 }
 
 // FactsFrom es un helper para que quien llama no tenga que armar los Facts a

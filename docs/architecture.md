@@ -548,11 +548,40 @@ Ambas cosas tienen ahora un test de regresión contra el servidor falso.
 | Modelo local | `POST /v1/chat/completions` | ninguna |
 
 El modelo local y OpenAI comparten implementación porque Ollama y LM Studio
-hablan el protocolo de OpenAI. Si no hay modelo elegido, se le pregunta al
-servidor por su lista (`GET /v1/models`): un servidor local tiene dos o tres y
-cualquiera sirve, pero OpenAI devuelve cientos —incluidos los de embeddings,
-audio e imágenes— así que se descarta lo que no puede contestar un chat y se
-prefiere lo que el nombre delata como chico y rápido.
+hablan el protocolo de OpenAI.
+
+### Elegir el modelo
+
+El panel tiene un campo **Modelo**, opcional. Si queda vacío:
+
+- con Anthropic se usa `claude-haiku-5-5`, el más rápido y barato, que es lo que
+  corresponde para reescribir;
+- con el modelo local y con OpenAI **se le pregunta al servidor por su lista**
+  (`GET /v1/models`).
+
+Esa lista no se puede tomar como viene. Un servidor local tiene dos o tres
+modelos y cualquiera sirve, pero OpenAI devuelve cientos, incluidos los de
+embeddings, audio e imágenes, que no pueden contestar un chat. Así que se
+descarta lo que claramente no sirve y se prefiere lo que el nombre delata como
+chico y rápido (`nano`, `mini`, `haiku`, `8b`...).
+
+Verificado contra un servidor de prueba que devolvía
+`[nomic-embed-text, llama3.2:3b]`: eligió el segundo. Tomar "el primero de la
+lista" habría intentado pedirle un chat a un modelo de embeddings.
+
+### El botón Probar
+
+Hace una llamada de verdad con la configuración que está en pantalla y muestra
+**el tip que devolvió el modelo**, no un "ok" que no prueba nada. Usa la key
+escrita en el campo y, si está vacío, la que ya estaba guardada: así se puede
+probar una key antes de guardarla, que es el orden en que uno quiere hacer las
+cosas.
+
+Mientras dura la llamada la ventana se queda quieta, y es deliberado: la
+alternativa es marshalar el resultado al hilo de la UI desde otra goroutine, y
+para algo que el usuario dispara a mano y tarda unos segundos no vale la
+complejidad. Lo que sí hace falta es que el botón diga "Probando...", con un
+`UpdateWindow` que fuerce el repintado **antes** de bloquear.
 
 ### La API key
 
