@@ -117,7 +117,7 @@ LolTips only *reads* information your own League client already has, through the
 same mechanism Blitz, op.gg, Porofessor and similar tools use. It doesn't modify
 game files, doesn't automate anything, doesn't touch the live game and doesn't
 play for you. That said, we're not affiliated with Riot Games and can't make
-promises on their behalf.
+promises on their behalf. See [what this tool is for](#what-this-tool-is-for).
 
 **Do I need an AI or an API key?**
 No. LolTips works on its own, offline, and that's the default. The tips are
@@ -165,6 +165,42 @@ while you're in champion select, and every 3 seconds the rest of the time.
 
 **Mac or Linux?**
 Not yet. Windows only for now.
+
+## What this tool is for
+
+**LolTips exists to help you learn the game.** A new player loses a lane and
+doesn't know why. The answer is usually something nobody told them: that this
+champion's damage is magic so armor won't help, that this support's hook starts
+almost every kill they get, that the enemy jungler can show up from level 3.
+LolTips says those things while there's still time to act on them.
+
+So that the limits are not a matter of trust, here is exactly what it does:
+
+- **It reads, and only reads.** No game files are touched, nothing is
+  automated, nothing is injected, and nothing is sent to the game. If LolTips
+  stopped existing mid-game, your game would not notice.
+- **It only knows what your own client already shows you.** The champions
+  everyone picked in champion select — the same ones on your screen — and
+  Riot's own public description of each champion. It cannot see the enemy's
+  runes, their summoner spells, their rank, their match history or their
+  account. It does not have them and does not ask for them.
+- **It does not look up people.** It never queries anyone's profile and does
+  not use the Riot API. Nobody is researched, scouted or profiled with this —
+  not your opponents, not your teammates, not you. It doesn't even load names
+  into memory.
+- **It stops when the game starts.** It works during champion select, which is
+  part of the client. It does not read the live match, doesn't draw over the
+  game and isn't an overlay.
+- **It doesn't play for you.** There is no automation of any kind: no scripts,
+  no inputs, no decisions made on your behalf. It writes text on a window next
+  to the client; everything after that is you.
+
+The tips are the kind of thing a friend would tell you while you pick. That's
+the whole idea: the same advantage as someone who already knows the matchup,
+for someone who doesn't yet.
+
+LolTips isn't affiliated with Riot Games. If Riot ever considers this out of
+line, the right answer is to change it or shut it down, not to work around it.
 
 ## If something doesn't work
 

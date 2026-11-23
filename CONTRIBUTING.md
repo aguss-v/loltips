@@ -270,6 +270,26 @@ Hay una [plantilla](docs/adr/template.md) para copiar.
 - Lógica nueva que no sea trivial viene con un test.
 - Nada de dependencias nuevas sin una buena razón, y si la hay, un ADR.
 
+## Qué queda afuera
+
+LolTips es para **entender la partida que estás por jugar**, no para investigar
+a la gente que te tocó. Eso marca cinco límites que no se cruzan, aunque sean
+fáciles de implementar y aunque la competencia los tenga
+([ADR 0018](docs/adr/0018-para-aprender-no-para-espiar.md)):
+
+1. Solo lee: no toca archivos del juego, no automatiza, no inyecta nada.
+2. Solo lo que el cliente ya muestra en pantalla: los campeones elegidos y la
+   descripción pública de cada uno. Nada de runas, hechizos, rango ni historial.
+3. No se investiga a nadie: ni la Riot API, ni perfiles, ni estadísticas de
+   jugadores.
+4. Termina cuando arranca la partida: no lee la partida en vivo ni dibuja sobre
+   el juego.
+5. No juega por vos.
+
+Si tu PR cruza alguno, decilo en la descripción: no es un rechazo automático,
+pero es una decisión de alcance del proyecto y no un detalle de
+implementación.
+
 ## Seguridad
 
 Si encontrás algo que filtre el token de autenticación del cliente de LoL, que
