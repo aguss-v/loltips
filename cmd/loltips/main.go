@@ -350,12 +350,26 @@ func runForever(ctx context.Context, cfg lcu.WatchConfig, settings config.Settin
 			elegido.aplicar(v)
 			advice := tips.Advise(v, lang)
 
+			// Lo que la IA ya reescribio antes va de entrada, sin esperar ni
+			// volver a pedirlo.
+			req := llmRequest(v, lang, advice)
+			advice = upgrader.conLoYaReescrito(req, advice)
+
 			// Primero lo determinista, siempre. La IA viene despues y solo si
 			// llega: nunca se espera por ella para mostrar algo.
 			printView(os.Stdout, v, lang)
 			ui.ShowTips(tipsViewFor(v, advice, elegido, render))
 			ui.SetTrayStatus(trayLine(v))
 
+			// Y solo se le pide algo con la composicion enemiga completa.
+			//
+			// Mientras los picks van llegando, los tips cambian en cada uno:
+			// pedir una reescritura por pick es gastar llamadas en textos que
+			// en diez segundos ya no van a estar en pantalla. Los tips
+			// deterministas se ven igual desde el primer pick.
+			if !composicionCompleta(v) {
+				return
+			}
 			upgrader.schedule(llmRequest(v, lang, advice), func(lines []string) {
 				mejorados := withLines(advice, lines)
 				ui.ShowTips(tipsViewFor(v, mejorados, elegido, render))
@@ -653,6 +667,23 @@ func adviceLabel(a tips.Advice) string {
 //
 // Van sin asciiFold, al contrario que la consola: la ventana es UTF-16 y los
 // acentos y las enies salen bien.
+// composicionCompleta dice si ya se sabe que eligieron todos los enemigos.
+//
+// Es la condicion para gastar una llamada a la IA: con la composicion a medio
+// armar, los tips todavia van a cambiar. Un hover cuenta, porque el tip ya es
+// el que corresponde a ese campeon.
+func composicionCompleta(v *lcu.ChampSelectView) bool {
+	if v == nil || len(v.Enemies) == 0 {
+		return false
+	}
+	for _, e := range v.Enemies {
+		if e.ChampionID == 0 {
+			return false
+		}
+	}
+	return true
+}
+
 // rolesEnOrden son los carriles que ofrecen los botones de la ventana, en el
 // orden en que la gente los nombra.
 var rolesEnOrden = []lcu.Position{lcu.PosTop, lcu.PosJungle, lcu.PosMid, lcu.PosBot, lcu.PosSupport}
@@ -819,6 +850,48 @@ type tipUpgrader struct {
 	mu     sync.Mutex
 	timer  *time.Timer
 	cancel context.CancelFunc
+
+	// hecho guarda, por texto original, la version reescrita.
+	//
+	// Es lo que evita el problema que se vio probandolo: en una champ select
+	// salieron NUEVE llamadas, porque cada pick nuevo mandaba a reescribir
+	// todos los tips otra vez. Y no era solo gasto — el texto de un mismo tip
+	// cambiaba de redaccion sola entre actualizacion y actualizacion, delante
+	// de alguien que lo estaba leyendo.
+	hecho map[string]string
+}
+
+// clave identifica un tip a reescribir. Incluye el campeon y el rol propios
+// porque el modelo los usa: "como Vayne, compra armadura" no sirve si despues
+// elegis otro campeon.
+func clave(req llm.Request, f llm.Fact) string {
+	return req.Lang + "|" + req.MyChamp + "|" + req.MyRole + "|" + f.Text
+}
+
+// conLoYaReescrito reemplaza los textos que ya pasaron por el modelo.
+//
+// Se aplica ANTES de mostrar, no despues: asi el tip que ya se reescribio
+// aparece bien redactado de entrada, sin el parpadeo de mostrar la version
+// cruda y pisarla medio segundo despues.
+func (u *tipUpgrader) conLoYaReescrito(req llm.Request, advice []tips.Advice) []tips.Advice {
+	if u == nil || len(advice) != len(req.Facts) {
+		return advice
+	}
+
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	if len(u.hecho) == 0 {
+		return advice
+	}
+
+	out := make([]tips.Advice, len(advice))
+	copy(out, advice)
+	for i, f := range req.Facts {
+		if texto, ok := u.hecho[clave(req, f)]; ok {
+			out[i].Text = texto
+		}
+	}
+	return out
 }
 
 func (u *tipUpgrader) schedule(req llm.Request, apply func([]string)) {
@@ -828,6 +901,18 @@ func (u *tipUpgrader) schedule(req llm.Request, apply func([]string)) {
 
 	u.mu.Lock()
 	defer u.mu.Unlock()
+
+	// Si ya estan todos reescritos no hay nada que pedir. Es el caso normal
+	// cuando la champ select se actualiza sin que cambien los campeones.
+	faltan := 0
+	for _, f := range req.Facts {
+		if _, ok := u.hecho[clave(req, f)]; !ok {
+			faltan++
+		}
+	}
+	if faltan == 0 {
+		return
+	}
 
 	// Lo que estaba en curso ya no sirve: los picks cambiaron.
 	if u.cancel != nil {
@@ -853,6 +938,16 @@ func (u *tipUpgrader) schedule(req llm.Request, apply func([]string)) {
 			// tarda. Los tips de siempre siguen en pantalla.
 			return
 		}
+
+		u.mu.Lock()
+		if u.hecho == nil {
+			u.hecho = make(map[string]string, len(lines))
+		}
+		for i, f := range req.Facts {
+			u.hecho[clave(req, f)] = lines[i]
+		}
+		u.mu.Unlock()
+
 		apply(lines)
 	})
 }

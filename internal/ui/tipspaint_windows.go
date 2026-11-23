@@ -273,7 +273,8 @@ func (w *tipsWindow) dibujarTarjetas(hdc syscall.Handle, ancho, y int) int {
 
 	ladoIcono := scaled(40)
 
-	for _, entry := range w.entries {
+	for _, grupo := range agrupar(w.entries) {
+		entry := grupo.cabecera
 		ic := icono(entry.ChampionID, entry.Icon)
 		sangria := 0
 		if ic != nil {
@@ -281,7 +282,15 @@ func (w *tipsWindow) dibujarTarjetas(hdc syscall.Handle, ancho, y int) int {
 		}
 
 		altoTitulo := altoPastilla
-		altoCuerpo := medirTexto(hdc, w.fonts.cuerpo, entry.Text, anchoTexto-sangria)
+		altoCuerpo := 0
+		altos := make([]int, len(grupo.textos))
+		for i, texto := range grupo.textos {
+			altos[i] = medirTexto(hdc, w.fonts.cuerpo, texto, anchoTexto-sangria)
+			altoCuerpo += altos[i]
+			if i > 0 {
+				altoCuerpo += scaled(6)
+			}
+		}
 		altoTarjeta := inner + altoTitulo + scaled(6) + altoCuerpo + inner
 		if ic != nil && altoTarjeta < ladoIcono+2*inner {
 			altoTarjeta = ladoIcono + 2*inner
@@ -323,11 +332,15 @@ func (w *tipsWindow) dibujarTarjetas(hdc syscall.Handle, ancho, y int) int {
 				dibujarTexto(hdc, w.fonts.campeon, entry.Enemy, n, colCampeon, dtSingle|dtVCenter)
 			}
 
-			cuerpo := rect{
-				Left: int32(pad + inner + sangria), Top: int32(y + inner + altoTitulo + scaled(6)),
-				Right: int32(ancho - pad - inner), Bottom: int32(y + altoTarjeta),
+			ty := y + inner + altoTitulo + scaled(6)
+			for i, texto := range grupo.textos {
+				cuerpo := rect{
+					Left: int32(pad + inner + sangria), Top: int32(ty),
+					Right: int32(ancho - pad - inner), Bottom: int32(ty + altos[i]),
+				}
+				dibujarTexto(hdc, w.fonts.cuerpo, texto, cuerpo, colTexto, dtWordBreak)
+				ty += altos[i] + scaled(6)
 			}
-			dibujarTexto(hdc, w.fonts.cuerpo, entry.Text, cuerpo, colTexto, dtWordBreak)
 		}
 
 		y += altoTarjeta + gap
@@ -340,6 +353,33 @@ func (w *tipsWindow) dibujarTarjetas(hdc syscall.Handle, ancho, y int) int {
 	}
 
 	return y - inicio + pad - gap
+}
+
+// grupo son los tips de un mismo campeon, que van juntos en una tarjeta.
+type grupo struct {
+	cabecera TipEntry
+	textos   []string
+}
+
+// agrupar junta los tips consecutivos del mismo campeon.
+//
+// Sin esto, dos consejos sobre Malphite salen como dos tarjetas con la misma
+// cara y el mismo nombre, y eso se lee como que el programa duplico algo. El
+// reparto de tips ya deja juntos los de un mismo rival, asi que alcanza con
+// mirar el anterior.
+//
+// Los que no tienen campeon —el tip de composicion— nunca se agrupan: hablan
+// del equipo, no de alguien.
+func agrupar(entries []TipEntry) []grupo {
+	out := make([]grupo, 0, len(entries))
+	for _, e := range entries {
+		if n := len(out); n > 0 && e.Enemy != "" && out[n-1].cabecera.Enemy == e.Enemy {
+			out[n-1].textos = append(out[n-1].textos, e.Text)
+			continue
+		}
+		out = append(out, grupo{cabecera: e, textos: []string{e.Text}})
+	}
+	return out
 }
 
 func medirAncho(hdc, font syscall.Handle, text string) int {

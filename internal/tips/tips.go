@@ -166,7 +166,9 @@ func Advise(v *lcu.ChampSelectView, lang Lang) []Advice {
 	// rol de la LCU y sin un carril tipico conocido. Van aparte y solo llenan
 	// lo que sobra del presupuesto, para que nunca le ganen a un tip que si
 	// sabe de quien habla.
-	var generic []Advice
+	// Una fila por enemigo, igual que byRelation: el reparto de abajo tiene
+	// que poder darle una linea a cada uno antes de darle la segunda a nadie.
+	var generic [][]Advice
 
 	for _, enemy := range v.Enemies {
 		if enemy.ChampionAlias == "" {
@@ -181,16 +183,20 @@ func Advise(v *lcu.ChampSelectView, lang Lang) []Advice {
 					texts = []string{text}
 				}
 			}
+			fila := make([]Advice, 0, len(texts))
 			for _, text := range texts {
 				if !nuevo(text) {
 					continue
 				}
-				generic = append(generic, Advice{
+				fila = append(fila, Advice{
 					Enemy:    displayName(enemy),
 					Relation: RelNone,
 					Label:    RelNone.Label(lang),
 					Text:     text,
 				})
+			}
+			if len(fila) > 0 {
+				generic = append(generic, fila)
 			}
 			continue
 		}
@@ -239,41 +245,40 @@ func Advise(v *lcu.ChampSelectView, lang Lang) []Advice {
 		}
 	}
 
-	// Round-robin: una vuelta toma el primer tip de **cada enemigo de cada
-	// relacion**, en orden de prioridad, y recien en la vuelta siguiente los
-	// segundos.
+	// Round-robin: una vuelta toma el primer tip de **cada enemigo**, primero
+	// los que pudimos ubicar en la composicion y despues los que no, y recien
+	// en la vuelta siguiente los segundos.
 	//
-	// Repartir vence a ordenar cuando el espacio es chico. Repartir solo entre
-	// relaciones no alcanza: donde no hay roles (ARAM, blind, personalizadas)
-	// todos los enemigos caen en la misma relacion, y los dos primeros se
-	// comerian las seis lineas dejando muda a media composicion.
+	// Repartir vence a ordenar cuando el espacio es chico, y la unidad del
+	// reparto es el enemigo, no la relacion: con cinco rivales y seis lineas,
+	// que uno se lleve dos antes de que otro tenga una deja campeones mudos.
+	// Eso es justo lo que mas se nota en pantalla.
+	//
+	// Los que no pudimos ubicar van despues dentro de cada vuelta, no al
+	// final de todo: valen menos que un tip que sabe de quien habla, pero una
+	// primera linea suya vale mas que la segunda de otro.
 	for pass := 0; len(out) < MaxAdvice; pass++ {
 		added := false
+
+		filas := make([][]Advice, 0, len(byRelation)+len(generic))
 		for _, relation := range order {
-			for _, fila := range byRelation[relation] {
-				if pass >= len(fila) {
-					continue
-				}
-				out = append(out, fila[pass])
-				added = true
-				if len(out) == MaxAdvice {
-					return out
-				}
+			filas = append(filas, byRelation[relation]...)
+		}
+		filas = append(filas, generic...)
+
+		for _, fila := range filas {
+			if pass >= len(fila) {
+				continue
+			}
+			out = append(out, fila[pass])
+			added = true
+			if len(out) == MaxAdvice {
+				return out
 			}
 		}
 		if !added {
-			break // no queda nada en ninguna relacion
+			break // no queda nada en ningun enemigo
 		}
-	}
-
-	// Lo que sobra del presupuesto se llena con los enemigos que no pudimos
-	// ubicar. Van al final a proposito: valen menos que cualquier tip que sepa
-	// en que relacion esta el enemigo.
-	for _, advice := range generic {
-		if len(out) == MaxAdvice {
-			break
-		}
-		out = append(out, advice)
 	}
 	return out
 }

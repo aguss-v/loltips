@@ -2,12 +2,14 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"strings"
 	"testing"
 	"time"
 	"unicode"
 
 	"github.com/aguss-v/loltips/internal/lcu"
+	"github.com/aguss-v/loltips/internal/llm"
 	"github.com/aguss-v/loltips/internal/tips"
 	"github.com/aguss-v/loltips/internal/ui"
 )
@@ -307,4 +309,66 @@ func TestLaMiniaturaLlegaAunqueEsteEnHover(t *testing.T) {
 		}
 	}
 	t.Fatalf("no hubo ningun tip de %s", blitz.ChampionName)
+}
+
+// Probandolo en una partida real salieron NUEVE llamadas a la IA en una sola
+// champ select: cada pick nuevo mandaba a reescribir todo otra vez. Y el texto
+// de un tip cambiaba de redaccion sola entre actualizacion y actualizacion,
+// delante de alguien que lo estaba leyendo.
+func TestNoVuelveAPedirLoYaReescrito(t *testing.T) {
+	u := &tipUpgrader{parent: context.Background(), client: rewriterQueNuncaDeberiaCorrer{}}
+
+	req := llm.Request{
+		Lang: "es", MyChamp: "Vayne", MyRole: "TOP",
+		Facts: []llm.Fact{
+			{Label: "carril", Enemy: "Malphite", Text: "esquiva su aturdimiento"},
+			{Label: "rival", Enemy: "Renekton", Text: "su daño es fisico"},
+		},
+	}
+	// Como si una llamada anterior ya los hubiera reescrito.
+	u.hecho = map[string]string{
+		clave(req, req.Facts[0]): "Esquivá el aturdimiento de Malphite.",
+		clave(req, req.Facts[1]): "Contra Renekton, comprá armadura.",
+	}
+
+	u.schedule(req, func([]string) { t.Error("no tenia que aplicar nada") })
+	if u.timer != nil {
+		t.Error("programo una llamada aunque ya estaba todo reescrito")
+	}
+
+	// Y lo guardado se aplica antes de mostrar, sin pedir nada.
+	advice := []tips.Advice{{Enemy: "Malphite", Text: "esquiva su aturdimiento"},
+		{Enemy: "Renekton", Text: "su daño es fisico"}}
+	got := u.conLoYaReescrito(req, advice)
+	if got[0].Text != "Esquivá el aturdimiento de Malphite." {
+		t.Errorf("no aplico la version guardada: %q", got[0].Text)
+	}
+	if advice[0].Text == got[0].Text {
+		t.Error("modifico el original en vez de devolver una copia")
+	}
+}
+
+type rewriterQueNuncaDeberiaCorrer struct{}
+
+func (rewriterQueNuncaDeberiaCorrer) Name() string { return "no-deberia-correr" }
+func (rewriterQueNuncaDeberiaCorrer) Rewrite(context.Context, llm.Request) ([]string, error) {
+	panic("se llamo a la IA cuando no hacia falta")
+}
+
+// La IA se pide con la composicion completa, no con los picks a medio llegar.
+func TestComposicionCompleta(t *testing.T) {
+	completa := vistaDePrueba()
+	if !composicionCompleta(completa) {
+		t.Error("con los cinco enemigos elegidos tendria que estar completa")
+	}
+
+	aMedias := vistaDePrueba()
+	aMedias.Enemies[2].ChampionID = 0
+	if composicionCompleta(aMedias) {
+		t.Error("con un enemigo sin elegir no esta completa")
+	}
+
+	if composicionCompleta(&lcu.ChampSelectView{}) {
+		t.Error("sin enemigos no hay composicion que analizar")
+	}
 }

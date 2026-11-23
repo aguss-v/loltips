@@ -520,6 +520,12 @@ Las capas 3 y 4 son las que hacen que la app **sirva sin IA y sin internet**.
 La 3 dispara solo en los extremos (un 1 o un 3 en los números de Riot): con un
 2 no se puede afirmar nada, y "tiene algo de movilidad" no le sirve a nadie.
 
+El reparto del presupuesto de pantalla es **por enemigo, no por relación**:
+una vuelta le da una línea a cada rival —primero a los que se pudieron ubicar
+en la composición, después al resto— y recién en la vuelta siguiente reparte
+las segundas. Con cinco rivales y seis líneas, que uno se lleve dos antes de
+que otro diga algo deja campeones mudos, que es lo que más se nota.
+
 Aparte de las cuatro hay un tip de composición —si casi todo el daño enemigo
 es de un tipo, avisarlo— que no habla de un campeón sino del equipo. Va
 primero y fuera del reparto por relaciones, con la etiqueta `[composicion]` y
@@ -564,6 +570,19 @@ debounce** (durante la selección los picks cambian seguido y la llamada que val
 es la última, así que la anterior se cancela) y **4 s de timeout**. Si no llega
 o la respuesta no cierra, no pasa nada: lo determinista ya está en pantalla
 desde el primer segundo.
+
+Dos reglas más, que salieron de mirar una partida real donde se gastaron
+**nueve llamadas en una sola champ select**:
+
+- **No se pide nada hasta que la composición enemiga esté completa.** Mientras
+  los picks llegan, los tips cambian con cada uno: reescribir textos que en
+  diez segundos ya no van a estar es gastar llamadas. Los tips deterministas
+  se ven igual desde el primer pick.
+- **Lo ya reescrito no se vuelve a pedir** (`tipUpgrader.hecho`, indexado por
+  idioma, campeón propio, rol y texto original). Esto no es solo ahorro: sin
+  la caché, el mismo tip cambiaba de redacción en cada actualización, delante
+  de alguien que lo estaba leyendo. Se aplica **antes** de mostrar, así no hay
+  parpadeo entre la versión cruda y la reescrita.
 
 ### Dos cosas que solo aparecieron llamando a la API de verdad
 

@@ -94,9 +94,10 @@ func TestSinFichasIgualDiceAlgo(t *testing.T) {
 	}
 }
 
-// Lo generico nunca le puede ganar a lo especifico: si hay ficha, la ficha va
-// primero y el relleno solo ocupa lo que sobra.
-func TestLoGenericoVaAlFinal(t *testing.T) {
+// Lo especifico le gana a lo generico, pero **dentro de la misma vuelta**: la
+// primera linea de un enemigo que no pudimos ubicar vale mas que la segunda de
+// uno que si. Cada rival dice algo antes de que alguno repita.
+func TestLoEspecificoVaPrimeroEnCadaVuelta(t *testing.T) {
 	view := &lcu.ChampSelectView{
 		RolesAssigned: true,
 		Allies: []lcu.Slot{
@@ -119,7 +120,54 @@ func TestLoGenericoVaAlFinal(t *testing.T) {
 	if advice[0].Enemy != "Blitzcrank" {
 		t.Errorf("primero tendria que ir el que tiene ficha, fue %q", advice[0].Enemy)
 	}
-	if last := advice[len(advice)-1]; last.Enemy != "Ahri" || last.Relation != RelNone {
-		t.Errorf("el generico tendria que ir ultimo y sin relacion, fue %+v", last)
+	// Y segundo Ahri, no el segundo tip de Blitzcrank: con el espacio que hay,
+	// que un rival quede sin decir nada es peor que decir dos cosas de otro.
+	if advice[1].Enemy != "Ahri" || advice[1].Relation != RelNone {
+		t.Errorf("segundo tendria que ir el generico de Ahri, fue %+v", advice[1])
+	}
+}
+
+// El caso que se vio en una partida real: cinco rivales y seis lineas, pero
+// uno con ficha se llevaba dos antes de que otros tuvieran una, y la ultima
+// composicion quedaba sin aparecer.
+func TestConCincoRivalesHablanLosCinco(t *testing.T) {
+	enemigos := []lcu.Slot{
+		// Con ficha y ubicado: es el que antes se comia dos lineas.
+		{ChampionID: 54, ChampionAlias: "Malphite", ChampionName: "Malphite",
+			Position: lcu.PosTop, LockedIn: true,
+			Ratings: lcu.Ratings{Damage: 1, Durability: 3, CrowdControl: 3, Mobility: 1, DamageType: "magic"}},
+		{ChampionID: 58, ChampionAlias: "Renekton", ChampionName: "Renekton",
+			LockedIn: true, Ratings: lcu.Ratings{Damage: 3, Durability: 2, DamageType: "physical"}},
+		{ChampionID: 35, ChampionAlias: "Shaco", ChampionName: "Shaco",
+			LockedIn: true, Ratings: lcu.Ratings{Damage: 3, Durability: 1, Mobility: 3, DamageType: "physical"}},
+		{ChampionID: 245, ChampionAlias: "Ekko", ChampionName: "Ekko",
+			LockedIn: true, Ratings: lcu.Ratings{Damage: 3, Durability: 1, Mobility: 3, DamageType: "magic"}},
+		{ChampionID: 99, ChampionAlias: "Lux", ChampionName: "Lux",
+			LockedIn: true, Ratings: lcu.Ratings{Damage: 3, Durability: 1, CrowdControl: 3, DamageType: "magic"}},
+	}
+	view := &lcu.ChampSelectView{
+		RolesAssigned: true,
+		Allies: []lcu.Slot{
+			{ChampionID: 67, ChampionAlias: "Vayne", ChampionName: "Vayne",
+				Position: lcu.PosTop, LockedIn: true, IsLocalPlayer: true},
+		},
+		Enemies: enemigos,
+	}
+	view.You = &view.Allies[0]
+
+	advice := Advise(view, ES)
+	hablaron := map[string]bool{}
+	for _, a := range advice {
+		if a.Enemy != "" {
+			hablaron[a.Enemy] = true
+		}
+	}
+	for _, e := range enemigos {
+		if !hablaron[e.ChampionName] {
+			t.Errorf("%s quedo sin ningun tip", e.ChampionName)
+		}
+	}
+	for i, a := range advice {
+		t.Logf("%d. [%s] %s: %s", i+1, a.Label, a.Enemy, a.Text)
 	}
 }
