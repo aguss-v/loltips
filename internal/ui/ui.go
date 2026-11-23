@@ -68,6 +68,11 @@ type TipsView struct {
 	// justo ahi donde los tips importan.
 	Roles []string
 
+	// Analysis es la lectura de la partida que escribio el modelo, si hay uno
+	// configurado. Va en una tarjeta aparte y marcada, porque es lo unico de
+	// la pantalla que es una opinion y no un dato verificado.
+	Analysis []string
+
 	// Selected es el indice elegido en Roles, o -1 si todavia ninguno.
 	Selected int
 

@@ -71,7 +71,8 @@ type tipsWindow struct {
 	fonts     tipsFonts      // los del contenido, que dibujamos nosotros
 	brush     syscall.Handle // el fondo, para los controles del sistema
 
-	entries []TipEntry
+	entries  []TipEntry
+	analysis []string
 
 	// scroll es cuanto bajamos el contenido; contenido, su alto total; y
 	// topContenido donde empieza, debajo de la fila de roles.
@@ -175,10 +176,11 @@ func newTipsWindow(view TipsView) *tipsWindow {
 
 	dpi := screenDPI()
 	w := &tipsWindow{
-		hwnd:    syscall.Handle(hwnd),
-		font:    newUIFont(dpi),
-		fonts:   newTipsFonts(dpi),
-		entries: view.Entries,
+		hwnd:     syscall.Handle(hwnd),
+		font:     newUIFont(dpi),
+		fonts:    newTipsFonts(dpi),
+		entries:  view.Entries,
+		analysis: view.Analysis,
 	}
 
 	w.syncRoles(view, syscall.Handle(instance))
@@ -195,7 +197,7 @@ func (w *tipsWindow) update(view TipsView) {
 	}
 	instance, _, _ := procGetModuleHandle.Call(0)
 	setText(w.hwnd, windowTitle(view.Title))
-	w.entries = view.Entries
+	w.entries, w.analysis = view.Entries, view.Analysis
 	w.syncRoles(view, syscall.Handle(instance))
 	w.layout()
 	procShowWindow.Call(uintptr(w.hwnd), swShowNoActivate)

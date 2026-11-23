@@ -1,6 +1,6 @@
 # 0014. La IA reescribe, no opina: razonamiento apagado, timeout y fallback
 
-- **Estado:** Aceptada
+- **Estado:** Aceptada, ampliada por [0019](0019-la-lectura-de-la-partida.md)
 - **Fecha:** 2026-11-22
 
 ## Contexto

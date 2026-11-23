@@ -65,6 +65,13 @@ type Rewriter interface {
 	// manda: quien llama le pone un timeout corto.
 	Rewrite(ctx context.Context, req Request) ([]string, error)
 
+	// Analyze devuelve hasta tres lineas con la lectura de la composicion.
+	//
+	// Es el unico lugar donde el modelo opina en vez de reescribir, y por eso
+	// va por un camino aparte: lo que devuelve se muestra en su propia
+	// tarjeta y marcado como lectura, no como dato (ADR 0019).
+	Analyze(ctx context.Context, req AnalysisRequest) ([]string, error)
+
 	// Name identifica al proveedor para los mensajes de diagnostico. Nunca
 	// incluye la API key.
 	Name() string

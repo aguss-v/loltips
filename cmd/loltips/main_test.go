@@ -239,13 +239,13 @@ func TestLosBotonesDeRolSalenSoloSiHacenFalta(t *testing.T) {
 	render := func(*lcu.ChampSelectView) {}
 
 	conRoles := vistaDePrueba() // ranked: RolesAssigned true
-	if view := tipsViewFor(conRoles, nil, elegido, render); len(view.Roles) != 0 {
+	if view := tipsViewFor(conRoles, nil, elegido, render, nil); len(view.Roles) != 0 {
 		t.Errorf("en draft no hay nada que preguntar, ofrecio %v", view.Roles)
 	}
 
 	sinRoles := vistaDePrueba()
 	sinRoles.RolesAssigned = false
-	view := tipsViewFor(sinRoles, nil, elegido, render)
+	view := tipsViewFor(sinRoles, nil, elegido, render, nil)
 	if len(view.Roles) != 5 {
 		t.Fatalf("esperaba los 5 carriles, fueron %v", view.Roles)
 	}
@@ -258,7 +258,7 @@ func TestLosBotonesDeRolSalenSoloSiHacenFalta(t *testing.T) {
 	if got := elegido.get(); got != lcu.PosJungle {
 		t.Errorf("guardo %q y esperaba la jungla", got)
 	}
-	if view := tipsViewFor(sinRoles, nil, elegido, render); view.Selected != 1 {
+	if view := tipsViewFor(sinRoles, nil, elegido, render, nil); view.Selected != 1 {
 		t.Errorf("el boton apretado tiene que quedar marcado, Selected fue %d", view.Selected)
 	}
 }
@@ -353,6 +353,10 @@ type rewriterQueNuncaDeberiaCorrer struct{}
 func (rewriterQueNuncaDeberiaCorrer) Name() string { return "no-deberia-correr" }
 func (rewriterQueNuncaDeberiaCorrer) Rewrite(context.Context, llm.Request) ([]string, error) {
 	panic("se llamo a la IA cuando no hacia falta")
+}
+
+func (rewriterQueNuncaDeberiaCorrer) Analyze(context.Context, llm.AnalysisRequest) ([]string, error) {
+	panic("se pidio la lectura cuando no hacia falta")
 }
 
 // La IA se pide con la composicion completa, no con los picks a medio llegar.

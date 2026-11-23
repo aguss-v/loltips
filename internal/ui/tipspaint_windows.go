@@ -88,6 +88,14 @@ var (
 	colCampeon   = rgb(0x11, 0x18, 0x27)
 	colTexto     = rgb(0x37, 0x41, 0x51)
 	colSinNombre = rgb(0x6B, 0x72, 0x80)
+
+	// La tarjeta de la lectura con IA va en otro color a proposito: es lo
+	// unico de la pantalla que es una opinion de un modelo y no un dato
+	// verificado, y eso tiene que verse sin leer la etiqueta.
+	colTarjetaIA  = rgb(0xFD, 0xF6, 0xEC)
+	colBordeIA    = rgb(0xF2, 0xDF, 0xC2)
+	colPastillaIA = rgb(0xFA, 0xE6, 0xC8)
+	colEtiquetaIA = rgb(0x92, 0x5E, 0x0B)
 )
 
 func rgb(r, g, b uint32) uintptr { return uintptr(r | g<<8 | b<<16) }
@@ -270,6 +278,45 @@ func (w *tipsWindow) dibujarTarjetas(hdc syscall.Handle, ancho, y int) int {
 	inicio := y
 	y += pad
 	anchoTexto := ancho - 2*pad - 2*inner
+
+	// La lectura de la partida va primero y con otro color: es lo unico de la
+	// pantalla que escribio un modelo, y quien lee tiene derecho a saber cual
+	// es cual. Los tips de abajo salen de datos verificados.
+	if len(w.analysis) > 0 {
+		alto := inner + altoPastilla + scaled(6) + inner
+		altos := make([]int, len(w.analysis))
+		for i, linea := range w.analysis {
+			altos[i] = medirTexto(hdc, w.fonts.cuerpo, linea, ancho-2*pad-2*inner)
+			alto += altos[i]
+			if i > 0 {
+				alto += scaled(4)
+			}
+		}
+
+		if !medir {
+			tarjeta := rect{Left: int32(pad), Top: int32(y),
+				Right: int32(ancho - pad), Bottom: int32(y + alto)}
+			rellenar(hdc, tarjeta, colBordeIA)
+			rellenar(hdc, rect{Left: tarjeta.Left + 1, Top: tarjeta.Top + 1,
+				Right: tarjeta.Right - 1, Bottom: tarjeta.Bottom - 1}, colTarjetaIA)
+
+			etiqueta := T("lectura con IA", "AI read")
+			anchoEtiqueta := medirAncho(hdc, w.fonts.etiqueta, etiqueta) + scaled(16)
+			p := rect{Left: int32(pad + inner), Top: int32(y + inner),
+				Right: int32(pad + inner + anchoEtiqueta), Bottom: int32(y + inner + altoPastilla)}
+			pastilla(hdc, p, colPastillaIA)
+			dibujarTexto(hdc, w.fonts.etiqueta, etiqueta, p, colEtiquetaIA, dtSingle|dtVCenter|dtCenter)
+
+			ty := y + inner + altoPastilla + scaled(6)
+			for i, linea := range w.analysis {
+				r := rect{Left: int32(pad + inner), Top: int32(ty),
+					Right: int32(ancho - pad - inner), Bottom: int32(ty + altos[i])}
+				dibujarTexto(hdc, w.fonts.cuerpo, linea, r, colTexto, dtWordBreak)
+				ty += altos[i] + scaled(4)
+			}
+		}
+		y += alto + gap
+	}
 
 	ladoIcono := scaled(40)
 

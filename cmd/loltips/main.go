@@ -358,7 +358,7 @@ func runForever(ctx context.Context, cfg lcu.WatchConfig, settings config.Settin
 			// Primero lo determinista, siempre. La IA viene despues y solo si
 			// llega: nunca se espera por ella para mostrar algo.
 			printView(os.Stdout, v, lang)
-			ui.ShowTips(tipsViewFor(v, advice, elegido, render))
+			ui.ShowTips(tipsViewFor(v, advice, elegido, render, upgrader.lecturaActual(v.Fingerprint())))
 			ui.SetTrayStatus(trayLine(v))
 
 			// Y solo se le pide algo con la composicion enemiga completa.
@@ -372,8 +372,22 @@ func runForever(ctx context.Context, cfg lcu.WatchConfig, settings config.Settin
 			}
 			upgrader.schedule(llmRequest(v, lang, advice), func(lines []string) {
 				mejorados := withLines(advice, lines)
-				ui.ShowTips(tipsViewFor(v, mejorados, elegido, render))
+				ui.ShowTips(tipsViewFor(v, mejorados, elegido, render, upgrader.lecturaActual(v.Fingerprint())))
 				printTips(os.Stdout, ui.T("TIPS (reescritos con IA)", "TIPS (rewritten by AI)"), mejorados)
+			})
+
+			// Y la lectura de la partida, que es otra pregunta: no "decime
+			// mejor esto" sino "con esta composicion enfrente, como se juega".
+			huella := v.Fingerprint()
+			upgrader.analizar(analysisRequest(v, lang), huella, func(lineas []string) {
+				ui.ShowTips(tipsViewFor(v, advice, elegido, render, upgrader.lecturaActual(v.Fingerprint())))
+				fmt.Println()
+				fmt.Println("  " + ui.T("LECTURA DE LA PARTIDA (IA)", "GAME READ (AI)"))
+				for _, l := range lineas {
+					for _, linea := range wrap("  - ", asciiFold(l), consoleWidth) {
+						fmt.Println(linea)
+					}
+				}
 			})
 		}
 
@@ -667,6 +681,51 @@ func adviceLabel(a tips.Advice) string {
 //
 // Van sin asciiFold, al contrario que la consola: la ventana es UTF-16 y los
 // acentos y las enies salen bien.
+// analysisRequest arma la composicion que se le manda al modelo para la
+// lectura de la partida.
+//
+// Lo que va: nombres de campeon, roles cuando los hay, y los numeros que da el
+// cliente. Lo que no: absolutamente nada mas. Igual que el resto del paquete
+// llm, no hay donde meter un dato de una persona porque nunca se cargo
+// ninguno (ADR 0004 y 0018).
+func analysisRequest(v *lcu.ChampSelectView, lang tips.Lang) llm.AnalysisRequest {
+	req := llm.AnalysisRequest{Lang: string(lang)}
+	if v == nil {
+		return req
+	}
+	if v.You != nil && v.You.Known() {
+		req.MyChamp = v.You.ChampionName
+		if v.You.Position != lcu.PosUnknown {
+			req.MyRole = v.You.Position.Short()
+		}
+	}
+	req.Allies = champsFor(v.Allies)
+	req.Enemies = champsFor(v.Enemies)
+	return req
+}
+
+func champsFor(slots []lcu.Slot) []llm.Champ {
+	out := make([]llm.Champ, 0, len(slots))
+	for _, s := range slots {
+		if !s.Known() || s.ChampionName == "" {
+			continue
+		}
+		c := llm.Champ{
+			Name:       s.ChampionName,
+			Damage:     s.Ratings.Damage,
+			Durability: s.Ratings.Durability,
+			CrowdCtl:   s.Ratings.CrowdControl,
+			Mobility:   s.Ratings.Mobility,
+			DamageType: s.Ratings.DamageType,
+		}
+		if s.Position != lcu.PosUnknown {
+			c.Role = s.Position.Short()
+		}
+		out = append(out, c)
+	}
+	return out
+}
+
 // composicionCompleta dice si ya se sabe que eligieron todos los enemigos.
 //
 // Es la condicion para gastar una llamada a la IA: con la composicion a medio
@@ -729,9 +788,14 @@ func (r *rolePick) aplicar(v *lcu.ChampSelectView) {
 // personalizadas, ARAM). En ranked y draft no hay nada que preguntar, y
 // preguntar lo que ya se sabe es ruido.
 func tipsViewFor(v *lcu.ChampSelectView, advice []tips.Advice, elegido *rolePick,
-	render func(*lcu.ChampSelectView)) ui.TipsView {
+	render func(*lcu.ChampSelectView), lectura []string) ui.TipsView {
 
-	view := ui.TipsView{Title: windowTitleFor(v), Entries: entriesFrom(v, advice), Selected: -1}
+	view := ui.TipsView{
+		Title:    windowTitleFor(v),
+		Entries:  entriesFrom(v, advice),
+		Analysis: lectura,
+		Selected: -1,
+	}
 	if v == nil || v.You == nil || !v.You.Known() || v.RolesAssigned {
 		return view
 	}
@@ -835,6 +899,12 @@ const (
 	// llmTimeout es todo el presupuesto de la llamada. Pasado eso quedan los
 	// tips deterministas, que ya estan en pantalla desde el primer segundo.
 	llmTimeout = 4 * time.Second
+
+	// llmAnalysisTimeout es mas generoso que el de los tips porque la lectura
+	// de la partida es otra cosa: tres oraciones sobre diez campeones, no una
+	// reescritura linea por linea. Puede llegar tarde sin molestar, porque
+	// aparece en su propia tarjeta cuando esta.
+	llmAnalysisTimeout = 12 * time.Second
 )
 
 // tipUpgrader le pide al modelo que reescriba los tips, con debounce y una sola
@@ -851,6 +921,12 @@ type tipUpgrader struct {
 	timer  *time.Timer
 	cancel context.CancelFunc
 
+	// lectura es el analisis de la composicion, con la huella de la
+	// composicion que lo genero: mientras no cambien los campeones, no hay
+	// nada que volver a preguntar.
+	lectura   []string
+	lecturaDe string
+
 	// hecho guarda, por texto original, la version reescrita.
 	//
 	// Es lo que evita el problema que se vio probandolo: en una champ select
@@ -859,6 +935,64 @@ type tipUpgrader struct {
 	// cambiaba de redaccion sola entre actualizacion y actualizacion, delante
 	// de alguien que lo estaba leyendo.
 	hecho map[string]string
+}
+
+// analizar pide la lectura de la partida, una sola vez por composicion.
+//
+// Va por un camino aparte del de los tips y no comparte su contrato: la
+// lectura es lo unico donde el modelo opina, asi que si falla o tarda, no
+// pasa nada — simplemente no hay lectura (ADR 0019).
+func (u *tipUpgrader) analizar(req llm.AnalysisRequest, huella string, listo func([]string)) {
+	if u == nil || u.client == nil {
+		return
+	}
+
+	u.mu.Lock()
+	if u.lecturaDe == huella {
+		ya := u.lectura
+		u.mu.Unlock()
+		if len(ya) > 0 {
+			listo(ya)
+		}
+		return
+	}
+	// Se marca antes de pedirla para no disparar dos veces la misma: el
+	// watcher vuelve a renderizar cada segundo.
+	u.lecturaDe, u.lectura = huella, nil
+	u.mu.Unlock()
+
+	go func() {
+		ctx, cancel := context.WithTimeout(u.parent, llmAnalysisTimeout)
+		defer cancel()
+
+		lineas, err := u.client.Analyze(ctx, req)
+		if err != nil || len(lineas) == 0 {
+			return
+		}
+
+		u.mu.Lock()
+		if u.lecturaDe != huella { // cambio la composicion mientras tanto
+			u.mu.Unlock()
+			return
+		}
+		u.lectura = lineas
+		u.mu.Unlock()
+
+		listo(lineas)
+	}()
+}
+
+// lecturaActual devuelve la lectura ya pedida para esa composicion, si hay.
+func (u *tipUpgrader) lecturaActual(huella string) []string {
+	if u == nil {
+		return nil
+	}
+	u.mu.Lock()
+	defer u.mu.Unlock()
+	if u.lecturaDe == huella {
+		return u.lectura
+	}
+	return nil
 }
 
 // clave identifica un tip a reescribir. Incluye el campeon y el rol propios

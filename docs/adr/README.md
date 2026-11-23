@@ -29,6 +29,7 @@ historial de git. El código dice *qué* hace; estos documentos dicen *por qué*
 | [0016](0016-instalador-opcional-sin-reemplazar-el-exe.md) | El instalador es una opción, no reemplaza al .exe suelto | Aceptada |
 | [0017](0017-los-numeros-de-riot-antes-que-una-tabla-nuestra.md) | Los números de Riot antes que una tabla nuestra | Aceptada |
 | [0018](0018-para-aprender-no-para-espiar.md) | Para aprender a jugar, no para investigar gente | Aceptada |
+| [0019](0019-la-lectura-de-la-partida.md) | La lectura de la partida: el único lugar donde la IA opina | Aceptada |
 
 ## Cómo agregar una
 

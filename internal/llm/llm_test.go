@@ -311,3 +311,46 @@ func TestFactsFrom(t *testing.T) {
 		t.Errorf("esperaba 1, got %d", len(got))
 	}
 }
+
+// La lectura no se puede cortar a mitad de palabra: se lee como que el
+// programa se rompio. Paso en la primera llamada real.
+func TestLaLecturaSeRecortaEnPalabra(t *testing.T) {
+	largo := "Lo más peligroso del rival es la combinación de Malphite, Lux y Ekko, que tienen mucho control de masas y daño mágico para engancharte y cerrar peleas antes de que puedas reaccionar con Vayne en el carril de arriba, sobre todo si te quedás sin visión en el río y peleás sin tu jungla cerca."
+
+	got, err := parseAnalysis(largo)
+	if err != nil {
+		t.Fatalf("parseAnalysis: %v", err)
+	}
+	if len(got) != 1 {
+		t.Fatalf("esperaba una linea, hubo %d", len(got))
+	}
+	line := got[0]
+	if n := len([]rune(line)); n > maxAnalysisRunes+3 { // +3 por los puntos
+		t.Errorf("quedo en %d runas, el tope es %d", n, maxAnalysisRunes)
+	}
+	if !strings.HasSuffix(line, "...") {
+		t.Errorf("un texto recortado tiene que decirlo: %q", line)
+	}
+	// Lo que importa: la ultima palabra tiene que estar entera.
+	sinPuntos := strings.TrimSuffix(line, "...")
+	if strings.HasSuffix(sinPuntos, " ") {
+		t.Error("quedo un espacio colgando antes de los puntos")
+	}
+	for _, palabra := range strings.Fields(sinPuntos) {
+		if !strings.Contains(largo, palabra) {
+			t.Errorf("la palabra %q quedo cortada", palabra)
+		}
+	}
+	t.Logf("%q", line)
+}
+
+// Tres lineas es el tope: si el modelo se entusiasma, se muestran las primeras.
+func TestLaLecturaNoPasaDeTresLineas(t *testing.T) {
+	got, err := parseAnalysis("una\ndos\ntres\ncuatro\ncinco")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 3 {
+		t.Errorf("esperaba 3 lineas, hubo %d: %q", len(got), got)
+	}
+}

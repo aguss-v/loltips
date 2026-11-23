@@ -125,6 +125,27 @@ func (a *anthropicRewriter) Rewrite(ctx context.Context, req Request) ([]string,
 		return nil, nil
 	}
 	system, user := buildPrompt(req)
+	text, err := a.complete(ctx, system, user, maxTokensFor(len(req.Facts)))
+	if err != nil {
+		return nil, err
+	}
+	return parseLines(req, text)
+}
+
+// Analyze pide la lectura de la partida. Es la misma llamada con otro prompt:
+// lo que cambia es lo que se le pide, no como se le pide.
+func (a *anthropicRewriter) Analyze(ctx context.Context, req AnalysisRequest) ([]string, error) {
+	system, user := buildAnalysisPrompt(req)
+	text, err := a.complete(ctx, system, user, maxTokensForAnalysis)
+	if err != nil {
+		return nil, err
+	}
+	return parseAnalysis(text)
+}
+
+// complete es una llamada cruda al modelo: entra el par (sistema, usuario),
+// sale el texto. Todo lo especifico de la API vive aca una sola vez.
+func (a *anthropicRewriter) complete(ctx context.Context, system, user string, maxTokens int) (string, error) {
 
 	// Sin `temperature` a proposito: la API lo rechaza con un 400
 	// ("`temperature` is deprecated for this model") en los modelos actuales.
@@ -146,7 +167,7 @@ func (a *anthropicRewriter) Rewrite(ctx context.Context, req Request) ([]string,
 		} `json:"messages"`
 	}{
 		Model:     a.model,
-		MaxTokens: maxTokensFor(len(req.Facts)),
+		MaxTokens: maxTokens,
 		System:    system,
 	}
 
@@ -180,7 +201,7 @@ func (a *anthropicRewriter) Rewrite(ctx context.Context, req Request) ([]string,
 		"anthropic-version": "2023-06-01",
 	}
 	if err := postJSON(ctx, a.httpc, a.baseURL()+"/v1/messages", headers, payload, &answer); err != nil {
-		return nil, err
+		return "", err
 	}
 
 	var text strings.Builder
@@ -189,7 +210,7 @@ func (a *anthropicRewriter) Rewrite(ctx context.Context, req Request) ([]string,
 			text.WriteString(block.Text)
 		}
 	}
-	return parseLines(req, text.String())
+	return text.String(), nil
 }
 
 // baseURL es un campo para que los tests puedan apuntar a un servidor local.
@@ -373,13 +394,30 @@ func (o *openAIRewriter) Rewrite(ctx context.Context, req Request) ([]string, er
 	if len(req.Facts) == 0 {
 		return nil, nil
 	}
-
-	model, err := o.resolveModel(ctx)
+	system, user := buildPrompt(req)
+	text, err := o.complete(ctx, system, user, maxTokensFor(len(req.Facts)))
 	if err != nil {
 		return nil, err
 	}
+	return parseLines(req, text)
+}
 
-	system, user := buildPrompt(req)
+// Analyze pide la lectura de la partida: misma llamada, otro prompt.
+func (o *openAIRewriter) Analyze(ctx context.Context, req AnalysisRequest) ([]string, error) {
+	system, user := buildAnalysisPrompt(req)
+	text, err := o.complete(ctx, system, user, maxTokensForAnalysis)
+	if err != nil {
+		return nil, err
+	}
+	return parseAnalysis(text)
+}
+
+func (o *openAIRewriter) complete(ctx context.Context, system, user string, maxTokens int) (string, error) {
+	model, err := o.resolveModel(ctx)
+	if err != nil {
+		return "", err
+	}
+
 	type message struct {
 		Role    string `json:"role"`
 		Content string `json:"content"`
@@ -397,7 +435,7 @@ func (o *openAIRewriter) Rewrite(ctx context.Context, req Request) ([]string, er
 			{Role: "user", Content: user},
 		},
 		Temperature: temperature,
-		MaxTokens:   maxTokensFor(len(req.Facts)),
+		MaxTokens:   maxTokens,
 		Stream:      false,
 	}
 
@@ -409,10 +447,10 @@ func (o *openAIRewriter) Rewrite(ctx context.Context, req Request) ([]string, er
 		} `json:"choices"`
 	}
 	if err := postJSON(ctx, o.httpc, o.base+"/v1/chat/completions", o.headers(), payload, &answer); err != nil {
-		return nil, err
+		return "", err
 	}
 	if len(answer.Choices) == 0 {
-		return nil, fmt.Errorf("llm: %s no devolvio ninguna respuesta", o.name)
+		return "", fmt.Errorf("llm: %s no devolvio ninguna respuesta", o.name)
 	}
-	return parseLines(req, answer.Choices[0].Message.Content)
+	return answer.Choices[0].Message.Content, nil
 }

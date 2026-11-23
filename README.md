@@ -127,8 +127,11 @@ their damage is magic or physical — plus hand-written tips for the champions
 that have one. Buying the right resistance wins more games than any lane
 advice, and you get that without an account anywhere.
 
-An AI provider is optional, and all it does is rewrite those same tips so they
-read better. It never adds facts of its own.
+An AI provider is optional. It does two things: it rewrites those same tips so
+they read better — never adding facts of its own — and it writes a short **read
+of the game**: how your team wins, what's most dangerous about theirs, and what
+to do in the first minutes. That read is the one thing on screen nobody
+verified, so it sits in its own card, marked, above the tips.
 
 **Does it send my data anywhere?**
 That's up to you, and by default it doesn't. Everything comes from your own
