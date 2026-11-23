@@ -259,7 +259,13 @@ func tipsText(entries []TipEntry) string {
 		if i > 0 {
 			b.WriteString("\r\n\r\n")
 		}
-		b.WriteString("[" + entry.Label + "]  " + entry.Enemy + "\r\n")
+		// Sin campeon es el tip de composicion, que habla del equipo entero.
+		// Dejar el separador sin nombre atras se ve como un error.
+		b.WriteString("[" + entry.Label + "]")
+		if entry.Enemy != "" {
+			b.WriteString("  " + entry.Enemy)
+		}
+		b.WriteString("\r\n")
 		b.WriteString(entry.Text)
 	}
 	return b.String()

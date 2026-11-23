@@ -57,10 +57,11 @@ func ratingAdvice(lang Lang, r lcu.Ratings) []string {
 		add(msgImmobile)
 	}
 
-	// Tres lineas de un mismo enemigo ya es mas de lo que alguien lee en champ
-	// select, y las que siguen son siempre las menos accionables.
-	if len(out) > 3 {
-		out = out[:3]
+	// Dos lineas por enemigo es el tope: con cinco rivales y un presupuesto de
+	// seis lineas, tres por cabeza significa que hablan dos y el resto queda
+	// mudo. Las que se cortan son siempre las menos accionables.
+	if len(out) > 2 {
+		out = out[:2]
 	}
 	return out
 }

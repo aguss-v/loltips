@@ -21,9 +21,11 @@ func TestRatingsReales(t *testing.T) {
 		t.Skip("necesita el cliente de LoL abierto; poner LOLTIPS_LCU_E2E=1")
 	}
 
+	// Que el cliente este cerrado no es un defecto del codigo: es que falta
+	// una condicion del entorno. Saltearlo, no fallar.
 	candidatos, err := DiscoverAll()
 	if err != nil || len(candidatos) == 0 {
-		t.Fatalf("no se encontro el lockfile: %v", err)
+		t.Skipf("hace falta el cliente de LoL abierto: %v", err)
 	}
 	client, err := NewClient(candidatos[0])
 	if err != nil {
@@ -46,14 +48,20 @@ func TestRatingsReales(t *testing.T) {
 		if r.DamageType == "" {
 			t.Errorf("%s: sin tipo de daño", c.name)
 		}
-		t.Logf("%-9s daño=%d aguante=%d cc=%d movilidad=%d  %s  distancia=%v",
-			c.name, r.Damage, r.Durability, r.CrowdControl, r.Mobility, r.DamageType, r.Ranged)
+		t.Logf("%-9s daño=%d aguante=%d cc=%d movilidad=%d  %s",
+			c.name, r.Damage, r.Durability, r.CrowdControl, r.Mobility, r.DamageType)
 	}
 
-	// La cache tiene que evitar el segundo pedido.
-	start := time.Now()
-	client.Ratings(ctx, 103)
-	if elapsed := time.Since(start); elapsed > 5*time.Millisecond {
-		t.Errorf("el segundo pedido tardo %v: la cache no esta funcionando", elapsed)
+	// La cache tiene que haber guardado los tres, asi que el segundo pedido de
+	// cualquiera de ellos no sale a la red.
+	//
+	// Se mira el mapa y no el tiempo: medir que el segundo pedido tarde menos
+	// de unos milisegundos convierte una pausa del recolector de basura en un
+	// test roto, y un test que falla por motivos falsos se termina ignorando.
+	client.ratingsMu.RLock()
+	cacheados := len(client.ratings)
+	client.ratingsMu.RUnlock()
+	if cacheados != 3 {
+		t.Errorf("la cache tiene %d campeones y esperaba 3", cacheados)
 	}
 }

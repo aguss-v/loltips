@@ -132,15 +132,35 @@ func Advise(v *lcu.ChampSelectView, lang Lang) []Advice {
 		rank[rel] = i
 	}
 
+	// dicho evita que el mismo texto salga dos veces.
+	//
+	// Hace falta porque las capas genericas hablan de propiedades, no de
+	// campeones: si el ADC y el support enemigos pegan los dos daño fisico,
+	// los dos generan la misma frase. La misma linea repetida no informa nada
+	// y se lee como que el programa esta roto. Ademas rompe la reescritura con
+	// IA, que tiende a fusionar dos lineas iguales y devuelve una de menos,
+	// incumpliendo el contrato uno a uno.
+	dicho := make(map[string]bool, MaxAdvice)
+	nuevo := func(text string) bool {
+		if text == "" || dicho[text] {
+			return false
+		}
+		dicho[text] = true
+		return true
+	}
+
 	// El tip de composicion va primero y fuera del reparto: no compite con
 	// ningun carril porque no habla de un campeon, y es el que mas rinde para
 	// alguien que esta empezando.
 	var out []Advice
-	if text := teamDamageAdvice(lang, v.Enemies); text != "" {
+	if text := teamDamageAdvice(lang, v.Enemies); nuevo(text) {
 		out = append(out, Advice{Relation: RelTeam, Label: RelTeam.Label(lang), Text: text})
 	}
 
-	byRelation := make(map[Relation][]Advice, len(order))
+	// byRelation guarda, por relacion, **una fila por enemigo**. El reparto de
+	// mas abajo toma un tip de cada fila por vuelta, asi que agrupar por
+	// enemigo es lo que evita que un solo rival se coma el presupuesto.
+	byRelation := make(map[Relation][][]Advice, len(order))
 
 	// generic son los enemigos que no pudimos ubicar en la composicion: sin
 	// rol de la LCU y sin un carril tipico conocido. Van aparte y solo llenan
@@ -162,6 +182,9 @@ func Advise(v *lcu.ChampSelectView, lang Lang) []Advice {
 				}
 			}
 			for _, text := range texts {
+				if !nuevo(text) {
+					continue
+				}
 				generic = append(generic, Advice{
 					Enemy:    displayName(enemy),
 					Relation: RelNone,
@@ -198,8 +221,12 @@ func Advise(v *lcu.ChampSelectView, lang Lang) []Advice {
 			}
 		}
 
+		fila := make([]Advice, 0, len(texts))
 		for _, text := range texts {
-			byRelation[relation] = append(byRelation[relation], Advice{
+			if !nuevo(text) {
+				continue
+			}
+			fila = append(fila, Advice{
 				Enemy:     displayName(enemy),
 				Relation:  relation,
 				Label:     relation.Label(lang),
@@ -207,25 +234,31 @@ func Advise(v *lcu.ChampSelectView, lang Lang) []Advice {
 				Uncertain: uncertain,
 			})
 		}
+		if len(fila) > 0 {
+			byRelation[relation] = append(byRelation[relation], fila)
+		}
 	}
 
-	// Round-robin entre relaciones: primero un tip de cada una en orden de
-	// prioridad, y recien despues el segundo de las mas importantes.
+	// Round-robin: una vuelta toma el primer tip de **cada enemigo de cada
+	// relacion**, en orden de prioridad, y recien en la vuelta siguiente los
+	// segundos.
 	//
-	// Con un presupuesto de cuatro lineas esto es lo que evita que los dos tips
-	// del support enemigo tapen al jungla que te va a gankear. Repartir vence a
-	// ordenar cuando el espacio es chico.
+	// Repartir vence a ordenar cuando el espacio es chico. Repartir solo entre
+	// relaciones no alcanza: donde no hay roles (ARAM, blind, personalizadas)
+	// todos los enemigos caen en la misma relacion, y los dos primeros se
+	// comerian las seis lineas dejando muda a media composicion.
 	for pass := 0; len(out) < MaxAdvice; pass++ {
 		added := false
 		for _, relation := range order {
-			group := byRelation[relation]
-			if pass >= len(group) {
-				continue
-			}
-			out = append(out, group[pass])
-			added = true
-			if len(out) == MaxAdvice {
-				return out
+			for _, fila := range byRelation[relation] {
+				if pass >= len(fila) {
+					continue
+				}
+				out = append(out, fila[pass])
+				added = true
+				if len(out) == MaxAdvice {
+					return out
+				}
 			}
 		}
 		if !added {
@@ -236,19 +269,10 @@ func Advise(v *lcu.ChampSelectView, lang Lang) []Advice {
 	// Lo que sobra del presupuesto se llena con los enemigos que no pudimos
 	// ubicar. Van al final a proposito: valen menos que cualquier tip que sepa
 	// en que relacion esta el enemigo.
-	//
-	// Sin repetir el texto: dos campeones de la misma clase dan la misma
-	// frase, y la misma linea dos veces no informa nada y parece un error.
-	// Se queda el primero, que es el que antes eligieron.
-	dicho := make(map[string]bool, len(generic))
 	for _, advice := range generic {
 		if len(out) == MaxAdvice {
 			break
 		}
-		if dicho[advice.Text] {
-			continue
-		}
-		dicho[advice.Text] = true
 		out = append(out, advice)
 	}
 	return out

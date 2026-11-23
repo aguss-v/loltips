@@ -446,9 +446,15 @@ func (c *Client) Ratings(ctx context.Context, championID int) Ratings {
 
 	var detail championDetail
 	if err := c.GetJSON(ctx, fmt.Sprintf(pathChampionDetail, championID), &detail); err != nil {
-		// Cacheamos el fallo igual, como cero: si el cliente no tiene este
-		// endpoint, no tiene sentido reintentar diez veces por champ select.
-		c.cacheRatings(championID, Ratings{})
+		// Un fallo definitivo —el cliente no tiene este endpoint— se cachea
+		// como cero: no tiene sentido reintentar diez veces por champ select.
+		//
+		// Uno por tiempo agotado, NO. Es temporal por definicion, y cachearlo
+		// dejaria a ese campeon sin numeros hasta que se cierre el programa,
+		// aunque el cliente conteste bien un segundo despues.
+		if !errors.Is(err, context.DeadlineExceeded) && !errors.Is(err, context.Canceled) {
+			c.cacheRatings(championID, Ratings{})
+		}
 		return Ratings{}
 	}
 
@@ -457,9 +463,7 @@ func (c *Client) Ratings(ctx context.Context, championID int) Ratings {
 		Durability:   detail.Playstyle.Durability,
 		CrowdControl: detail.Playstyle.CrowdControl,
 		Mobility:     detail.Playstyle.Mobility,
-		Utility:      detail.Playstyle.Utility,
 		DamageType:   damageType(detail.Tactical.DamageType),
-		Ranged:       strings.EqualFold(detail.Tactical.AttackType, "ranged"),
 	}
 	c.cacheRatings(championID, r)
 	return r
@@ -490,7 +494,18 @@ func damageType(raw string) string {
 	}
 }
 
-// FillRatings completa los Ratings de cada campeon de la vista.
+// fillRatingsBudget es todo lo que puede tardar FillRatings.
+//
+// Existe porque son pedidos secuenciales y el timeout del cliente HTTP es de
+// 10 segundos: sin este tope, cinco campeones lentos frenan dos veces y media
+// el hilo que ademas sondea la champ select, y la ventana se queda en
+// "todavia no hay tips" durante el pick. Mejor mostrar los tips que haya.
+const fillRatingsBudget = 2 * time.Second
+
+// FillRatings completa los Ratings de los campeones **enemigos** de la vista.
+//
+// Solo los enemigos: no hay ninguna regla que mire los numeros de tu propio
+// equipo, y pedirlos igual duplicaria la espera a cambio de nada.
 //
 // Vive aca y no en BuildView porque necesita pedirle cosas al cliente, y
 // BuildView es una transformacion pura que los tests arman a mano.
@@ -498,11 +513,13 @@ func (c *Client) FillRatings(ctx context.Context, v *ChampSelectView) {
 	if v == nil {
 		return
 	}
-	for _, team := range [][]Slot{v.Allies, v.Enemies} {
-		for i := range team {
-			if team[i].ChampionID > 0 {
-				team[i].Ratings = c.Ratings(ctx, team[i].ChampionID)
-			}
+
+	ctx, cancel := context.WithTimeout(ctx, fillRatingsBudget)
+	defer cancel()
+
+	for i := range v.Enemies {
+		if v.Enemies[i].ChampionID > 0 {
+			v.Enemies[i].Ratings = c.Ratings(ctx, v.Enemies[i].ChampionID)
 		}
 	}
 }

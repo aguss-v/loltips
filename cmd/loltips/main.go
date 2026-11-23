@@ -545,8 +545,14 @@ func printView(w io.Writer, v *lcu.ChampSelectView, lang tips.Lang) {
 	tw.Flush()
 
 	if v.You != nil && v.You.Known() {
-		fmt.Fprintf(w, ui.T("\n  Vos: %s en %s\n", "\n  You: %s in %s\n"),
-			asciiFold(v.You.Display()), v.You.Position.Short())
+		// El carril solo si lo sabemos: donde no se asignan roles, un
+		// "Vos: Vayne en ?" no informa nada y parece roto.
+		if v.You.Position != lcu.PosUnknown {
+			fmt.Fprintf(w, ui.T("\n  Vos: %s en %s\n", "\n  You: %s in %s\n"),
+				asciiFold(v.You.Display()), v.You.Position.Short())
+		} else {
+			fmt.Fprintf(w, ui.T("\n  Vos: %s\n", "\n  You: %s\n"), asciiFold(v.You.Display()))
+		}
 	}
 
 	printTips(w, "TIPS", tips.Advise(v, lang))
@@ -621,14 +627,12 @@ func adviceLabel(a tips.Advice) string {
 	return a.Label
 }
 
-// tipsWindowContent traduce la vista a lo que necesita la ventana de tips.
+// windowTitleFor y entriesFrom son lo que la ventana de tips necesita, y se
+// usan por separado: el titulo se arma una vez y las entradas se rehacen
+// cuando llega la reescritura con IA.
 //
-// Sin asciiFold, al contrario que la consola: la ventana es UTF-16 y los
+// Van sin asciiFold, al contrario que la consola: la ventana es UTF-16 y los
 // acentos y las enies salen bien.
-func tipsWindowContent(v *lcu.ChampSelectView, lang tips.Lang) (string, []ui.TipEntry) {
-	return windowTitleFor(v), entriesFrom(tips.Advise(v, lang))
-}
-
 func windowTitleFor(v *lcu.ChampSelectView) string {
 	var title string
 	if v != nil && v.You != nil && v.You.Known() {

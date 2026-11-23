@@ -66,6 +66,13 @@ func buildPrompt(req Request) (system, user string) {
 	}
 
 	for i, fact := range req.Facts {
+		// Enemy vacio es el tip de composicion: habla del equipo entero, no de
+		// un campeon. El modelo tiene que ver una linea limpia, no un
+		// "[composicion] : " con el separador colgando.
+		if fact.Enemy == "" {
+			fmt.Fprintf(&b, "%d. [%s] %s\n", i+1, fact.Label, fact.Text)
+			continue
+		}
 		fmt.Fprintf(&b, "%d. [%s] %s: %s\n", i+1, fact.Label, fact.Enemy, fact.Text)
 	}
 

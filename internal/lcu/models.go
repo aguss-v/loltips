@@ -50,19 +50,17 @@ type Champion struct {
 
 // championDetail es lo que nos interesa de
 // /lol-game-data/assets/v1/champions/{id}.json. El archivo real trae 88 KB de
-// skins, locuciones y descripciones de habilidades; declaramos cuatro campos.
+// skins, locuciones y descripciones de habilidades; declaramos cinco campos,
+// que son exactamente los que alguna regla de tips mira hoy.
 type championDetail struct {
 	Tactical struct {
-		Difficulty int    `json:"difficulty"` // 1 a 3
 		DamageType string `json:"damageType"` // "kMagic", "kPhysical", "kMixed"
-		AttackType string `json:"attackType"` // "ranged", "melee"
 	} `json:"tacticalInfo"`
 	Playstyle struct {
 		Damage       int `json:"damage"`
 		Durability   int `json:"durability"`
 		CrowdControl int `json:"crowdControl"`
 		Mobility     int `json:"mobility"`
-		Utility      int `json:"utility"`
 	} `json:"playstyleInfo"`
 }
 
@@ -80,14 +78,11 @@ type Ratings struct {
 	Durability   int // cuanto aguanta
 	CrowdControl int // cuanto control de masas tiene
 	Mobility     int // cuanto se mueve
-	Utility      int // cuanto le da al equipo
 
 	// DamageType es "magic", "physical", "mixed" o "". Es el dato que decide
 	// que resistencia comprar, que es la decision que mas se equivoca quien
 	// esta empezando.
 	DamageType string
-
-	Ranged bool // ataca a distancia
 }
 
 // Known dice si el cliente nos contesto algo util.

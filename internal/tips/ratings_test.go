@@ -9,7 +9,7 @@ import (
 
 func TestRatingAdviceSoloAfirmaEnLosExtremos(t *testing.T) {
 	// Todo en 2: no se puede afirmar nada y no hay que decir nada.
-	tibio := lcu.Ratings{Damage: 2, Durability: 2, CrowdControl: 2, Mobility: 2, Utility: 2}
+	tibio := lcu.Ratings{Damage: 2, Durability: 2, CrowdControl: 2, Mobility: 2}
 	if got := ratingAdvice(ES, tibio); len(got) != 0 {
 		t.Errorf("con todo en 2 no hay nada cierto que decir, dijo %q", got)
 	}
@@ -20,7 +20,7 @@ func TestRatingAdviceSoloAfirmaEnLosExtremos(t *testing.T) {
 	}
 
 	// Un mago de ráfaga: daño mágico, frágil y escurridizo.
-	ahri := lcu.Ratings{Damage: 3, Durability: 1, CrowdControl: 2, Mobility: 3, DamageType: "magic", Ranged: true}
+	ahri := lcu.Ratings{Damage: 3, Durability: 1, CrowdControl: 2, Mobility: 3, DamageType: "magic"}
 	got := ratingAdvice(ES, ahri)
 	if len(got) == 0 {
 		t.Fatal("esperaba tips para un caso extremo")
@@ -98,7 +98,7 @@ func TestLosNumerosDeRiotLeGananAlTipDeClase(t *testing.T) {
 		Enemies: []lcu.Slot{
 			{ChampionID: 103, ChampionAlias: "Ahri", ChampionName: "Ahri",
 				ChampionRoles: []string{"mage", "assassin"}, Position: lcu.PosMid, LockedIn: true,
-				Ratings: lcu.Ratings{Damage: 3, Durability: 1, Mobility: 3, DamageType: "magic", Ranged: true}},
+				Ratings: lcu.Ratings{Damage: 3, Durability: 1, Mobility: 3, DamageType: "magic"}},
 		},
 	}
 	view.You = &view.Allies[0]
@@ -125,4 +125,82 @@ func contiene(all []string, want string) bool {
 		}
 	}
 	return false
+}
+
+// El mismo texto no puede salir dos veces. Las capas genericas hablan de
+// propiedades y no de campeones, asi que dos enemigos parecidos generan la
+// misma frase: en pantalla se lee como que el programa esta roto, y la IA
+// fusiona las dos lineas iguales y devuelve una de menos.
+func TestNoRepiteElMismoTexto(t *testing.T) {
+	fisico := lcu.Ratings{Damage: 3, Durability: 1, DamageType: "physical"}
+	view := &lcu.ChampSelectView{
+		RolesAssigned: true,
+		Allies: []lcu.Slot{
+			{ChampionID: 222, ChampionAlias: "Jinx", ChampionName: "Jinx",
+				Position: lcu.PosBot, LockedIn: true, IsLocalPlayer: true},
+		},
+		Enemies: []lcu.Slot{
+			// Los dos de bot, sin ficha, con el mismo tipo de daño.
+			{ChampionID: 202, ChampionAlias: "Jhin", ChampionName: "Jhin",
+				Position: lcu.PosBot, LockedIn: true, Ratings: fisico},
+			{ChampionID: 555, ChampionAlias: "Pyke2", ChampionName: "Otro",
+				Position: lcu.PosSupport, LockedIn: true, Ratings: fisico},
+		},
+	}
+	view.You = &view.Allies[0]
+
+	visto := map[string]bool{}
+	for _, a := range Advise(view, ES) {
+		if visto[a.Text] {
+			t.Errorf("texto repetido: %q", a.Text)
+		}
+		visto[a.Text] = true
+	}
+}
+
+// Donde no hay roles (ARAM, blind, personalizadas) todos los enemigos caen en
+// la misma relacion. El reparto tiene que seguir dandole voz a cada uno en vez
+// de dejar que los dos primeros se coman las seis lineas.
+func TestSinRolesHablanTodosLosEnemigos(t *testing.T) {
+	enemigos := []lcu.Slot{
+		{ChampionID: 103, ChampionAlias: "Ahri", ChampionName: "Ahri",
+			LockedIn: true, Ratings: lcu.Ratings{Damage: 3, Durability: 1, Mobility: 3, DamageType: "magic"}},
+		{ChampionID: 1, ChampionAlias: "Annie", ChampionName: "Annie",
+			LockedIn: true, Ratings: lcu.Ratings{Damage: 3, Durability: 1, CrowdControl: 3, DamageType: "magic"}},
+		{ChampionID: 54, ChampionAlias: "Malphite", ChampionName: "Malphite",
+			LockedIn: true, Ratings: lcu.Ratings{Damage: 1, Durability: 3, CrowdControl: 3, Mobility: 1, DamageType: "magic"}},
+		{ChampionID: 56, ChampionAlias: "Nocturne", ChampionName: "Nocturne",
+			LockedIn: true, Ratings: lcu.Ratings{Damage: 3, Durability: 2, Mobility: 3, DamageType: "physical"}},
+		{ChampionID: 64, ChampionAlias: "LeeSin2", ChampionName: "Otro",
+			LockedIn: true, Ratings: lcu.Ratings{Damage: 2, Durability: 2, Mobility: 3, DamageType: "physical"}},
+	}
+	// Sin rol propio: es el caso de ARAM y blind.
+	view := &lcu.ChampSelectView{Enemies: enemigos}
+
+	advice := Advise(view, ES)
+	for i, a := range advice {
+		t.Logf("%d. [%s] %s: %s", i+1, a.Label, a.Enemy, a.Text)
+	}
+
+	// La propiedad exacta del reparto: **nadie habla dos veces hasta que todos
+	// hablaron una**. Contar cuantos enemigos aparecen no alcanza como
+	// verificacion: con la version vieja daban cuatro igual, de casualidad,
+	// porque dos de estos campeones tienen ficha y aportan una sola linea.
+	hablo := map[string]bool{}
+	for i, a := range advice {
+		if a.Enemy == "" {
+			continue // el tip de composicion no es de nadie
+		}
+		if !hablo[a.Enemy] {
+			hablo[a.Enemy] = true
+			continue
+		}
+		for _, siguiente := range advice[i+1:] {
+			if siguiente.Enemy != "" && !hablo[siguiente.Enemy] {
+				t.Errorf("%s habla por segunda vez en la linea %d y %s todavia no habia hablado",
+					a.Enemy, i+1, siguiente.Enemy)
+			}
+		}
+		break
+	}
 }
