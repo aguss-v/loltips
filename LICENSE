@@ -1,6 +1,6 @@
 MIT License
 
-Copyright (c) 2026 aguss-v
+Copyright (c) 2026 Agustin V
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -19,13 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-LolTips no esta afiliado, asociado, autorizado ni respaldado por Riot Games.
-League of Legends y Riot Games son marcas registradas de Riot Games, Inc.
-
-El archivo internal/lcu/riotgames.pem es el certificado raiz publico de Riot
-Games, distribuido por Riot en https://static.developer.riotgames.com y
-redistribuido aqui sin modificar. Es una clave publica, no cubierta por la
-licencia de este proyecto.
