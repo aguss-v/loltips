@@ -3,8 +3,11 @@ package tips
 // cardsES es la base de fichas en castellano, indexada por el alias de Riot en
 // minusculas.
 //
-// **Esto es una semilla, no la base completa.** El programa funciona con lo que
-// haya: sin ficha no hay tip, y no mostrar nada es un estado aceptable.
+// Hoy estan **los 173 campeones**, verificados contra la descripcion de las
+// habilidades que da el cliente y no de memoria. El programa igual funciona con
+// lo que haya: sin ficha no hay tip, y no mostrar nada es un estado aceptable.
+// Eso sigue valiendo para los campeones nuevos, que entran sin ficha hasta que
+// alguien se la escriba.
 //
 // Al agregar una ficha, tres reglas:
 //
@@ -328,5 +331,393 @@ var cardsES = map[string][]Threat{
 	"bard": {
 		{Text: "Su Q aturde solo si te empuja contra una pared o contra otro de los tuyos: parado a campo abierto, solo te ralentiza."},
 		{Text: "Su definitiva congela todo lo que toca, también a los tuyos: si cae sobre tu equipo no es para salvarte. Salí del círculo o esperá a que pase."},
+	},
+
+	// Septima tanda: los que tienen una regla propia que nadie te explica.
+	"olaf": {
+		{Text: "Su definitiva lo vuelve inmune al control de masas: con eso prendido, aturdirlo o frenarlo no existe. O corrés o le ganás a los golpes."},
+		{Text: "Cuanta menos vida le queda, más rápido pega y más se cura: dejarlo bajo y seguir peleando es como se pierde el cambio."},
+	},
+	"galio": {
+		{Text: "Su definitiva lo teletransporta hasta un aliado y cae tirando a todos por el aire: si uno de ellos entra solo y confiado, Galio ya viene en camino."},
+		{Text: "Al soltar su W te provoca y te obliga a atacarlo: si estás cerca cuando la suelta, perdés el control unos segundos."},
+	},
+	"xinzhao": {
+		{Text: "Su tercer golpe seguido te tira por el aire: contá dos y salí de su alcance antes del tercero."},
+		{Text: "Su definitiva empuja hacia afuera a todos menos al que él marcó: no lo rodeen, los separa del que quiere matar."},
+	},
+	"urgot": {
+		{Text: "Su definitiva te engancha y, si estás con poca vida, te arrastra y te ejecuta: con la barra baja no alcanza con alejarte, hay que salir del alcance antes."},
+		{Text: "Su E lo hace cargar y te tira detrás suyo: pararte entre él y tu torre es justo donde no querés estar."},
+	},
+	"leblanc": {
+		{Text: "Cuando baja del 40% de vida deja un clon y se vuelve invisible un segundo: al que le seguís pegando puede no ser ella."},
+		{Text: "Su E te encadena y recién inmoviliza segundo y medio después: ese tiempo es para alejarte y cortarla, no para pelear."},
+	},
+	"vladimir": {
+		{Text: "Su W lo hunde en sangre y lo vuelve intocable dos segundos: lo que le tires ahí se pierde, y así esquiva cualquier definitiva."},
+		{Text: "Se cura con cada Q, también sobre minions: en carril no se le gana a los golpes, se le gana no dejándolo pegar."},
+	},
+	"fiddlesticks": {
+		{Text: "Su Q aterroriza, y si venía sin ser visto el terror dura más: el pasto sin ward de su lado del mapa es donde empieza la pelea."},
+		{Text: "Su baratija es un espantapájaros falso: lo que parece un Fiddlesticks quieto en el pasto puede ser el muñeco."},
+	},
+	"kayle": {
+		{Text: "Su definitiva vuelve invulnerable a un aliado: si la tira sobre el que estabas matando, dejalo y salí, esos segundos no se pelean."},
+		{Text: "Gana alcance y daño con cada nivel: el momento de pelearla es temprano, y cada minuto que pasa es peor para vos."},
+	},
+	"ryze": {
+		{Text: "Su W solo inmoviliza si antes te pegó la E: si te cayó el orbe encima, lo que viene es la jaula."},
+		{Text: "Su definitiva abre un portal que mueve a todo su equipo: pueden llegar de otro lado del mapa, no cuentes solo a los que ves."},
+	},
+	"sion": {
+		{Text: "Cuando muere revive unos segundos pegando muy rápido: la pelea no termina cuando cae, retrocedé en vez de quedarte a rematar."},
+		{Text: "Su Q la carga antes de soltarla y, cargada entera, te tira por el aire: cuanto más tiempo la ves cargando, peor es quedarse parado."},
+	},
+	"sivir": {
+		{Text: "Su E bloquea entera la próxima habilidad que le tires: si la ves con el escudo puesto, no gastes ahí el inicio de la pelea."},
+		{Text: "Su definitiva le da velocidad a todo el equipo: cuando la prende, huir caminando deja de ser una opción."},
+	},
+	"zilean": {
+		{Text: "Su definitiva revive a un aliado donde murió: matar al que la tiene puesta no sirve si no podés matarlo dos veces."},
+		{Text: "Su bomba se pega y explota tres segundos después: si te la puso, alejate de los tuyos en vez de esperar a ver qué pasa."},
+	},
+	"singed": {
+		{Text: "Su veneno es un rastro que deja al caminar: perseguirlo es correr adentro del veneno. Cortale el paso o dejalo ir."},
+		{Text: "Su E te levanta y te tira detrás de él: mientras lo perseguís, eso te deja del lado de su torre y sin salida."},
+	},
+	"karthus": {
+		{Text: "Su definitiva le pega a todo tu equipo esté donde esté: con poca vida no estás a salvo ni volviendo a la base."},
+		{Text: "Cuando muere sigue tirando hechizos unos segundos: no se festeja ni se entra a la pelea hasta que el fantasma se apaga."},
+	},
+	"rammus": {
+		{Text: "Su W le devuelve el daño a quien le pega: cuanto más rápido le pegues, más te pega él. Con el caparazón puesto, no es a él a quien hay que pegarle."},
+		{Text: "Su E te provoca y te obliga a atacarlo: si estás a su lado cuando la usa, vas a caminar hacia él aunque no quieras."},
+	},
+	"anivia": {
+		{Text: "Cuando la matás se convierte en un huevo: si no rompés el huevo, revive entera. La pelea no terminó."},
+		{Text: "Su muro de hielo corta el paso donde ella quiera: antes de entrar a pelearla, mirá por dónde pensabas salir."},
+	},
+
+	// Octava tanda: tanques, magos de apoyo y los duelistas raros.
+	"drmundo": {
+		{Text: "Su pasiva le aguanta el primer control de masas y no le hace nada: si el plan es aturdirlo, el primero se pierde. El que cuenta es el segundo."},
+		{Text: "Su definitiva lo cura muchísimo de golpe y le sigue curando: bajarle la vida a la mitad no es tenerlo ganado."},
+	},
+	"sona": {
+		{Text: "Su definitiva aturde a todos los que estén en línea y los pone a bailar: es lo único que la hace peligrosa. No caminen en fila hacia ella."},
+		{Text: "No tiene escape de ningún tipo: si la agarrás fuera de posición, no se va a poder ir."},
+	},
+	"kassadin": {
+		{Text: "Su definitiva lo teletransporta cerca y la puede repetir cada pocos segundos: alejarse caminando no funciona, hay que frenarlo."},
+		{Text: "Recibe menos daño mágico por su pasiva: si pegás mágico, tu momento es temprano y después deja de serlo."},
+	},
+	"gangplank": {
+		{Text: "Sus barriles encadenan: uno hace explotar al siguiente. Romper el primero que ves corta toda la cadena."},
+		{Text: "Su W le saca el control de masas y lo cura: aturdirlo y esperar no alcanza, se lo come de un mordisco."},
+	},
+	"corki": {
+		{Text: "Junta misiles con el tiempo y puede tirar la definitiva varias veces seguidas: su daño a distancia no se le acaba como a otros."},
+		{Text: "Su W lo hace volar sobre las paredes y deja fuego atrás: no cuentes la pared como escape."},
+	},
+	"karma": {
+		{Text: "Su W te ata y te inmoviliza si no cortás el enlace a tiempo: lo que lo corta es alejarse, y hay unos segundos para hacerlo."},
+		{Text: "Su Mantra potencia la habilidad siguiente: cuando se le prende el aura, la que viene pega o escuda el doble."},
+	},
+	"taric": {
+		{Text: "Su definitiva vuelve invulnerable a todo su equipo, y tarda unos segundos en salir: si ves el brillo dorado, frená el combo y esperá."},
+		{Text: "Su E aturde después de una demora corta y se ve venir: el aturdimiento cae donde apunta, no donde está él parado."},
+	},
+	"trundle": {
+		{Text: "Su E levanta un pilar de hielo en medio del camino y lo usa para cortarte la huida: no escapes por un pasillo angosto."},
+		{Text: "Su definitiva le roba vida y resistencias al que la recibe: al tanque de tu equipo lo deja blando justo cuando entra."},
+	},
+	"swain": {
+		{Text: "Su E va y vuelve: la ida no hace nada, la vuelta inmoviliza. Si la esquivaste de entrada, todavía falta la mitad."},
+		{Text: "Su definitiva lo cura con todos los que tenga cerca: pelearlo rodeado es darle vida. O lo sacan de la pelea o se alejan."},
+	},
+	"maokai": {
+		{Text: "Su W lo vuelve intocable mientras viaja hacia vos y te inmoviliza al llegar: una vez que salió, esquivarla no es una opción."},
+		{Text: "Sus retoños en el pasto son visión y daño: entrar a una maleza suya sin limpiarla es avisar que llegaste."},
+	},
+	"elise": {
+		{Text: "Su E en forma humana aturde y es lo que arranca todo: esquivá el capullo y el combo entero se le cae."},
+		{Text: "Cambia entre humana y araña: de lejos tira el capullo, de cerca pega según la vida que te falta. Con poca vida, la araña es peor."},
+	},
+	"brand": {
+		{Text: "Su Q solo aturde si ya estás en llamas: la primera habilidad te prende y la segunda te aturde. Salí después de la primera."},
+		{Text: "Su definitiva rebota entre los que estén cerca y pega más con cada rebote: separarse es lo que la apaga."},
+	},
+	"vayne": {
+		{Text: "Cada tercer golpe suyo sobre vos pega según tu vida máxima: aguantar dos y quedarte ahí es justo lo que no hay que hacer."},
+		{Text: "Su E te empuja y, si chocás contra una pared, te aturde: peleala lejos de las paredes, nunca contra ellas."},
+	},
+	"rumble": {
+		{Text: "Su barra de calor es el aviso: en rojo todo le pega más fuerte, pero después se sobrecalienta y no puede usar nada un rato. Ese rato es tuyo."},
+		{Text: "Su definitiva es una línea de fuego larga que corta el paso: no la atravieses, rodeala."},
+	},
+	"cassiopeia": {
+		{Text: "Su W deja nubes en el piso que te dejan sin destello y sin dashes mientras las pisás: mirá el suelo antes de escapar."},
+		{Text: "Su definitiva aturde solo a los que la están mirando de frente: darle la espalda y correr te deja ralentizado, no aturdido."},
+	},
+	"skarner": {
+		{Text: "Su definitiva te suprime y te arrastra con él: mientras dura no se puede hacer nada, y te lleva justo adonde están los suyos."},
+		{Text: "Su E lo hace embestir atravesando el terreno y te estrella contra la siguiente pared: pegado a una pared es donde más duele."},
+	},
+
+	// Novena tanda: los que cambian de forma, de postura o de regla a mitad de partida.
+	"heimerdinger": {
+		{Text: "Sus torretas son el carril: pelearlo entre las tres es pelear un 4v1. O las rompés primero o esperás a que se le caigan."},
+		{Text: "Su E aturde solo si te pega de lleno; de rozada apenas te frena. La granada se esquiva caminando de costado, no para atrás."},
+	},
+	"nidalee": {
+		{Text: "Su jabalina pega más fuerte cuanto más lejos la tira: estar cerca es más seguro que estar lejos, al revés de lo que parece."},
+		{Text: "En forma de puma remata al que tiene poca vida: con la barra baja, la distancia no te salva, salta."},
+	},
+	"udyr": {
+		{Text: "Su E aturde en el primer golpe contra cada uno: no es un aturdimiento por pelea, es uno por cabeza."},
+		{Text: "Cambia de postura todo el tiempo y cada una hace otra cosa: miralo a él y no a la barra de habilidades para saber qué viene."},
+	},
+	"poppy": {
+		{Text: "Su E te empuja y te aturde si chocás contra una pared: cerca de las paredes su empujón vale el doble."},
+		{Text: "Su definitiva es un martillazo cargado que manda lejísimos al que agarra: si la ves cargando, salí de la línea."},
+	},
+	"gragas": {
+		{Text: "Su barril explota cuando él quiere, no al caer: quedarse al lado esperando a ver qué pasa es el error."},
+		{Text: "Su E lo hace embestir y aturde a todos los que choca: el combo es barril y después panza, en ese orden."},
+	},
+	"pantheon": {
+		{Text: "Su E lo vuelve invulnerable a todo lo que venga de frente: pegarle de frente con el escudo puesto es tirar el combo a la basura."},
+		{Text: "Su W salta y aturde, y es lo que le abre todo lo demás: sin ese aturdimiento encima, su daño se esquiva."},
+	},
+	"yorick": {
+		{Text: "Su W es una jaula de paredes a tu alrededor: se rompe a golpes, pero mientras tanto no salís. Rompela en vez de correr."},
+		{Text: "Pelea con muertos invocados: matarlos a ellos primero le saca la mitad del daño."},
+	},
+	"kennen": {
+		{Text: "Cada habilidad suya te deja una marca y a la tercera te aturde: contá dos y salí de su alcance."},
+		{Text: "Su definitiva aturde a todos los que tenga cerca mientras dura: cuando entra al grupo, el problema es seguir juntos."},
+	},
+	"kogmaw": {
+		{Text: "Cuando lo matás explota cuatro segundos después: rematarlo y quedarte parado encima es como te morís de más."},
+		{Text: "Su W le da muchísimo alcance un rato: cuando se le prende, la distancia que venías midiendo deja de valer."},
+	},
+	"shen": {
+		{Text: "Su definitiva lo teletransporta hasta cualquier aliado y le pone un escudo: el 1v1 que creías ganado deja de serlo sin aviso."},
+		{Text: "Su W bloquea los ataques básicos de quien esté en la zona de su espada: adentro de ese círculo, pegar a mano no sirve."},
+	},
+	"xerath": {
+		{Text: "Su definitiva lo deja clavado en el lugar tirando desde lejísimos: mientras canaliza no se mueve, y ese es el momento de entrarle."},
+		{Text: "Su W pega más fuerte en el centro: si caíste adentro, salí por el borde más cercano y no por donde entraste."},
+	},
+	"shyvana": {
+		{Text: "Su definitiva la convierte en dragón y empuja a todos los que atraviesa: entra volando desde donde no la estás mirando."},
+		{Text: "Acumula defensas con cada cosa grande que mata: cuanto más la dejás farmear tranquila, más difícil es matarla."},
+	},
+	"volibear": {
+		{Text: "Su Q lo acelera hacia vos y aturde al primero que alcanza: correr en línea recta es darle justo lo que quiere."},
+		{Text: "Su definitiva apaga las torres cercanas un rato: cuando salta, la torre deja de protegerte."},
+	},
+	"varus": {
+		{Text: "Su definitiva inmoviliza y se contagia a los que estén cerca: si agarra a uno y están juntos, caen todos."},
+		{Text: "Su Q se carga: cuanto más la tiene cargada, más lejos llega y más pega. Verlo quieto apuntando es el aviso para moverte."},
+	},
+	"viktor": {
+		{Text: "Su W es un campo que te ralentiza y, si te quedás adentro, te aturde: salir de ahí es más urgente que seguir pegándole."},
+		{Text: "Mejora sus habilidades de a una con lo que farmea: la misma habilidad que esquivabas temprano después hace algo distinto."},
+	},
+	"sejuani": {
+		{Text: "Fuera de combate lleva una armadura de escarcha que la hace inmune a las ralentizaciones: primero hay que romperla, y se rompe pegándole."},
+		{Text: "Sus golpes te van congelando y su E aturde recién con el contador lleno: ese contador es el tiempo que tenés para alejarte."},
+	},
+
+	// Decima tanda: los que pelean con el terreno y con el tiempo.
+	"ziggs": {
+		{Text: "Sus minas quedan sembradas y te frenan al pisarlas: escapar por donde él ya tiró es como se termina de morir."},
+		{Text: "Su definitiva llega desde fuera de la pantalla: con poca vida, quedarse cerca de su carril es regalar la muerte."},
+	},
+	"jayce": {
+		{Text: "Cambia entre martillo y cañón: de lejos te castiga con el cañón y de cerca te empuja con el martillo. El alcance que le medís cambia en un segundo."},
+		{Text: "Su portal acelera y potencia el disparo que lo atraviesa: si ves el arco en el piso, lo que pase por ahí pega más."},
+	},
+	"lissandra": {
+		{Text: "Su definitiva se la puede tirar a ella misma: queda intocable y curándose unos segundos. No gastes el combo contra el hielo."},
+		{Text: "Su E la teletransporta hasta la garra que lanzó: si ves la garra venir, ella puede aparecer ahí."},
+	},
+	"diana": {
+		{Text: "Su definitiva atrae a todos los que tenga cerca y después explota: estar agrupados cuando salta es lo que la hace fuerte."},
+		{Text: "Su E no tiene enfriamiento si antes te marcó con la Q: esquivar la Q es lo que le corta el salto."},
+	},
+	"quinn": {
+		{Text: "Su Q te ciega y te deja sin ataques básicos un rato: si vivís de pegar, ese es el problema y no su daño."},
+		{Text: "Su definitiva le da una velocidad enorme por el mapa: aparece en otro carril sin que la veas pasar."},
+	},
+	"aurelionsol": {
+		{Text: "Su E es un agujero negro que te arrastra al centro mientras dura: salí por el borde apenas aparece, después cuesta el doble."},
+		{Text: "Cuanto más farmea, más grandes se le hacen las habilidades, y eso no se revierte: dejarlo tranquilo en el carril se paga después."},
+	},
+	"zoe": {
+		{Text: "Su E te duerme, y el primer golpe que recibas dormido pega muchísimo más: si te durmió, lo que viene es todo junto."},
+		{Text: "Puede recoger los hechizos de invocador que quedan tirados y usarlos: un destello o una ignición de más pueden salir de la nada."},
+	},
+	"seraphine": {
+		{Text: "Su definitiva encanta a todos los que toca y se alarga con cada uno que alcanza: cuanto más juntos estén, más lejos llega."},
+		{Text: "Cada tercera habilidad la lanza dos veces: la misma que venías esquivando a veces viene duplicada."},
+	},
+	"gnar": {
+		{Text: "Su barra de rabia es el aviso: llena se transforma en Mega Gnar y recién ahí tiene el aturdimiento. El momento de pelearlo es cuando está chiquito."},
+		{Text: "Su definitiva empuja a todos y aturde a los que choquen contra una pared: no peleen con la espalda contra el muro."},
+	},
+	"zac": {
+		{Text: "Cuando lo matás se parte en cuatro pedazos y revive si se juntan: pisar los pedazos es lo que lo mata de verdad."},
+		{Text: "Su E lo estira y lo manda volando desde muy lejos: la pared no es distancia, y el inicio llega desde donde no lo ves."},
+	},
+	"velkoz": {
+		{Text: "Cada tres habilidades suyas te revienta con un golpe grande aparte: contá dos y salí de la línea."},
+		{Text: "Su definitiva es un rayo que sigue el cursor varios segundos: cualquier control de masas lo corta, y caminar cruzado lo hace fallar."},
+	},
+	"taliyah": {
+		{Text: "Su W te empuja en la dirección que ella elija: te puede tirar adentro de su equipo, no solamente lejos."},
+		{Text: "Su E son minas que aturden si te empujan hasta ellas: el combo es sembrar primero y empujar después."},
+	},
+	"akshan": {
+		{Text: "Su E lo engancha al terreno y lo hace girar disparando: pegado a las paredes es donde mejor pelea, y desde ahí también se va."},
+		{Text: "Si mata al que mató a uno de los suyos, lo revive: quedarte con la kill mientras él está cerca puede devolvértela en contra."},
+	},
+	"belveth": {
+		{Text: "Su W te tira por el aire con la cola y es su único control: esquivado eso, lo demás es daño del que se puede caminar."},
+		{Text: "Acumula velocidad de ataque para siempre con cada cosa grande que mata: cada minuto que farmea tranquila pega más rápido."},
+	},
+	"kindred": {
+		{Text: "Su definitiva hace que nadie pueda morir adentro del círculo, ni ellos ni ustedes: salí del círculo o esperá a que termine."},
+		{Text: "Junta marcas cazando, y cada cacería que completa lo hace más fuerte para siempre: negarle una marca vale más que una muerte."},
+	},
+	"zeri": {
+		{Text: "Su W atraviesa las paredes y se convierte en un láser largo: estar del otro lado de un muro no te cubre."},
+		{Text: "Su E le deja cruzar cualquier terreno: no hay pared que la frene, ni cuando entra ni cuando se va."},
+	},
+
+	// Undecima tanda: los que se disfrazan, se esconden o pelean desde otro cuerpo.
+	"tahmkench": {
+		{Text: "Su definitiva se traga a un aliado y lo saca de la pelea: el que estabas por matar desaparece adentro del sapo."},
+		{Text: "Cada golpe suyo te va marcando y, con la marca completa, te puede comer a vos: contá los lengüetazos, porque al tercero ya no decidís."},
+	},
+	"briar": {
+		{Text: "Su W la vuelve loca y la manda sola contra el más cercano, sin que ella elija: a veces no te está cazando a vos."},
+		{Text: "Su definitiva la lanza en línea recta contra el primero que toca y lo atemoriza: el que va adelante del grupo es el que se la come."},
+	},
+	"kled": {
+		{Text: "Cuando le matan la montura no muere: se baja y sigue peleando, y después puede volver a montar. La primera barra no es la última."},
+		{Text: "Su Q es una trampa que engancha y te arrastra hacia él si no te alejás a tiempo: lo que la rompe es caminar lejos, rápido."},
+	},
+	"qiyana": {
+		{Text: "Su arma cambia según el terreno que toca: con el río te frena, con el pasto se esconde, con la roca aturde. Mirá dónde se paró antes de entrar."},
+		{Text: "Su definitiva explota contra las paredes y aturde a todo lo que esté cerca: peleándola pegados a un muro, los agarra a todos."},
+	},
+	"azir": {
+		{Text: "Pega con soldados y no con él: el alcance que importa es el del soldado, que puede estar mucho más adelante que Azir."},
+		{Text: "Su definitiva es un muro de soldados que empuja a todos hacia atrás: te puede sacar de la pelea o encerrarte contra tu propia torre."},
+	},
+	"yuumi": {
+		{Text: "Pegada a un aliado no se la puede tocar, ni siquiera con habilidades de área: para matarla hay que matar al que la lleva."},
+		{Text: "Su Q pega mucho más fuerte cuanto más tiempo vuela: lo que viene de lejísimos es lo que duele, lo de cerca casi no."},
+	},
+	"illaoi": {
+		{Text: "Su E te arranca el espíritu y lo deja parado al lado: todo lo que le peguen a ese espíritu te lo hacen a vos. Salí del área, no le pegues al fantasma."},
+		{Text: "Los tentáculos son el daño, no ella: peleala lejos de las paredes, que es donde no tiene dónde ponerlos."},
+	},
+	"reksai": {
+		{Text: "Bajo tierra te detecta aunque no te vea: esconderse en un pasto no sirve contra ella."},
+		{Text: "Sus túneles la mueven por la jungla al instante: haberla visto lejos no quiere decir que esté lejos."},
+	},
+	"ivern": {
+		{Text: "Su Q te inmoviliza y además le deja a su equipo saltar hasta vos: no es solo la raíz, es la raíz con todos encima."},
+		{Text: "Crea pasto donde no había: un arbusto que apareció de la nada es una emboscada, no decoración."},
+	},
+	"kalista": {
+		{Text: "Sus lanzas se te van clavando y, cuando las arranca, llega todo el daño junto: cuantas más tengas encima, más urgente es salir."},
+		{Text: "Su definitiva agarra a su support y lo lanza contra ustedes: el inicio de la pelea no sale de ella, sale del que tiene al lado."},
+	},
+	"ornn": {
+		{Text: "Su definitiva es un elemental enorme que cruza el mapa y arrastra a todo lo que toca: no te quedes parado en la línea por donde viene."},
+		{Text: "Su E lo hace embestir y, si choca contra una pared, revienta todo alrededor: pegado a los muros es donde lo tiene a favor."},
+	},
+	"neeko": {
+		{Text: "Puede copiar el aspecto de uno de sus aliados: el que parece su support puede ser Neeko. Si uno de ellos camina raro, miralo dos veces."},
+		{Text: "Su definitiva se carga un momento antes de saltar y aturde a todos los de alrededor: ese momento de carga es para alejarse, no para pegarle."},
+	},
+	"aphelios": {
+		{Text: "Cambia de arma todo el tiempo y cada una hace otra cosa: no hay un combo fijo que aprenderse, mirá qué arma tiene en la mano."},
+		{Text: "Con el rifle largo castiga desde fuera de tu alcance: cuando te pega de lejísimos no es que te acercaste mal, es el arma."},
+	},
+	"rell": {
+		{Text: "Su W la hace caer con la armadura y tira por el aire a todos los de alrededor: cuando se baja del caballo, eso es el inicio."},
+		{Text: "Su definitiva arrastra hacia ella a todos los que tenga cerca: separarse es lo único que la deja sin pelea."},
+	},
+	"vex": {
+		{Text: "Cada tanto se le prende la pasiva y su siguiente habilidad te asusta y te corta el dash: entrar con un salto justo ahí no funciona."},
+		{Text: "Su definitiva la marca y la puede volver a tirar si mata: una sola persecución le puede cruzar media pelea."},
+	},
+	"ambessa": {
+		{Text: "Su definitiva salta al más lejano de la línea y lo suprime al caer: el que está atrás creyéndose seguro es justo el objetivo."},
+		{Text: "Después de cada habilidad se desplaza un poco: su alcance real es más largo que el círculo que ves."},
+	},
+
+	// Duodecima tanda: los nuevos y los que cambian de habilidades a mitad de pelea.
+	"mel": {
+		{Text: "Su W destruye los proyectiles que le llegan y los contesta con los suyos: tirarle una habilidad de frente a la nova es regalársela."},
+		{Text: "Su definitiva golpea a todos los que tengan su marca, estén donde estén: alejarse no la saca. Lo que la saca es matarla a ella."},
+	},
+	"yunara": {
+		{Text: "Su definitiva no hace daño por sí sola: le mejora las habilidades básicas un rato. Cuando se prende, lo que cambia es todo lo demás."},
+		{Text: "Su E le da velocidad y la deja atravesar unidades: meterte entre los minions no la frena."},
+	},
+	"locke": {
+		{Text: "Su daño al impacto crece con la vida que te falta: la última parte de tu barra se le va mucho más rápido de lo que parece."},
+		{Text: "Su definitiva ejecuta al que está con poca vida: retroceder no alcanza si seguís dentro de su alcance."},
+	},
+	"lillia": {
+		{Text: "Su definitiva duerme a todos los que tengan su polvo encima, y el primer golpe los despierta pegando más fuerte: si te durmió, lo que viene es todo junto."},
+		{Text: "Casi todo su daño es prolongado, no de golpe: te seguís muriendo después de que se fue. Volvé a curarte aunque creas que zafaste."},
+	},
+	"gwen": {
+		{Text: "Dentro de su niebla solo la pueden tocar los que estén adentro: desde afuera no le entra nada. O entrás o esperás a que se le acabe."},
+		{Text: "Su Q son seis cortes y el centro hace daño verdadero: salir caminando para atrás es lo peor, salí de costado."},
+	},
+	"renata": {
+		{Text: "Su Q te inmoviliza y después te lanza en la dirección que ella elija: te puede tirar adentro de su equipo, no solo lejos."},
+		{Text: "Su definitiva enloquece a los tuyos y los hace pegarse entre ellos: cuando pasa la ola, lo único que sirve es separarse."},
+	},
+	"aurora": {
+		{Text: "Su W la hace saltar y quedar invisible unos segundos: si desaparece después de un salto, no se fue lejos, está al lado."},
+		{Text: "Su definitiva parte el terreno y deja una zona que ralentiza: pelear ahí adentro es pelear a la mitad de velocidad."},
+	},
+	"nilah": {
+		{Text: "Su W le deja esquivar todos los ataques básicos un rato: si vivís de pegar a mano, ese es justo el momento de no hacerlo."},
+		{Text: "Su definitiva gira y arrastra hacia ella a todos los que alcanza: si estaban juntos cuando entra, los junta todavía más."},
+	},
+	"ksante": {
+		{Text: "Su definitiva te manda a través de las paredes y lo deja a él más frágil pero mucho más peligroso: después de eso estás peleando contra otro K'Sante."},
+		{Text: "Su W se carga y, cuanto más la carga, más lejos te empuja y te aturde: si lo ves plantado cargando, salí de la línea."},
+	},
+	"smolder": {
+		{Text: "Acumula cargas con cada cosa que remata y su Q se hace cada vez más fuerte: negarle cargas temprano vale más que matarlo una vez."},
+		{Text: "Su E lo hace volar sobre el terreno y bombardear al que tenga menos vida: con la barra baja, una pared no te esconde."},
+	},
+	"milio": {
+		{Text: "Su definitiva les saca el control de masas a todos y los cura: si tu inicio depende de un aturdimiento, se lo limpia entero."},
+		{Text: "Pone una zona que cura y encima le da más alcance a los que estén adentro: sacarlos de esa zona rinde más que pegarle a él."},
+	},
+	"zaahen": {
+		{Text: "Su W es una estocada que te arrastra hacia él: la distancia que creías segura no lo es si quedaste en la línea."},
+		{Text: "Acumula daño con cada golpe que te mete: cuanto más larga es la pelea, más fuerte se pone. Cortar el cambio temprano es lo que sirve."},
+	},
+	"hwei": {
+		{Text: "Tiene tres juegos de habilidades distintos y elige cuál usar: no hay un combo fijo que aprenderse, mirá qué símbolo se le prende antes."},
+		{Text: "Su definitiva agarra al primero que toca y la zona se expande desde ahí: si están juntos, el daño les llega a todos."},
+	},
+	"naafiri": {
+		{Text: "Pelea con una jauría: el daño no sale solo de ella, y matar a los perros le saca la mitad."},
+		{Text: "Su W la vuelve intocable un momento y le suma perros: lo que le tires justo ahí se pierde."},
 	},
 }

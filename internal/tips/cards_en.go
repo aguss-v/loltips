@@ -319,4 +319,392 @@ var cardsEN = map[string][]Threat{
 		{Text: "His Q only stuns if it pushes you into a wall or into one of your own: in open ground it just slows you."},
 		{Text: "His ultimate freezes everything it covers, your team included: if it lands on you it isn't to save you. Leave the circle or wait it out."},
 	},
+
+	// Septima tanda: los que tienen una regla propia que nadie te explica.
+	"olaf": {
+		{Text: "His ultimate makes him immune to crowd control: while it's up, stunning or slowing him does not exist. Either you run or you out-damage him."},
+		{Text: "The lower his health, the faster he hits and the more he heals: leaving him low and fighting on is how you lose the trade."},
+	},
+	"galio": {
+		{Text: "His ultimate teleports him to an ally and lands knocking everyone up: if one of them engages alone and confident, Galio is already on the way."},
+		{Text: "When he drops his W he taunts you into attacking him: stand close as it ends and you lose control for a few seconds."},
+	},
+	"xinzhao": {
+		{Text: "His third hit in a row knocks you up: count two and step out of range before the third."},
+		{Text: "His ultimate shoves everyone out except the one he marked: do not surround him, he splits you off from his target."},
+	},
+	"urgot": {
+		{Text: "His ultimate hooks you and, if you are low, drags you in and executes you: on a low bar, backing off is not enough, you have to be out of range first."},
+		{Text: "His E charges and throws you behind him: standing between him and your tower is exactly where you do not want to be."},
+	},
+	"leblanc": {
+		{Text: "Below 40% health she leaves a clone and goes invisible for a second: whoever you keep hitting may not be her."},
+		{Text: "Her E chains you and only roots a second and a half later: that time is for walking out and breaking it, not for fighting."},
+	},
+	"vladimir": {
+		{Text: "His W sinks him into blood and makes him untargetable for two seconds: anything you throw then is lost, and that is how he dodges ultimates."},
+		{Text: "He heals off every Q, minions included: in lane you do not beat him by trading, you beat him by denying the hits."},
+	},
+	"fiddlesticks": {
+		{Text: "His Q fears you, and it lasts longer if he came in unseen: the unwarded brush on his half of the map is where the fight starts."},
+		{Text: "His trinket is a fake scarecrow: what looks like a Fiddlesticks standing still in a bush may be the dummy."},
+	},
+	"kayle": {
+		{Text: "Her ultimate makes an ally invulnerable: if she casts it on whoever you were killing, leave and step out, those seconds cannot be fought."},
+		{Text: "She gains range and damage with every level: the time to fight her is early, and every minute makes it worse for you."},
+	},
+	"ryze": {
+		{Text: "His W only roots if his E hit you first: once the orb lands on you, the cage is next."},
+		{Text: "His ultimate opens a portal that moves his whole team: people can arrive from across the map, do not count only who you see."},
+	},
+	"sion": {
+		{Text: "When he dies he revives for a few seconds hitting very fast: the fight is not over when he drops, back off instead of staying to finish him."},
+		{Text: "His Q charges before it lands and, fully charged, knocks you up: the longer you watch him charge, the worse standing still gets."},
+	},
+	"sivir": {
+		{Text: "Her E blocks the next ability you throw at her outright: if the shield is up, do not spend your engage on it."},
+		{Text: "Her ultimate speeds up her whole team: once it is on, walking away stops being an option."},
+	},
+	"zilean": {
+		{Text: "His ultimate revives an ally where they died: killing whoever carries it is pointless unless you can kill them twice."},
+		{Text: "His bomb sticks and goes off three seconds later: once it is on you, move away from your team instead of waiting to see."},
+	},
+	"singed": {
+		{Text: "His poison is a trail he leaves while walking: chasing him means running inside it. Cut him off or let him go."},
+		{Text: "His E picks you up and throws you behind him: while you chase, that leaves you on his tower's side with no way out."},
+	},
+	"karthus": {
+		{Text: "His ultimate hits your whole team wherever they are: on low health you are not safe even walking back to base."},
+		{Text: "When he dies he keeps casting for a few seconds: do not celebrate or walk in until the ghost fades."},
+	},
+	"rammus": {
+		{Text: "His W returns damage to whoever hits him: the faster you attack, the harder he hits back. With the shell up, he is not the one to hit."},
+		{Text: "His E taunts you into attacking him: stand next to him when he uses it and you will walk at him whether you want to or not."},
+	},
+	"anivia": {
+		{Text: "When you kill her she turns into an egg: if you do not break the egg, she comes back at full health. The fight is not over."},
+		{Text: "Her ice wall cuts off the path wherever she likes: before you commit, look at how you planned to leave."},
+	},
+
+	// Octava tanda: tanques, magos de apoyo y los duelistas raros.
+	"drmundo": {
+		{Text: "His passive eats the first crowd control and nothing happens: if the plan is to stun him, the first one is wasted. The second is the one that counts."},
+		{Text: "His ultimate heals a huge chunk at once and keeps healing: getting him to half health is not having him beaten."},
+	},
+	"sona": {
+		{Text: "Her ultimate stuns everyone in a line and makes them dance: it is the only thing that makes her dangerous. Don't walk at her in a row."},
+		{Text: "She has no escape of any kind: catch her out of position and she can't get away."},
+	},
+	"kassadin": {
+		{Text: "His ultimate blinks him in and he can repeat it every few seconds: walking away does not work, you have to slow him down."},
+		{Text: "His passive cuts the magic damage he takes: if you deal magic, your window is early and then it closes."},
+	},
+	"gangplank": {
+		{Text: "His barrels chain: one sets off the next. Breaking the first one you see cuts the whole chain."},
+		{Text: "His W cleanses crowd control and heals him: stunning him and waiting is not enough, he eats it in one bite."},
+	},
+	"corki": {
+		{Text: "He stockpiles missiles over time and can fire his ultimate several times in a row: his ranged damage does not run out like other people's."},
+		{Text: "His W flies him over walls and leaves fire behind: don't count the wall as an escape."},
+	},
+	"karma": {
+		{Text: "Her W tethers you and roots you if you don't break the link in time: distance breaks it, and you have a few seconds to get it."},
+		{Text: "Her Mantra empowers her next ability: when the aura lights up, whatever comes next hits or shields twice as hard."},
+	},
+	"taric": {
+		{Text: "His ultimate makes his whole team invulnerable, and it takes a few seconds to go off: when you see the golden glow, hold your combo and wait."},
+		{Text: "His E stuns after a short delay and you can see it coming: the stun lands where he aims, not where he is standing."},
+	},
+	"trundle": {
+		{Text: "His E raises an ice pillar in the middle of the path and he uses it to cut off your escape: don't run down a narrow corridor."},
+		{Text: "His ultimate steals health and resistances from its target: it leaves your tank soft exactly when they engage."},
+	},
+	"swain": {
+		{Text: "His E goes out and comes back: the way out does nothing, the way back roots. Dodging the first half still leaves the other one."},
+		{Text: "His ultimate heals him off everyone nearby: fighting him surrounded feeds him. Either pull him out or step away."},
+	},
+	"maokai": {
+		{Text: "His W makes him untargetable while it travels and roots you on arrival: once it is out, dodging is not an option."},
+		{Text: "His saplings in the brush are vision and damage: walking into his bush without clearing it announces you."},
+	},
+	"elise": {
+		{Text: "Her human-form E stuns and starts everything: dodge the cocoon and the whole combo falls apart."},
+		{Text: "She swaps between human and spider: at range it's the cocoon, up close she hits harder the lower you are. Low health makes the spider worse."},
+	},
+	"brand": {
+		{Text: "His Q only stuns if you are already burning: the first ability lights you, the second stuns. Leave after the first one."},
+		{Text: "His ultimate bounces between whoever is close and hits harder each bounce: spreading out is what puts it out."},
+	},
+	"vayne": {
+		{Text: "Every third hit of hers on you scales with your maximum health: taking two and staying there is exactly what not to do."},
+		{Text: "Her E knocks you back and stuns you if you hit a wall: fight her away from walls, never against one."},
+	},
+	"rumble": {
+		{Text: "His heat bar is the warning: in the red everything hits harder, then he overheats and can't cast for a while. That while is yours."},
+		{Text: "His ultimate is a long line of fire that cuts off the path: don't walk through it, go around."},
+	},
+	"cassiopeia": {
+		{Text: "Her W leaves clouds on the ground that take away your flash and dashes while you stand in them: look at the floor before you escape."},
+		{Text: "Her ultimate only stuns those facing her: turning your back and running leaves you slowed, not stunned."},
+	},
+	"skarner": {
+		{Text: "His ultimate suppresses you and drags you along: there is nothing to do while it lasts, and it takes you right to his team."},
+		{Text: "His E charges through terrain and slams you into the next wall: hugging a wall is where it hurts most."},
+	},
+
+	// Novena tanda: los que cambian de forma, de postura o de regla a mitad de partida.
+	"heimerdinger": {
+		{Text: "His turrets are the lane: fighting him between all three is a 4v1. Either break them first or wait for them to fall."},
+		{Text: "His E only stuns on a direct hit; clipping you barely slows. Dodge the grenade sideways, not backwards."},
+	},
+	"nidalee": {
+		{Text: "Her spear hits harder the further it travels: being close is safer than being far, the opposite of what it looks like."},
+		{Text: "In cougar form she finishes whoever is low: on a low bar, distance doesn't save you, she leaps."},
+	},
+	"udyr": {
+		{Text: "His E stuns on the first hit against each person: it isn't one stun per fight, it's one per head."},
+		{Text: "He swaps stances constantly and each does something different: watch him, not the ability bar, to know what's coming."},
+	},
+	"poppy": {
+		{Text: "Her E shoves you and stuns if you hit a wall: next to walls that shove is worth double."},
+		{Text: "Her ultimate is a charged hammer blow that sends whoever it catches miles away: if you see her charging, get off the line."},
+	},
+	"gragas": {
+		{Text: "His barrel explodes when he decides, not when it lands: standing next to it to see what happens is the mistake."},
+		{Text: "His E charges in and stuns everyone he hits: the combo is barrel then body slam, in that order."},
+	},
+	"pantheon": {
+		{Text: "His E makes him invulnerable to everything coming from the front: hitting him head-on while the shield is up throws your combo away."},
+		{Text: "His W leaps and stuns, and it opens everything else: without that stun on you, his damage is dodgeable."},
+	},
+	"yorick": {
+		{Text: "His W is a cage of walls around you: you break it by hitting it, but until then you don't leave. Break it instead of running."},
+		{Text: "He fights with summoned ghouls: killing those first takes away half his damage."},
+	},
+	"kennen": {
+		{Text: "Every ability of his leaves a mark and the third one stuns: count two and step out of his range."},
+		{Text: "His ultimate stuns everyone near him for its whole duration: once he jumps in, the problem is staying grouped."},
+	},
+	"kogmaw": {
+		{Text: "When you kill him he explodes four seconds later: finishing him and standing on the corpse is how you die for free."},
+		{Text: "His W gives him huge range for a while: once it's on, the distance you were measuring stops being true."},
+	},
+	"shen": {
+		{Text: "His ultimate teleports him to any ally and shields them: the 1v1 you thought you had won stops being one with no warning."},
+		{Text: "His W blocks basic attacks for anyone standing in his sword's zone: inside that circle, auto-attacking is wasted."},
+	},
+	"xerath": {
+		{Text: "His ultimate roots him in place firing from miles away: while he channels he can't move, and that's the moment to go in."},
+		{Text: "His W hits hardest in the middle: if you land inside, leave by the nearest edge, not the way you came in."},
+	},
+	"shyvana": {
+		{Text: "Her ultimate turns her into a dragon and shoves everyone she flies through: she comes in from wherever you aren't looking."},
+		{Text: "She stacks defences off every big thing she kills: the more freely she farms, the harder she is to kill."},
+	},
+	"volibear": {
+		{Text: "His Q speeds him toward you and stuns the first person he reaches: running in a straight line gives him exactly what he wants."},
+		{Text: "His ultimate shuts down nearby towers for a while: when he lands, the tower stops protecting you."},
+	},
+	"varus": {
+		{Text: "His ultimate roots and spreads to whoever is nearby: if it catches one of you while you're grouped, everyone goes down."},
+		{Text: "His Q charges up: the longer he holds it, the further it reaches and the harder it hits. Seeing him stand still aiming is your cue to move."},
+	},
+	"viktor": {
+		{Text: "His W is a field that slows you and stuns if you stay inside: getting out matters more than landing another hit."},
+		{Text: "He upgrades his abilities one at a time as he farms: the ability you were dodging early does something else later."},
+	},
+	"sejuani": {
+		{Text: "Out of combat she wears frost armor that makes her immune to slows: you have to break it first, and you break it by hitting her."},
+		{Text: "Her hits stack frost and her E only stuns at full stacks: that counter is how long you have to get away."},
+	},
+
+	// Decima tanda: los que pelean con el terreno y con el tiempo.
+	"ziggs": {
+		{Text: "His mines stay on the ground and slow you when you step on them: escaping across where he already threw is how you finish dying."},
+		{Text: "His ultimate arrives from off screen: on low health, hanging around his lane is giving the kill away."},
+	},
+	"jayce": {
+		{Text: "He swaps between hammer and cannon: at range the cannon pokes you, up close the hammer knocks you back. The range you measured changes in a second."},
+		{Text: "His gate speeds up and empowers the shot that passes through it: if you see the arc on the ground, whatever comes through hits harder."},
+	},
+	"lissandra": {
+		{Text: "She can cast her ultimate on herself: she becomes untargetable and heals for a few seconds. Don't spend your combo on the ice."},
+		{Text: "Her E teleports her to the claw she threw: if you see the claw coming, she can appear right there."},
+	},
+	"diana": {
+		{Text: "Her ultimate pulls in everyone nearby and then detonates: being grouped when she jumps is what makes her strong."},
+		{Text: "Her E has no cooldown if her Q marked you first: dodging the Q is what takes away the dash."},
+	},
+	"quinn": {
+		{Text: "Her Q blinds you and takes away your basic attacks for a while: if you live off auto-attacks, that's the problem, not her damage."},
+		{Text: "Her ultimate gives her huge speed across the map: she shows up in another lane without you seeing her travel."},
+	},
+	"aurelionsol": {
+		{Text: "His E is a black hole that drags you to the middle while it lasts: leave by the edge as soon as it appears, later costs twice as much."},
+		{Text: "The more he farms, the bigger his abilities get, and that never goes back: leaving him alone in lane is paid for later."},
+	},
+	"zoe": {
+		{Text: "Her E puts you to sleep, and the first hit you take asleep hits far harder: once you're asleep, everything comes at once."},
+		{Text: "She can pick up dropped summoner spells and cast them: an extra flash or ignite can come out of nowhere."},
+	},
+	"seraphine": {
+		{Text: "Her ultimate charms everyone it touches and extends with each one it hits: the closer you stand together, the further it reaches."},
+		{Text: "Every third ability she casts goes out twice: the one you were dodging sometimes comes in pairs."},
+	},
+	"gnar": {
+		{Text: "His rage bar is the warning: full, he turns into Mega Gnar and only then does he have the stun. Fight him while he's small."},
+		{Text: "His ultimate throws everyone and stuns whoever hits a wall: don't fight with your back against one."},
+	},
+	"zac": {
+		{Text: "When you kill him he splits into four blobs and revives if they join up: stepping on the blobs is what actually kills him."},
+		{Text: "His E stretches and slingshots him from very far: a wall isn't distance, and the engage arrives from where you can't see him."},
+	},
+	"velkoz": {
+		{Text: "Every third ability of his adds a big separate hit: count two and get off the line."},
+		{Text: "His ultimate is a beam that follows his cursor for several seconds: any crowd control cuts it, and walking across it makes him miss."},
+	},
+	"taliyah": {
+		{Text: "Her W pushes you in whatever direction she picks: it can throw you into her team, not just away."},
+		{Text: "Her E is a minefield that stuns if you get pushed into it: the combo is to plant first and shove after."},
+	},
+	"akshan": {
+		{Text: "His E hooks onto terrain and swings him around shooting: next to walls is where he fights best, and where he escapes from."},
+		{Text: "If he kills whoever killed one of his team, he revives them: taking the kill while he's close can hand it straight back."},
+	},
+	"belveth": {
+		{Text: "Her W flips you up with her tail and it's her only hard control: dodge that and the rest is damage you can walk away from."},
+		{Text: "She stacks permanent attack speed off every big thing she kills: every minute she farms freely she hits faster."},
+	},
+	"kindred": {
+		{Text: "Their ultimate means nobody inside the circle can die, their team or yours: leave the circle or wait it out."},
+		{Text: "They stack marks by hunting, and every hunt completed makes them permanently stronger: denying a mark is worth more than a kill."},
+	},
+	"zeri": {
+		{Text: "Her W goes through walls and turns into a long laser: being on the other side of a wall doesn't cover you."},
+		{Text: "Her E lets her cross any terrain: no wall stops her, going in or getting out."},
+	},
+
+	// Undecima tanda: los que se disfrazan, se esconden o pelean desde otro cuerpo.
+	"tahmkench": {
+		{Text: "His ultimate swallows an ally and takes them out of the fight: whoever you were about to kill vanishes inside the frog."},
+		{Text: "Every hit of his stacks on you and at full stacks he can eat you: count the tongue lashes, because on the third you stop deciding."},
+	},
+	"briar": {
+		{Text: "Her W drives her berserk and sends her at whoever is nearest, not at her choice: sometimes she isn't hunting you at all."},
+		{Text: "Her ultimate throws her in a straight line at the first person it touches and fears them: whoever walks ahead of the group takes it."},
+	},
+	"kled": {
+		{Text: "Killing his mount doesn't kill him: he dismounts and keeps fighting, and can remount later. The first bar isn't the last one."},
+		{Text: "His Q is a trap that hooks and drags you to him if you don't get away in time: what breaks it is walking away, fast."},
+	},
+	"qiyana": {
+		{Text: "Her weapon changes with the terrain she touches: river slows, brush hides her, rock stuns. Look at where she stood before you commit."},
+		{Text: "Her ultimate detonates against walls and stuns everything near them: fight her hugging a wall and she catches the whole team."},
+	},
+	"azir": {
+		{Text: "He hits with soldiers, not himself: the range that matters is the soldier's, and it can be far ahead of Azir."},
+		{Text: "His ultimate is a wall of soldiers that shoves everyone back: it can push you out of the fight or pin you against your own tower."},
+	},
+	"yuumi": {
+		{Text: "Attached to an ally she can't be touched, not even by area abilities: to kill her you have to kill whoever is carrying her."},
+		{Text: "Her Q hits far harder the longer it flies: the one that comes from miles away is the one that hurts, up close it barely does."},
+	},
+	"illaoi": {
+		{Text: "Her E rips your spirit out and stands it next to you: everything they hit that spirit with, they hit you with. Leave the area, don't fight the ghost."},
+		{Text: "The tentacles are the damage, not her: fight her away from walls, where she has nowhere to put them."},
+	},
+	"reksai": {
+		{Text: "Underground she senses you even without seeing you: hiding in a bush does nothing against her."},
+		{Text: "Her tunnels move her across the jungle instantly: having seen her far away doesn't mean she is far away."},
+	},
+	"ivern": {
+		{Text: "His Q roots you and also lets his team dash straight to you: it isn't just the root, it's the root with everyone on top."},
+		{Text: "He grows brush where there was none: a bush that appeared out of nowhere is an ambush, not scenery."},
+	},
+	"kalista": {
+		{Text: "Her spears stack in you and when she rips them out all the damage lands at once: the more you carry, the more urgent leaving is."},
+		{Text: "Her ultimate grabs her support and hurls them at you: the engage doesn't come from her, it comes from the one beside her."},
+	},
+	"ornn": {
+		{Text: "His ultimate is a huge elemental that crosses the map and carries off everything it touches: don't stand on the line it comes down."},
+		{Text: "His E charges and, if he hits a wall, it bursts all around him: next to walls is where he has the advantage."},
+	},
+	"neeko": {
+		{Text: "She can take the appearance of one of her allies: the one that looks like their support may be Neeko. If one of them moves oddly, look twice."},
+		{Text: "Her ultimate charges for a moment before she leaps and stuns everyone around: that charge is for walking away, not for hitting her."},
+	},
+	"aphelios": {
+		{Text: "He swaps weapons constantly and each one does something different: there is no fixed combo to learn, look at the weapon in his hand."},
+		{Text: "With the long rifle he pokes from outside your range: when he hits you from miles away it isn't your spacing, it's the weapon."},
+	},
+	"rell": {
+		{Text: "Her W slams her down in her armor and knocks up everyone around: when she gets off the horse, that's the engage."},
+		{Text: "Her ultimate drags everyone nearby into her: spreading out is the only thing that leaves her without a fight."},
+	},
+	"vex": {
+		{Text: "Her passive lights up every so often and her next ability fears you and cancels your dash: jumping in right then doesn't work."},
+		{Text: "Her ultimate marks a target and she gets to recast it on a kill: one chase can carry her through half the fight."},
+	},
+	"ambessa": {
+		{Text: "Her ultimate leaps to the furthest target in a line and suppresses them on landing: whoever is in the back feeling safe is the target."},
+		{Text: "After every ability she steps forward a little: her real range is longer than the circle you see."},
+	},
+
+	// Duodecima tanda: los nuevos y los que cambian de habilidades a mitad de pelea.
+	"mel": {
+		{Text: "Her W destroys incoming projectiles and answers with her own: throwing an ability straight into the nova is handing it over."},
+		{Text: "Her ultimate hits everyone carrying her mark wherever they are: distance doesn't remove it. Killing her does."},
+	},
+	"yunara": {
+		{Text: "Her ultimate does no damage on its own: it upgrades her basic abilities for a while. When it lights up, what changes is everything else."},
+		{Text: "Her E speeds her up and lets her move through units: putting minions between you doesn't stop her."},
+	},
+	"locke": {
+		{Text: "His on-hit damage grows with the health you're missing: the last part of your bar disappears far faster than it looks."},
+		{Text: "His ultimate executes whoever is low: backing off isn't enough if you're still inside his range."},
+	},
+	"lillia": {
+		{Text: "Her ultimate puts to sleep everyone carrying her dust, and the first hit wakes them up for extra damage: once you're asleep, it all lands at once."},
+		{Text: "Most of her damage is over time, not burst: you keep dying after she leaves. Go heal even when you think you got away."},
+	},
+	"gwen": {
+		{Text: "Inside her mist only those who step in can target her: from outside nothing lands. Either go in or wait it out."},
+		{Text: "Her Q is six snips and the middle deals true damage: walking straight back is the worst way out, step sideways."},
+	},
+	"renata": {
+		{Text: "Her Q roots you and then throws you in whatever direction she picks: it can toss you into her team, not just away."},
+		{Text: "Her ultimate maddens your team and makes them hit each other: once the wave passes, the only answer is to split up."},
+	},
+	"aurora": {
+		{Text: "Her W leaps her away and turns her invisible for a few seconds: if she vanishes after a dash, she didn't go far, she's right there."},
+		{Text: "Her ultimate splits the ground and leaves a slowing zone: fighting inside it is fighting at half speed."},
+	},
+	"nilah": {
+		{Text: "Her W lets her dodge every basic attack for a while: if you live off auto-attacks, that is exactly when not to."},
+		{Text: "Her ultimate spins and drags everyone it reaches into her: if you were grouped when she dives, she groups you tighter."},
+	},
+	"ksante": {
+		{Text: "His ultimate throws you through walls and leaves him squishier but far more dangerous: after that you're fighting a different K'Sante."},
+		{Text: "His W charges up and the longer he holds it, the further it knocks you back and stuns: if you see him planted and charging, get off the line."},
+	},
+	"smolder": {
+		{Text: "He stacks off everything he finishes and his Q keeps growing: denying him stacks early is worth more than one kill."},
+		{Text: "His E flies him over terrain to bomb whoever is lowest: on a low bar, a wall doesn't hide you."},
+	},
+	"milio": {
+		{Text: "His ultimate cleanses crowd control off his whole team and heals them: if your engage depends on a stun, he wipes it."},
+		{Text: "He drops a zone that heals and also extends the range of whoever stands in it: pulling them out of it does more than hitting him."},
+	},
+	"zaahen": {
+		{Text: "His W is a thrust that pulls you toward him: the distance you thought was safe isn't, if you're on the line."},
+		{Text: "He stacks damage off every hit he lands on you: the longer the fight, the stronger he gets. Cutting the trade short is the answer."},
+	},
+	"hwei": {
+		{Text: "He has three separate sets of abilities and picks which to use: there is no fixed combo to learn, watch which symbol lights up first."},
+		{Text: "His ultimate grabs the first person it touches and the zone grows from there: if you're grouped, it reaches all of you."},
+	},
+	"naafiri": {
+		{Text: "She fights with a pack: the damage doesn't come from her alone, and killing the dogs takes away half of it."},
+		{Text: "Her W makes her untargetable for a moment and adds more dogs: anything you throw right then is wasted."},
+	},
 }

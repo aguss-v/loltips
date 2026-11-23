@@ -51,8 +51,9 @@ var cardsByLang = map[Lang]map[string][]Threat{
 // y no por ficha porque es la granularidad que importa: alcanza con saber que
 // alguien ya se ocupo de esa amenaza.
 //
-// Un campeon que NO esta aca recibe los tips derivados completos, que es lo que
-// queremos para los ~145 campeones que todavia no tienen ficha.
+// Un campeon que NO esta aca recibe los tips derivados completos. Con la base
+// de fichas ya cerrada, eso pasa cuando la ficha habla de otra cosa —Nasus y
+// sus minions, Kayle y sus niveles— y la amenaza del kit sigue sin explicar.
 var cardsCover = map[string]Kit{
 	"blitzcrank":  KitHook,
 	"thresh":      KitHook,
@@ -111,6 +112,84 @@ var cardsCover = map[string]Kit{
 	"janna":       KitStun,
 	"zyra":        KitRoot,
 	"bard":        KitStun,
+
+	// Septima tanda: los que tienen una regla propia que nadie te explica.
+	"galio":        KitStun | KitEngage,
+	"xinzhao":      KitStun | KitEngage,
+	"urgot":        KitHook | KitExecute,
+	"leblanc":      KitRoot,
+	"fiddlesticks": KitStun | KitEngage,
+	"ryze":         KitRoot,
+	"sion":         KitStun | KitEngage,
+	"singed":       KitStun,
+	"rammus":       KitStun | KitEngage,
+
+	// Octava tanda: tanques, magos de apoyo y los duelistas raros.
+	"sona":       KitStun,
+	"karma":      KitRoot,
+	"taric":      KitStun,
+	"swain":      KitRoot | KitHook,
+	"maokai":     KitRoot | KitEngage,
+	"elise":      KitStun,
+	"brand":      KitStun,
+	"vayne":      KitStun,
+	"cassiopeia": KitStun | KitRoot,
+	"skarner":    KitStun | KitEngage | KitHook,
+
+	// Novena tanda: los que cambian de forma, de postura o de regla a mitad de partida.
+	"heimerdinger": KitStun,
+	"udyr":         KitStun | KitEngage,
+	"poppy":        KitStun | KitEngage,
+	"gragas":       KitStun | KitEngage,
+	"pantheon":     KitStun | KitEngage,
+	"yorick":       KitRoot,
+	"kennen":       KitStun | KitEngage,
+	"shen":         KitStun | KitEngage,
+	"xerath":       KitStun,
+	"shyvana":      KitEngage,
+	"volibear":     KitStun | KitEngage,
+	"varus":        KitRoot,
+	"viktor":       KitStun,
+	"sejuani":      KitStun | KitEngage,
+
+	// Decima tanda: los que pelean con el terreno y con el tiempo.
+	"lissandra":   KitStun | KitRoot,
+	"diana":       KitHook | KitEngage,
+	"aurelionsol": KitStun | KitHook,
+	"zoe":         KitStun,
+	"seraphine":   KitStun,
+	"gnar":        KitStun | KitEngage,
+	"zac":         KitStun | KitEngage | KitHook,
+	"velkoz":      KitStun,
+	"taliyah":     KitStun,
+	"akshan":      KitInvisible,
+	"belveth":     KitStun | KitEngage,
+
+	// Undecima tanda: los que se disfrazan, se esconden o pelean desde otro cuerpo.
+	"tahmkench": KitStun | KitHook,
+	"briar":     KitStun | KitEngage,
+	"kled":      KitHook | KitEngage,
+	"qiyana":    KitStun | KitInvisible,
+	"azir":      KitStun | KitEngage,
+	"reksai":    KitStun | KitEngage,
+	"ivern":     KitRoot | KitEngage,
+	"kalista":   KitStun | KitEngage,
+	"ornn":      KitStun | KitEngage,
+	"neeko":     KitRoot | KitStun | KitEngage,
+	"rell":      KitStun | KitEngage | KitHook,
+	"vex":       KitStun,
+	"ambessa":   KitStun | KitEngage,
+
+	// Duodecima tanda: los nuevos y los que cambian de habilidades a mitad de pelea.
+	"mel":     KitRoot,
+	"locke":   KitExecute,
+	"lillia":  KitStun,
+	"renata":  KitRoot | KitHook,
+	"aurora":  KitInvisible,
+	"nilah":   KitHook | KitEngage,
+	"ksante":  KitStun | KitEngage,
+	"zaahen":  KitHook,
+	"naafiri": KitEngage,
 }
 
 // threatsFor devuelve los textos de las fichas de un campeon que aplican a una

@@ -5,10 +5,12 @@ import "strings"
 // Este archivo es la red de abajo: que decir de un campeon del que no sabemos
 // nada.
 //
-// Las fichas (cards.go) y los atributos (attrs.go) son datos escritos a mano y
-// hoy cubren unos 29 campeones de ~170. Para el resto, la pantalla quedaba
-// vacia. Y una pantalla vacia en champ select no se lee como "no tengo datos
-// de este": se lee como "esto no anda".
+// Las fichas (cards.go) y los atributos (attrs.go) son datos escritos a mano.
+// Hoy cubren a todos los campeones, pero se escribieron de a tandas y durante
+// meses la pantalla quedaba vacia para la mayoria. Una pantalla vacia en champ
+// select no se lee como "no tengo datos de este": se lee como "esto no anda".
+// Esta capa es lo que la mantiene llena, y es la que recibe a cada campeon
+// nuevo el dia que sale.
 //
 // Lo unico que sabemos de todos es su **clase segun Riot**, que viene en el
 // mismo endpoint del catalogo que ya consultamos. No es una opinion nuestra ni

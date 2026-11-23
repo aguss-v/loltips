@@ -7,9 +7,9 @@ ability to dodge, when they can kill you, what not to do in the first few
 minutes. Free, open source and lightweight.
 
 > **Early version.** It already detects champion select and shows the tips in a
-> small window next to the client. Every champion gets something useful; around
-> eighty of them have hand-written tips, which name the ability and the moment
-> that matter — those are the sharpest ones.
+> small window next to the client. **Every champion has a hand-written tip** that
+> names the ability and the moment that matter, checked against the ability text
+> the client itself ships.
 
 > **Note on language.** LolTips speaks **English and Spanish**, following your
 > League client. You can also force one in the settings.
@@ -262,7 +262,7 @@ happened and what the program said. That's enough.
 - [x] Full interface in English and Spanish, following your League client
 - [x] Optional installer, for whoever prefers one
 - [x] Works offline with no AI and no account: every champion gets a tip
-- [ ] More hand-written tips (the sharpest ones, about eighty champions today)
+- [x] A hand-written tip for every champion, not just the popular ones
 - [ ] Infer roles for champions played in several lanes
 - [ ] Your own notes per matchup
 
