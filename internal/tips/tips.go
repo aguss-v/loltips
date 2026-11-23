@@ -119,9 +119,11 @@ func Advise(v *lcu.ChampSelectView, lang Lang) []Advice {
 
 	myRole := lcu.PosUnknown
 	mine := Attrs{}
+	myRatings := lcu.Ratings{}
 	if v.You != nil {
 		myRole = v.You.Position
 		mine = attrsFor(v.You.ChampionAlias)
+		myRatings = v.You.Ratings
 	}
 
 	// rank convierte el orden de relevancia en algo comparable, y a la vez
@@ -154,6 +156,9 @@ func Advise(v *lcu.ChampSelectView, lang Lang) []Advice {
 	// alguien que esta empezando.
 	var out []Advice
 	if text := teamDamageAdvice(lang, v.Enemies); nuevo(text) {
+		out = append(out, Advice{Relation: RelTeam, Label: RelTeam.Label(lang), Text: text})
+	}
+	if text := teamPenetrationAdvice(lang, myRatings, v.Enemies); nuevo(text) {
 		out = append(out, Advice{Relation: RelTeam, Label: RelTeam.Label(lang), Text: text})
 	}
 

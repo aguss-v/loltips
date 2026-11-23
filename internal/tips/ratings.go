@@ -99,3 +99,48 @@ func teamDamageAdvice(lang Lang, enemies []lcu.Slot) string {
 	}
 	return ""
 }
+
+// minTankyForPen es cuantos enemigos resistentes hacen que la penetracion
+// rinda mas que seguir sumando daño.
+//
+// Tres de cinco es el umbral porque es donde deja de ser un problema de un
+// rival y pasa a ser una propiedad de la composicion: con dos tanques el
+// recurso es esquivarlos, con tres hay que poder atravesarlos.
+const minTankyForPen = 3
+
+// teamPenetrationAdvice es el unico tip que habla de que comprar para pegar, y
+// no de que comprar para sobrevivir.
+//
+// No nombra ningun objeto a proposito: los nombres cambian de temporada en
+// temporada y ademas cambian con el idioma del cliente, asi que una tabla de
+// objetos envejeceria peor que cualquier otra cosa del programa. "Penetracion
+// de armadura" sigue siendo cierto dentro de diez parches.
+//
+// Cual de las dos penetraciones depende de con que pegas vos, no de ellos. Si
+// no sabemos tu tipo de daño —pasa cuando el cliente tarda en contestar— el
+// consejo igual sirve en su forma generica: lo que no se puede hacer es decir
+// "de armadura" cuando pegas magico.
+func teamPenetrationAdvice(lang Lang, mine lcu.Ratings, enemies []lcu.Slot) string {
+	var tanky, known int
+	for _, e := range enemies {
+		if !e.Ratings.Known() {
+			continue
+		}
+		known++
+		if e.Ratings.Durability == 3 {
+			tanky++
+		}
+	}
+	if known < 4 || tanky < minTankyForPen {
+		return ""
+	}
+
+	switch mine.DamageType {
+	case "physical":
+		return message(lang, msgTeamPenArmor)
+	case "magic":
+		return message(lang, msgTeamPenMagic)
+	default:
+		return message(lang, msgTeamPenAny)
+	}
+}

@@ -85,6 +85,9 @@ const (
 	msgImmobile
 	msgTeamMagic
 	msgTeamPhysical
+	msgTeamPenArmor
+	msgTeamPenMagic
+	msgTeamPenAny
 )
 
 var messages = map[Lang]map[msgID]string{
@@ -108,6 +111,9 @@ var messages = map[Lang]map[msgID]string{
 		msgImmobile:       "Es poco móvil: si lo agarrás fuera de posición, no se va a poder ir.",
 		msgTeamMagic:      "Casi todo su daño es mágico: una resistencia mágica temprana te cambia la partida.",
 		msgTeamPhysical:   "Casi todo su daño es físico: una armadura temprana te cambia la partida.",
+		msgTeamPenArmor:   "Es una composición resistente: contra esto la penetración de armadura te rinde más que seguir sumando daño.",
+		msgTeamPenMagic:   "Es una composición resistente: contra esto la penetración mágica te rinde más que seguir sumando poder de habilidad.",
+		msgTeamPenAny:     "Es una composición resistente: contra esto la penetración te rinde más que seguir sumando daño.",
 	},
 	EN: {
 		msgPressureImmobile: "Low mobility: pressure the lane, it's hard for them to dodge or escape.",
@@ -129,6 +135,9 @@ var messages = map[Lang]map[msgID]string{
 		msgImmobile:       "Low mobility: catch them out of position and they can't get away.",
 		msgTeamMagic:      "Almost all their damage is magic: early magic resist changes the game for you.",
 		msgTeamPhysical:   "Almost all their damage is physical: early armor changes the game for you.",
+		msgTeamPenArmor:   "Their comp is tanky: armor penetration does more for you here than stacking more damage.",
+		msgTeamPenMagic:   "Their comp is tanky: magic penetration does more for you here than stacking more ability power.",
+		msgTeamPenAny:     "Their comp is tanky: penetration does more for you here than stacking more damage.",
 	},
 }
 

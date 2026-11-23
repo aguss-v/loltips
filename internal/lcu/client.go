@@ -526,6 +526,13 @@ func (c *Client) FillRatings(ctx context.Context, v *ChampSelectView) {
 			v.Enemies[i].Ratings = c.Ratings(ctx, v.Enemies[i].ChampionID)
 		}
 	}
+
+	// Tu campeon tambien, porque el consejo de penetracion depende de con que
+	// pegas vos. Es un pedido mas al cliente local, dentro del mismo
+	// presupuesto, y cacheado igual que los demas.
+	if v.You != nil && v.You.ChampionID > 0 {
+		v.You.Ratings = c.Ratings(ctx, v.You.ChampionID)
+	}
 }
 
 // maxIconBytes acota lo que aceptamos como icono de campeon. Los del cliente
