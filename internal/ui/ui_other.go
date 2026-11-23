@@ -13,7 +13,7 @@ func ShowSettings() error { return ErrUnsupported }
 func RunTray(h TrayHandlers) error { return ErrUnsupported }
 
 // ShowTips no hace nada fuera de Windows.
-func ShowTips(title string, entries []TipEntry) {}
+func ShowTips(TipsView) {}
 
 // SetTrayStatus no hace nada fuera de Windows. No devuelve error a proposito:
 // lo llama el watcher en el camino normal, y que no haya bandeja no es una

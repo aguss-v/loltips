@@ -34,6 +34,16 @@ const (
 	esMultiline = 0x0004
 	esReadOnly  = 0x0800
 
+	bsAutoRadioButton = 0x0009
+	bsPushLike        = 0x1000
+	wsGroup           = 0x00020000
+
+	bmSetCheck = 0x00F1
+
+	// Los ids de los botones de rol. Son de esta ventana, asi que no chocan
+	// con los del panel de configuracion.
+	idRoleFirst = 3001
+
 	swShowNoActivate = 4
 
 	wmSize = 0x0005
@@ -49,15 +59,25 @@ var (
 
 	// Lo que la ventana tiene que mostrar. Lo escribe el watcher desde otra
 	// goroutine, asi que va con mutex.
-	tipsMu      sync.Mutex
-	tipsTitle   string
-	tipsEntries []TipEntry
+	tipsMu   sync.Mutex
+	tipsData TipsView
 )
 
 type tipsWindow struct {
-	hwnd syscall.Handle
-	text syscall.Handle // el control de texto que ocupa toda la ventana
-	font syscall.Handle
+	hwnd      syscall.Handle
+	roleLabel syscall.Handle
+	roleBtns  []syscall.Handle
+	font      syscall.Handle // el de los botones, que son controles del sistema
+	fonts     tipsFonts      // los del contenido, que dibujamos nosotros
+	brush     syscall.Handle // el fondo, para los controles del sistema
+
+	entries []TipEntry
+
+	// scroll es cuanto bajamos el contenido; contenido, su alto total; y
+	// topContenido donde empieza, debajo de la fila de roles.
+	scroll       int
+	contenido    int
+	topContenido int
 }
 
 // ShowTips abre la ventana de tips, o actualiza la que ya este abierta.
@@ -66,10 +86,9 @@ type tipsWindow struct {
 // de la UI con PostMessage, igual que SetTrayStatus. Si no hay bandeja
 // corriendo (modo consola) no hace nada, porque no hay message loop que pueda
 // mantener viva una ventana.
-func ShowTips(title string, entries []TipEntry) {
+func ShowTips(view TipsView) {
 	tipsMu.Lock()
-	tipsTitle = title
-	tipsEntries = entries
+	tipsData = view
 	tipsMu.Unlock()
 
 	trayMu.Lock()
@@ -81,25 +100,25 @@ func ShowTips(title string, entries []TipEntry) {
 	}
 }
 
-func currentTips() (string, []TipEntry) {
+func currentTips() TipsView {
 	tipsMu.Lock()
 	defer tipsMu.Unlock()
-	return tipsTitle, tipsEntries
+	return tipsData
 }
 
 // showTipsOnUIThread lo llama el WndProc de la bandeja, que por definicion
 // corre en el hilo correcto.
 func showTipsOnUIThread() {
-	title, entries := currentTips()
+	view := currentTips()
 
 	if tipsWin != nil {
-		tipsWin.update(title, entries)
+		tipsWin.update(view)
 		return
 	}
 	if err := registerTipsClass(); err != nil {
 		return
 	}
-	tipsWin = newTipsWindow(title, entries)
+	tipsWin = newTipsWindow(view)
 }
 
 func registerTipsClass() error {
@@ -122,9 +141,9 @@ func registerTipsClass() error {
 	return tipsClassErr
 }
 
-func newTipsWindow(title string, entries []TipEntry) *tipsWindow {
+func newTipsWindow(view TipsView) *tipsWindow {
 	instance, _, _ := procGetModuleHandle.Call(0)
-	style := uintptr(wsCaption | wsSysMenu | wsThickFrame | wsMinimizeBox)
+	style := uintptr(wsCaption | wsSysMenu | wsThickFrame | wsMinimizeBox | wsVScroll)
 
 	width, height := scaled(400), scaled(520)
 
@@ -145,7 +164,7 @@ func newTipsWindow(title string, entries []TipEntry) *tipsWindow {
 	hwnd, _, _ := procCreateWindowEx.Call(
 		0,
 		uintptr(unsafe.Pointer(utf16Ptr(tipsClassName))),
-		uintptr(unsafe.Pointer(utf16Ptr(windowTitle(title)))),
+		uintptr(unsafe.Pointer(utf16Ptr(windowTitle(view.Title)))),
 		style,
 		uintptr(x), uintptr(y), uintptr(width), uintptr(height),
 		0, 0, instance, 0,
@@ -154,62 +173,198 @@ func newTipsWindow(title string, entries []TipEntry) *tipsWindow {
 		return nil
 	}
 
-	w := &tipsWindow{hwnd: syscall.Handle(hwnd), font: newUIFont(screenDPI())}
-
-	// Un control de texto de solo lectura: da el salto de linea automatico y
-	// la barra de scroll gratis, y deja copiar un tip con el mouse.
-	text, _, _ := procCreateWindowEx.Call(
-		0,
-		uintptr(unsafe.Pointer(utf16Ptr("EDIT"))),
-		uintptr(unsafe.Pointer(utf16Ptr(""))),
-		uintptr(wsChild|wsVisible|wsVScroll|esMultiline|esReadOnly),
-		0, 0, 0, 0,
-		hwnd, 0, instance, 0,
-	)
-	w.text = syscall.Handle(text)
-	if w.font != 0 {
-		procSendMessage.Call(text, wmSetFont, uintptr(w.font), 1)
+	dpi := screenDPI()
+	w := &tipsWindow{
+		hwnd:    syscall.Handle(hwnd),
+		font:    newUIFont(dpi),
+		fonts:   newTipsFonts(dpi),
+		entries: view.Entries,
 	}
+
+	w.syncRoles(view, syscall.Handle(instance))
 	w.layout()
-	setText(w.text, tipsText(entries))
 
 	// Sin robar el foco: aparece mientras estas eligiendo campeon.
 	procShowWindow.Call(hwnd, swShowNoActivate)
 	return w
 }
 
-func (w *tipsWindow) update(title string, entries []TipEntry) {
+func (w *tipsWindow) update(view TipsView) {
 	if w == nil {
 		return
 	}
-	setText(w.hwnd, windowTitle(title))
-	setText(w.text, tipsText(entries))
+	instance, _, _ := procGetModuleHandle.Call(0)
+	setText(w.hwnd, windowTitle(view.Title))
+	w.entries = view.Entries
+	w.syncRoles(view, syscall.Handle(instance))
+	w.layout()
 	procShowWindow.Call(uintptr(w.hwnd), swShowNoActivate)
 }
 
-// layout estira el control de texto para que ocupe toda la ventana, con un
-// margen. Se recalcula en cada WM_SIZE porque la ventana se puede
-// redimensionar: alguien la va a querer finita al costado del cliente.
+// syncRoles crea, borra o marca los botones de rol segun lo que pida la vista.
+//
+// Los botones se crean una sola vez: una champ select empieza sin rol y
+// termina sin rol, asi que en la practica esto crea o no crea, pero tiene que
+// aguantar el caso de que la LCU revele el rol a mitad de camino.
+func (w *tipsWindow) syncRoles(view TipsView, instance syscall.Handle) {
+	switch {
+	case len(view.Roles) == 0 && len(w.roleBtns) > 0:
+		for _, b := range w.roleBtns {
+			procDestroyWindow.Call(uintptr(b))
+		}
+		procDestroyWindow.Call(uintptr(w.roleLabel))
+		w.roleBtns, w.roleLabel = nil, 0
+		return
+
+	case len(view.Roles) == 0:
+		return
+
+	case len(w.roleBtns) != len(view.Roles):
+		for _, b := range w.roleBtns {
+			procDestroyWindow.Call(uintptr(b))
+		}
+		w.roleBtns = w.roleBtns[:0]
+		if w.roleLabel == 0 {
+			w.roleLabel = w.child("STATIC", T("Tu carril:", "Your lane:"), 0, 0, instance)
+		}
+		for i, label := range view.Roles {
+			// WS_GROUP en el primero: asi Windows trata a los cinco como un
+			// grupo de radio y desmarca solo el anterior al elegir otro.
+			style := uintptr(bsAutoRadioButton | bsPushLike)
+			if i == 0 {
+				style |= wsGroup
+			}
+			w.roleBtns = append(w.roleBtns, w.child("BUTTON", label, style, idRoleFirst+i, instance))
+		}
+	}
+
+	for i, b := range w.roleBtns {
+		check := uintptr(0)
+		if i == view.Selected {
+			check = 1
+		}
+		procSendMessage.Call(uintptr(b), bmSetCheck, check, 0)
+	}
+}
+
+func (w *tipsWindow) child(class, text string, style uintptr, id int, instance syscall.Handle) syscall.Handle {
+	h, _, _ := procCreateWindowEx.Call(
+		0,
+		uintptr(unsafe.Pointer(utf16Ptr(class))),
+		uintptr(unsafe.Pointer(utf16Ptr(text))),
+		style|wsChild|wsVisible,
+		0, 0, 0, 0,
+		uintptr(w.hwnd), uintptr(id), uintptr(instance), 0,
+	)
+	if w.font != 0 {
+		procSendMessage.Call(h, wmSetFont, uintptr(w.font), 1)
+	}
+	return syscall.Handle(h)
+}
+
+// layout acomoda la fila de roles y recalcula desde donde se dibujan las
+// tarjetas. Corre en cada WM_SIZE porque la ventana se puede redimensionar:
+// alguien la va a querer finita al costado del cliente.
 func (w *tipsWindow) layout() {
 	var client rect
 	if ret, _, _ := procGetClientRect.Call(uintptr(w.hwnd), uintptr(unsafe.Pointer(&client))); ret == 0 {
 		return
 	}
 	margin := scaled(10)
-	procMoveWindow.Call(
-		uintptr(w.text),
-		uintptr(margin), uintptr(margin),
-		uintptr(int(client.Right)-2*margin),
-		uintptr(int(client.Bottom)-2*margin),
-		1,
-	)
+	top := margin
+
+	// La fila de roles, si esta, va arriba de todo: es lo que cambia el resto
+	// de la ventana, asi que tiene que leerse antes que los tips.
+	if len(w.roleBtns) > 0 {
+		alto := scaled(20)
+		procMoveWindow.Call(uintptr(w.roleLabel),
+			uintptr(margin), uintptr(top+scaled(4)), uintptr(scaled(70)), uintptr(alto), 1)
+
+		x := margin + scaled(74)
+		ancho := (int(client.Right) - x - margin - scaled(4)*(len(w.roleBtns)-1)) / len(w.roleBtns)
+		if ancho < scaled(28) {
+			ancho = scaled(28)
+		}
+		for _, b := range w.roleBtns {
+			procMoveWindow.Call(uintptr(b), uintptr(x), uintptr(top), uintptr(ancho), uintptr(scaled(26)), 1)
+			x += ancho + scaled(4)
+		}
+		top += scaled(26) + margin
+	}
+
+	w.topContenido = top
+	w.actualizarScroll()
+	procInvalidateRct.Call(uintptr(w.hwnd), 0, 0)
 }
 
 func tipsProc(hwnd syscall.Handle, message uint32, wparam, lparam uintptr) uintptr {
 	switch message {
+	case wmCommand:
+		// Un boton de rol. El callback corre en este hilo, el de la UI, asi
+		// que quien lo pone tiene que devolver enseguida.
+		if tipsWin != nil && tipsWin.hwnd == hwnd {
+			if i := int(wparam&0xFFFF) - idRoleFirst; i >= 0 && i < len(tipsWin.roleBtns) {
+				if onRole := currentTips().OnRole; onRole != nil {
+					onRole(i)
+				}
+			}
+		}
+		return 0
+
 	case wmSize:
 		if tipsWin != nil && tipsWin.hwnd == hwnd {
 			tipsWin.layout()
+		}
+		return 0
+
+	case wmPaint:
+		if tipsWin != nil && tipsWin.hwnd == hwnd {
+			tipsWin.pintar()
+			return 0
+		}
+
+	case wmCtlColorStatic:
+		// Sin esto, la etiqueta "Tu carril" se dibuja sobre el gris de los
+		// cuadros de dialogo y queda un parche contra el fondo de la ventana.
+		if tipsWin != nil && tipsWin.hwnd == hwnd {
+			procSetBkColor.Call(wparam, colFondo)
+			procSetTextColor.Call(wparam, colTexto)
+			return uintptr(tipsWin.brushFondo())
+		}
+
+	case wmEraseBkgnd:
+		// El fondo lo pinta wmPaint sobre el bitmap intermedio. Si Windows lo
+		// borra antes, la ventana titila en cada actualizacion.
+		return 1
+
+	case wmMouseWheel:
+		if tipsWin != nil && tipsWin.hwnd == hwnd {
+			// La rueda manda el giro en el word alto, con signo.
+			giro := int(int16(wparam >> 16))
+			tipsWin.mover(-giro / 120 * scaled(60))
+		}
+		return 0
+
+	case wmVScroll:
+		if tipsWin != nil && tipsWin.hwnd == hwnd {
+			w := tipsWin
+			switch wparam & 0xFFFF {
+			case sbLineUp:
+				w.mover(-scaled(30))
+			case sbLineDn:
+				w.mover(scaled(30))
+			case sbPageUp:
+				w.mover(-scaled(200))
+			case sbPageDn:
+				w.mover(scaled(200))
+			case sbThumbTk:
+				si := scrollInfo{
+					Size: uint32(unsafe.Sizeof(scrollInfo{})),
+					Mask: sifTrack,
+				}
+				procGetScrollInfo.Call(uintptr(hwnd), sbVert, uintptr(unsafe.Pointer(&si)))
+				w.mover(int(si.TrackPos) - w.scroll)
+			}
 		}
 		return 0
 
@@ -223,6 +378,10 @@ func tipsProc(hwnd syscall.Handle, message uint32, wparam, lparam uintptr) uintp
 		if tipsWin != nil && tipsWin.hwnd == hwnd {
 			if tipsWin.font != 0 {
 				procDeleteObject.Call(uintptr(tipsWin.font))
+			}
+			tipsWin.fonts.delete()
+			if tipsWin.brush != 0 {
+				procDeleteObject.Call(uintptr(tipsWin.brush))
 			}
 			tipsWin = nil
 		}

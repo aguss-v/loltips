@@ -228,3 +228,83 @@ func TestGameRunning(t *testing.T) {
 		}
 	}
 }
+
+// Los botones de carril salen solo donde el cliente no asigna roles. En ranked
+// y draft preguntar lo que ya se sabe es ruido.
+func TestLosBotonesDeRolSalenSoloSiHacenFalta(t *testing.T) {
+	enEspaniol(t)
+	elegido := &rolePick{}
+	render := func(*lcu.ChampSelectView) {}
+
+	conRoles := vistaDePrueba() // ranked: RolesAssigned true
+	if view := tipsViewFor(conRoles, nil, elegido, render); len(view.Roles) != 0 {
+		t.Errorf("en draft no hay nada que preguntar, ofrecio %v", view.Roles)
+	}
+
+	sinRoles := vistaDePrueba()
+	sinRoles.RolesAssigned = false
+	view := tipsViewFor(sinRoles, nil, elegido, render)
+	if len(view.Roles) != 5 {
+		t.Fatalf("esperaba los 5 carriles, fueron %v", view.Roles)
+	}
+	if view.Selected != -1 {
+		t.Errorf("sin elegir todavia, Selected tendria que ser -1, fue %d", view.Selected)
+	}
+
+	// Al apretar JGL, el que vuelve a dibujar tiene que verlo marcado.
+	view.OnRole(1)
+	if got := elegido.get(); got != lcu.PosJungle {
+		t.Errorf("guardo %q y esperaba la jungla", got)
+	}
+	if view := tipsViewFor(sinRoles, nil, elegido, render); view.Selected != 1 {
+		t.Errorf("el boton apretado tiene que quedar marcado, Selected fue %d", view.Selected)
+	}
+}
+
+// Lo que dice la LCU es un dato; lo que elige el usuario, una suplencia. El
+// dato gana siempre.
+func TestElRolDelClienteLeGanaAlElegido(t *testing.T) {
+	elegido := &rolePick{}
+	elegido.set(lcu.PosTop)
+
+	conRol := vistaDePrueba() // sos Jinx en BOT, segun la LCU
+	elegido.aplicar(conRol)
+	if conRol.You.Position != lcu.PosBot {
+		t.Errorf("piso el rol que dio el cliente: quedo %q", conRol.You.Position)
+	}
+
+	sinRol := vistaDePrueba()
+	sinRol.You.Position = lcu.PosUnknown
+	elegido.aplicar(sinRol)
+	if sinRol.You.Position != lcu.PosTop {
+		t.Errorf("sin rol del cliente tendria que valer el elegido, quedo %q", sinRol.You.Position)
+	}
+}
+
+// La miniatura tiene que aparecer tambien mientras el enemigo esta en hover,
+// que es casi toda la champ select: ahi es cuando mas se miran las caras.
+func TestLaMiniaturaLlegaAunqueEsteEnHover(t *testing.T) {
+	v := vistaDePrueba()
+	// Blitzcrank es el ultimo enemigo y esta en hover (LockedIn false).
+	blitz := &v.Enemies[4]
+	blitz.Icon = []byte("png-falso")
+	if blitz.Display() == blitz.ChampionName {
+		t.Fatalf("este test asume que %q esta en hover", blitz.ChampionName)
+	}
+
+	advice := tips.Advise(v, tips.ES)
+	entries := entriesFrom(v, advice)
+
+	for _, e := range entries {
+		if e.Enemy == blitz.ChampionName {
+			if len(e.Icon) == 0 {
+				t.Error("el tip de un campeon en hover quedo sin miniatura")
+			}
+			if e.ChampionID != blitz.ChampionID {
+				t.Errorf("id de la miniatura: %d, esperaba %d", e.ChampionID, blitz.ChampionID)
+			}
+			return
+		}
+	}
+	t.Fatalf("no hubo ningun tip de %s", blitz.ChampionName)
+}

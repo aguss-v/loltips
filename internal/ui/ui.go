@@ -37,6 +37,43 @@ type TipEntry struct {
 	Label string // "duo", "carril?", "jungla"
 	Enemy string // nombre del campeon, en el idioma del cliente
 	Text  string
+
+	// ChampionID y Icon son la miniatura del campeon: el id es la clave de la
+	// cache, y el icono el PNG que da el cliente de LoL. Puede faltar, y
+	// entonces la tarjeta va sin miniatura.
+	//
+	// Llegan como bytes y no como un handle de Windows para que el paquete de
+	// tips no tenga que saber nada de GDI, y para que el stub de las otras
+	// plataformas compile igual.
+	ChampionID int
+	Icon       []byte
+}
+
+// TipsView es todo lo que la ventana de tips tiene que mostrar.
+//
+// Es un struct y no cuatro parametros porque crece: la ventana se dibuja
+// entera a partir de esto, y asi agregar algo no cambia la firma ni obliga a
+// tocar los tres lugares que la llaman.
+type TipsView struct {
+	Title   string
+	Entries []TipEntry
+
+	// Roles dibuja una fila de botones para elegir tu carril, arriba de los
+	// tips. Va vacia cuando el cliente de LoL ya dijo el rol, que es el caso
+	// normal en ranked y draft: ahi no hay nada que preguntar.
+	//
+	// Existe para los modos que no asignan posiciones —blind, personalizadas—
+	// donde el rol no se puede deducir del campeon sin equivocarse: alguien
+	// puede estar jugando un campeon en un carril que no es el suyo, y es
+	// justo ahi donde los tips importan.
+	Roles []string
+
+	// Selected es el indice elegido en Roles, o -1 si todavia ninguno.
+	Selected int
+
+	// OnRole lo llama la ventana cuando se aprieta un boton. Corre en el hilo
+	// de la UI, asi que no puede bloquear.
+	OnRole func(int)
 }
 
 // TrayHandlers son los avisos que la bandeja le manda al resto del programa.

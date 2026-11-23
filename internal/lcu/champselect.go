@@ -30,6 +30,10 @@ type Slot struct {
 	// completa Client.FillRatings; en los tests se arman a mano.
 	Ratings Ratings
 
+	// Icon es el retrato cuadrado del campeon en PNG, para que se lo
+	// reconozca de un vistazo. Lo completa Client.FillIcons y puede ser nil.
+	Icon []byte
+
 	Position      Position // PosUnknown es muy comun para el equipo enemigo
 	LockedIn      bool     // false = solo hover, puede cambiar
 	IsLocalPlayer bool

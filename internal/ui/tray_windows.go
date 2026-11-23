@@ -148,6 +148,16 @@ func RunTray(h TrayHandlers) error {
 	trayHwnd = t.hwnd
 	trayMu.Unlock()
 
+	// Si ya habia tips esperando, mostrarlos ahora.
+	//
+	// ShowTips avisa posteandole un mensaje a esta ventana, asi que todo lo
+	// que haya llegado antes de que existiera se perdio. Pasa de verdad:
+	// arrancar LolTips con una champ select ya empezada. Sin esto, la ventana
+	// no aparece hasta el siguiente cambio de picks, que puede tardar.
+	if len(currentTips().Entries) > 0 {
+		procPostMessage.Call(uintptr(t.hwnd), wmShowTips, 0, 0)
+	}
+
 	defer func() {
 		tray = nil
 		trayMu.Lock()

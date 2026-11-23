@@ -27,6 +27,7 @@ const (
 	pathChampionSummary = "/lol-game-data/assets/v1/champion-summary.json"
 	pathRegionLocale    = "/riotclient/region-locale"
 	pathChampionDetail  = "/lol-game-data/assets/v1/champions/%d.json"
+	pathChampionIcon    = "/lol-game-data/assets/v1/champion-icons/%d.png"
 )
 
 // riotRootPEM es el certificado raiz publico de Riot, descargado de
@@ -103,6 +104,9 @@ type Client struct {
 
 	ratingsMu sync.RWMutex
 	ratings   map[int]Ratings
+
+	iconMu sync.RWMutex
+	icons  map[int][]byte
 }
 
 // NewClient construye el cliente a partir de las credenciales del lockfile.
@@ -520,6 +524,83 @@ func (c *Client) FillRatings(ctx context.Context, v *ChampSelectView) {
 	for i := range v.Enemies {
 		if v.Enemies[i].ChampionID > 0 {
 			v.Enemies[i].Ratings = c.Ratings(ctx, v.Enemies[i].ChampionID)
+		}
+	}
+}
+
+// maxIconBytes acota lo que aceptamos como icono de campeon. Los del cliente
+// rondan los 10 KB; 512 KB es holgado y evita que un asset raro se coma la RAM.
+const maxIconBytes = 512 << 10
+
+// ChampionIcon devuelve el retrato cuadrado del campeon en PNG, cacheado por
+// proceso.
+//
+// Sale del cliente local, igual que todo lo demas: no hay request a internet
+// ni assets empaquetados que haya que actualizar con cada campeon nuevo.
+// Si falla devuelve nil, y la ventana dibuja la tarjeta sin miniatura.
+func (c *Client) ChampionIcon(ctx context.Context, championID int) []byte {
+	if championID <= 0 {
+		return nil
+	}
+
+	c.iconMu.RLock()
+	cached, ok := c.icons[championID]
+	c.iconMu.RUnlock()
+	if ok {
+		return cached
+	}
+
+	raw, err := c.getBytes(ctx, fmt.Sprintf(pathChampionIcon, championID), maxIconBytes)
+	if err != nil && (errors.Is(err, context.DeadlineExceeded) || errors.Is(err, context.Canceled)) {
+		// Temporal: no lo cacheamos, igual que con los ratings.
+		return nil
+	}
+
+	c.iconMu.Lock()
+	if c.icons == nil {
+		c.icons = make(map[int][]byte)
+	}
+	c.icons[championID] = raw // nil tambien se cachea: el fallo es definitivo
+	c.iconMu.Unlock()
+	return raw
+}
+
+// getBytes trae un recurso que no es JSON, acotado.
+func (c *Client) getBytes(ctx context.Context, path string, max int64) ([]byte, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.base+path, nil)
+	if err != nil {
+		return nil, fmt.Errorf("lcu GET %s: %w", path, err)
+	}
+	req.SetBasicAuth("riot", c.creds.token)
+
+	resp, err := c.httpc.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("lcu GET %s: %w", path, unwrapURLError(err))
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode >= 300 {
+		drain(resp.Body)
+		return nil, fmt.Errorf("lcu GET %s: status HTTP %d", path, resp.StatusCode)
+	}
+	return io.ReadAll(io.LimitReader(resp.Body, max))
+}
+
+// FillIcons completa las miniaturas de los campeones enemigos.
+//
+// Comparte presupuesto con FillRatings y por la misma razon: son pedidos
+// secuenciales, y una miniatura que tarda no puede demorar los tips.
+func (c *Client) FillIcons(ctx context.Context, v *ChampSelectView) {
+	if v == nil {
+		return
+	}
+
+	ctx, cancel := context.WithTimeout(ctx, fillRatingsBudget)
+	defer cancel()
+
+	for i := range v.Enemies {
+		if v.Enemies[i].ChampionID > 0 {
+			v.Enemies[i].Icon = c.ChampionIcon(ctx, v.Enemies[i].ChampionID)
 		}
 	}
 }

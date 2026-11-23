@@ -336,6 +336,33 @@ func runForever(ctx context.Context, cfg lcu.WatchConfig, settings config.Settin
 		// idioma que importa es el del juego que esta mirando.
 		ui.SetLang(string(lang))
 
+		// elegido es el carril que el usuario marcó a mano, para los modos que
+		// no asignan roles. Lo escribe el hilo de la ventana y lo lee este, de
+		// ahi que tenga su propio mutex adentro.
+		elegido := &rolePick{}
+
+		// render muestra una champ select en los tres lados: consola, ventana
+		// y bandeja. Es una variable y no una funcion suelta porque se pasa a
+		// si misma a la ventana: los botones de rol rehacen los tips con el
+		// carril elegido, que es volver a renderizar la misma vista.
+		var render func(*lcu.ChampSelectView)
+		render = func(v *lcu.ChampSelectView) {
+			elegido.aplicar(v)
+			advice := tips.Advise(v, lang)
+
+			// Primero lo determinista, siempre. La IA viene despues y solo si
+			// llega: nunca se espera por ella para mostrar algo.
+			printView(os.Stdout, v, lang)
+			ui.ShowTips(tipsViewFor(v, advice, elegido, render))
+			ui.SetTrayStatus(trayLine(v))
+
+			upgrader.schedule(llmRequest(v, lang, advice), func(lines []string) {
+				mejorados := withLines(advice, lines)
+				ui.ShowTips(tipsViewFor(v, mejorados, elegido, render))
+				printTips(os.Stdout, ui.T("TIPS (reescritos con IA)", "TIPS (rewritten by AI)"), mejorados)
+			})
+		}
+
 		handlers := lcu.Handlers{
 			OnPhase: func(prev, curr lcu.GameflowPhase) {
 				currentPhase = curr
@@ -349,6 +376,9 @@ func runForever(ctx context.Context, cfg lcu.WatchConfig, settings config.Settin
 				}
 				if !gameRunning(curr) {
 					last = nil // volvimos al lobby: esos tips ya no sirven
+					// Y el carril elegido a mano tampoco: en la proxima
+					// partida podes jugar otra cosa.
+					elegido.set(lcu.PosUnknown)
 				}
 				ui.SetTrayStatus("LolTips - " + string(curr))
 			},
@@ -358,21 +388,10 @@ func runForever(ctx context.Context, cfg lcu.WatchConfig, settings config.Settin
 				// campeones sin ficha. Si el cliente no contesta, quedan en
 				// cero y los tips degradan solos.
 				client.FillRatings(ctx, v)
+				client.FillIcons(ctx, v)
 
 				last = v
-				advice := tips.Advise(v, lang)
-
-				// Primero lo determinista, siempre. La IA viene despues y solo
-				// si llega: nunca se espera por ella para mostrar algo.
-				printView(os.Stdout, v, lang)
-				ui.ShowTips(windowTitleFor(v), entriesFrom(advice))
-				ui.SetTrayStatus(trayLine(v))
-
-				upgrader.schedule(llmRequest(v, lang, advice), func(lines []string) {
-					mejorados := withLines(advice, lines)
-					ui.ShowTips(windowTitleFor(v), entriesFrom(mejorados))
-					printTips(os.Stdout, ui.T("TIPS (reescritos con IA)", "TIPS (rewritten by AI)"), mejorados)
-				})
+				render(v)
 			},
 			OnChampSelectEnd: func() {
 				if last == nil {
@@ -385,6 +404,7 @@ func runForever(ctx context.Context, cfg lcu.WatchConfig, settings config.Settin
 					ui.SetTrayStatus(ui.T("LolTips - esperando la próxima partida",
 						"LolTips - waiting for the next game"))
 					last = nil
+					elegido.set(lcu.PosUnknown)
 					return
 				}
 
@@ -633,6 +653,75 @@ func adviceLabel(a tips.Advice) string {
 //
 // Van sin asciiFold, al contrario que la consola: la ventana es UTF-16 y los
 // acentos y las enies salen bien.
+// rolesEnOrden son los carriles que ofrecen los botones de la ventana, en el
+// orden en que la gente los nombra.
+var rolesEnOrden = []lcu.Position{lcu.PosTop, lcu.PosJungle, lcu.PosMid, lcu.PosBot, lcu.PosSupport}
+
+// rolePick guarda el carril que el usuario eligió a mano.
+//
+// Hace falta porque el watcher rearma la vista en cada sondeo: sin guardarlo
+// afuera, la eleccion se perderia un segundo despues de hacerla. Lo escribe el
+// hilo de la ventana y lo lee el del watcher, de ahi el mutex.
+type rolePick struct {
+	mu  sync.Mutex
+	pos lcu.Position
+}
+
+func (r *rolePick) set(p lcu.Position) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.pos = p
+}
+
+func (r *rolePick) get() lcu.Position {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.pos
+}
+
+// aplicar pone el carril elegido en la vista, y **solo** si el cliente no dijo
+// uno: lo que informa la LCU siempre gana, porque es un dato y no una
+// eleccion.
+func (r *rolePick) aplicar(v *lcu.ChampSelectView) {
+	pos := r.get()
+	if pos == lcu.PosUnknown || v == nil || v.You == nil {
+		return
+	}
+	if v.You.Position == lcu.PosUnknown {
+		v.You.Position = pos
+	}
+}
+
+// tipsViewFor arma lo que ve la ventana, incluidos los botones de carril.
+//
+// Los botones salen solo cuando el cliente no asigna roles (blind,
+// personalizadas, ARAM). En ranked y draft no hay nada que preguntar, y
+// preguntar lo que ya se sabe es ruido.
+func tipsViewFor(v *lcu.ChampSelectView, advice []tips.Advice, elegido *rolePick,
+	render func(*lcu.ChampSelectView)) ui.TipsView {
+
+	view := ui.TipsView{Title: windowTitleFor(v), Entries: entriesFrom(v, advice), Selected: -1}
+	if v == nil || v.You == nil || !v.You.Known() || v.RolesAssigned {
+		return view
+	}
+
+	actual := elegido.get()
+	for i, pos := range rolesEnOrden {
+		view.Roles = append(view.Roles, pos.Short())
+		if pos == actual {
+			view.Selected = i
+		}
+	}
+	view.OnRole = func(i int) {
+		if i < 0 || i >= len(rolesEnOrden) {
+			return
+		}
+		elegido.set(rolesEnOrden[i])
+		render(v)
+	}
+	return view
+}
+
 func windowTitleFor(v *lcu.ChampSelectView) string {
 	var title string
 	if v != nil && v.You != nil && v.You.Known() {
@@ -653,14 +742,38 @@ func windowTitleFor(v *lcu.ChampSelectView) string {
 	return title
 }
 
-func entriesFrom(advice []tips.Advice) []ui.TipEntry {
+func entriesFrom(v *lcu.ChampSelectView, advice []tips.Advice) []ui.TipEntry {
+	// Las miniaturas se buscan por el nombre con el que el motor de tips
+	// identifica al enemigo. Es el unico puente: ui no conoce lcu, asi que la
+	// foto tiene que llegarle ya resuelta.
+	//
+	// Por ChampionName y por alias, NO por Display(): Display le agrega
+	// " (hover)" a los que todavia no confirmaron, y durante casi toda la
+	// champ select los enemigos estan en hover. Con esa clave, justo cuando
+	// mas se miran las caras, no habria ninguna.
+	iconos := make(map[string]lcu.Slot, 2*len(v.Enemies))
+	if v != nil {
+		for _, e := range v.Enemies {
+			if e.ChampionName != "" {
+				iconos[e.ChampionName] = e
+			}
+			if e.ChampionAlias != "" {
+				iconos[e.ChampionAlias] = e
+			}
+		}
+	}
+
 	entries := make([]ui.TipEntry, 0, len(advice))
 	for _, a := range advice {
-		entries = append(entries, ui.TipEntry{
+		entry := ui.TipEntry{
 			Label: adviceLabel(a),
 			Enemy: a.Enemy,
 			Text:  a.Text,
-		})
+		}
+		if slot, ok := iconos[a.Enemy]; ok {
+			entry.ChampionID, entry.Icon = slot.ChampionID, slot.Icon
+		}
+		entries = append(entries, entry)
 	}
 	return entries
 }
