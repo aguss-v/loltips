@@ -27,10 +27,18 @@ import (
 var canonicalLanes = map[string][]lcu.Position{
 	// Inequivocos
 	"renekton":   {lcu.PosTop},
+	"aatrox":     {lcu.PosTop},
+	"ezreal":     {lcu.PosBot},
+	"kaisa":      {lcu.PosBot},
+	"lulu":       {lcu.PosSupport},
+	"ahri":       {lcu.PosMid},
+	"masteryi":   {lcu.PosJungle},
 	"shaco":      {lcu.PosJungle},
 	"blitzcrank": {lcu.PosSupport},
 	"thresh":     {lcu.PosSupport},
 	"ekko":       {lcu.PosMid, lcu.PosJungle},
+	"yone":       {lcu.PosMid, lcu.PosTop},
+	"jax":        {lcu.PosTop, lcu.PosJungle},
 	"leona":      {lcu.PosSupport},
 	"nautilus":   {lcu.PosSupport},
 	"pyke":       {lcu.PosSupport},

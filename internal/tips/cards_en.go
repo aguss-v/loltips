@@ -8,6 +8,38 @@ package tips
 // When adding a card, two rules: say what to do rather than what the ability
 // does, and keep it true across patches.
 var cardsEN = map[string][]Threat{
+	"ahri": {
+		{On: []Relation{RelLane, RelRoamer}, Text: "Her charm is what lets her kill you: it's a straight skillshot and anything in between blocks it. Without it she has no way in."},
+		{Text: "Her ultimate is three dashes in a row: don't chase her thinking she's out of escapes."},
+	},
+	"yone": {
+		{On: []Relation{RelLane}, Text: "His E snaps him back to where he cast it: once his spirit leaves his body, the fight is decided there, not where you see him."},
+		{Text: "His ultimate puts him behind the last champion in a line and drags everyone in: don't walk lined up."},
+	},
+	"ezreal": {
+		{On: []Relation{RelLane, RelPartner}, Text: "His Q lowers all his cooldowns when it hits: dodging it isn't just avoiding damage, it's leaving him without his blink."},
+		{Text: "He has a short blink up almost always: to kill him you cut his exit first, you don't chase him after."},
+	},
+	"kaisa": {
+		{Text: "Crowd control from her allies stacks her passive: if something locks you down, the damage that follows is much worse."},
+		{Text: "Her ultimate brings her onto you from far away: being far doesn't protect you once she has marked you."},
+	},
+	"lulu": {
+		{Text: "Her W turns you into a critter with no attacks and no abilities: if you're going in, count on being switched off for a few seconds."},
+		{Text: "Her ultimate gives health to whoever you were about to kill and knocks you up: that target lasts longer than the bar shows."},
+	},
+	"jax": {
+		{On: []Relation{RelLane}, Text: "His E makes him dodge basic attacks: auto-attacking him while it's up is handing him the trade."},
+		{On: []Relation{RelLane, RelJungle}, Text: "His jump needs a unit to land on: away from minions and with nothing in the brush, he has no way in."},
+	},
+	"aatrox": {
+		{On: []Relation{RelLane}, Text: "His W drags you back if you don't leave the marked area: the moment it catches you, walking out is the first thing to do."},
+		{On: []Relation{RelLane}, Text: "He heals by hitting champions: long trades with him are healing him, and grievous wounds is what stops that."},
+	},
+	"masteryi": {
+		{Text: "His Q makes him untargetable while it travels: save your stun for when he lands, not for when he jumps."},
+		{Text: "His ultimate makes him immune to slows: slowing him down does nothing, you need a stun or a root."},
+	},
 	"blitzcrank": {
 		{On: bot, Text: "Don't stand in the open: his grab starts nearly every kill he gets. Keep minions or a wall in between."},
 		{On: bot, Text: "If he lands the grab you're already in range of his whole combo: don't take that 2v2, walk away."},

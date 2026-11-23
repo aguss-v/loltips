@@ -18,6 +18,38 @@ package tips
 // terminan en una UI y en prompts de LLM. El que degrada a ASCII es quien
 // imprime en la consola de Windows, no el dato.
 var cardsES = map[string][]Threat{
+	"ahri": {
+		{On: []Relation{RelLane, RelRoamer}, Text: "Su encanto es lo que la deja matarte: es un proyectil recto y lo tapa cualquier cosa en el medio. Sin eso no tiene con qué entrar."},
+		{Text: "Su definitiva son tres saltos seguidos: no la persigas creyendo que se quedó sin escape."},
+	},
+	"yone": {
+		{On: []Relation{RelLane}, Text: "Su E lo devuelve al lugar donde la activó: cuando se separa del cuerpo, la pelea se define ahí y no donde lo ves."},
+		{Text: "Su definitiva lo pone detrás del último de la fila y los arrastra a todos: no caminen alineados."},
+	},
+	"ezreal": {
+		{On: []Relation{RelLane, RelPartner}, Text: "Su Q le baja todos los enfriamientos cuando acierta: esquivarla no es solo evitar daño, es dejarlo sin salto."},
+		{Text: "Tiene un salto corto casi siempre listo: para matarlo hay que cortarle la salida antes, no perseguirlo después."},
+	},
+	"kaisa": {
+		{Text: "Las inmovilizaciones de sus aliados le cargan la pasiva: si te agarra un control, el daño que viene después es mucho peor."},
+		{Text: "Su definitiva la trae encima tuyo desde lejos: estar lejos no te protege si ya te marcó."},
+	},
+	"lulu": {
+		{Text: "Su W te convierte en un animalito y te deja sin ataques ni habilidades: si vas a entrar, contá con que te apaga unos segundos."},
+		{Text: "Su definitiva le da vida al que ibas a matar y te empuja: ese objetivo aguanta más de lo que muestra la barra."},
+	},
+	"jax": {
+		{On: []Relation{RelLane}, Text: "Su E lo hace esquivar los ataques básicos: pegarle mientras la tiene activa es regalarle el cambio de golpes."},
+		{On: []Relation{RelLane, RelJungle}, Text: "Su salto necesita una unidad para llegar: lejos de los minions y sin nada en el pasto, no tiene cómo entrar."},
+	},
+	"aatrox": {
+		{On: []Relation{RelLane}, Text: "Su W te tira de vuelta si no salís de la zona marcada: cuando te enganche, lo primero es caminar afuera."},
+		{On: []Relation{RelLane}, Text: "Se cura pegándole a campeones: cambiar golpes largos con él es curarlo, y el corte de curación es lo que lo frena."},
+	},
+	"masteryi": {
+		{Text: "Su Q lo vuelve intocable mientras viaja: guardá el aturdimiento para cuando aterrice, no para cuando salta."},
+		{Text: "Su definitiva lo hace inmune a las ralentizaciones: frenarlo con lentitud no sirve, hace falta inmovilizarlo."},
+	},
 	"blitzcrank": {
 		{On: bot, Text: "No te pares a campo abierto: su gancho es el inicio de casi todas sus muertes. Tené minions o pared entre los dos."},
 		{On: bot, Text: "Si te engancha ya estás en rango de su combo completo: no pelees ese 2v2, alejate."},
