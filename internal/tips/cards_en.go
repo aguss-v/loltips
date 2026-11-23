@@ -78,6 +78,20 @@ var cardsEN = map[string][]Threat{
 	},
 	"malphite": {
 		{On: []Relation{RelLane, RelRoamer}, Text: "From level 6 his ultimate starts fights with no warning: don't group up in a line."},
+		{On: []Relation{RelLane, RelJungle}, Text: "His ultimate IS the fight, not the start of a combo: dodge it, or make him spend it on one person, and he has nothing left."},
+		{On: []Relation{RelLane}, Text: "His Q steals your movement speed: once it hits you won't walk away. Fight before he throws it, or while it's on cooldown."},
+	},
+	"renekton": {
+		{On: []Relation{RelLane}, Text: "His stun is W, and it hits much harder on a full fury bar: with high fury don't trade, wait until he spends it."},
+		{On: []Relation{RelLane}, Text: "He goes in and out with E, which is two halves: if he used the first one to reach you, he has no exit left. That's your window."},
+	},
+	"shaco": {
+		{Text: "His boxes don't kill you: they make you run. The fear is what lets him kill you, so walking into the dark on low health is the mistake."},
+		{Text: "The hit he comes out of stealth with is a guaranteed crit, and he hits harder from behind. Don't fight him alone or turn your back."},
+	},
+	"ekko": {
+		{Text: "His W doesn't stun on its own: it stuns when he steps into the circle. If you see the zone, leave before he gets there, not after."},
+		{Text: "His ultimate makes him untargetable and returns him, healed, to where he was seconds ago: if he vanishes, don't chase."},
 	},
 	"teemo": {
 		{On: []Relation{RelLane}, Text: "His blind takes away your basic attacks: if you live on attacking, that's the problem, not the damage."},

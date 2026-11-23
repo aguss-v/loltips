@@ -176,6 +176,38 @@ rompían la capa al principio —que el razonamiento viene activado por default 
 se come todo el presupuesto de tokens, y que `temperature` está deprecado— no
 las podía encontrar ningún test con servidor falso.
 
+### Escribir fichas que sirvan
+
+Una ficha genérica puede hacer perder una partida. Pasó: alguien leyó
+*"esquivá su aturdimiento: es lo que habilita el resto de su combo"* contra un
+Malphite y jugó esperando un combo que no existe — el aturdimiento de Malphite
+**es** su definitiva y **es** la pelea entera.
+
+Además de las tres reglas de `cards_es.go`, tres más:
+
+1. **Nombrá la habilidad.** "Su W aturde" se puede mirar en pantalla; "tiene
+   control de masas" no.
+2. **Decí si es todo o parte**, para que se sepa si hay que esperar algo más.
+3. **Decí cuándo**: "con la barra de furia llena", "desde el nivel 6", "cuando
+   ya usó la primera mitad de la E".
+
+Y **verificá la habilidad contra el cliente**, no de memoria. El JSON de cada
+campeón trae el nombre y el texto de cada hechizo:
+
+```powershell
+$lock = (Get-Content "D:\Riot Games\League of Legends\lockfile") -split ":"
+$auth = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("riot:" + $lock[3]))
+$id = 54  # Malphite
+Invoke-RestMethod "https://127.0.0.1:$($lock[2])/lol-game-data/assets/v1/champions/$id.json" `
+  -Headers @{Authorization = "Basic $auth"} -SkipCertificateCheck |
+  Select-Object -ExpandProperty spells |
+  Select-Object spellKey, name, description
+```
+
+Cada ficha nueva necesita además su entrada en `attrs.go` —hay un test que lo
+exige— y, si ya explica una amenaza del kit, en `cardsCover` de `cards.go`,
+para que la capa derivada no repita lo mismo con otras palabras.
+
 ### Probar los números de Riot contra el cliente
 
 La capa que hace que **todos** los campeones digan algo sale de un endpoint sin

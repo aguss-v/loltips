@@ -67,7 +67,10 @@ var cardsCover = map[string]Kit{
 	"lux":        KitRoot,
 	"leesin":     KitEngage,
 	"rakan":      KitEngage,
-	"malphite":   KitEngage,
+	"malphite":   KitStun | KitEngage,
+	"renekton":   KitStun,
+	"ekko":       KitStun,
+	"shaco":      KitInvisible,
 	"garen":      KitExecute,
 	"chogath":    KitExecute,
 	"pyke":       KitExecute,
@@ -89,3 +92,27 @@ func threatsFor(lang Lang, alias string, relation Relation) []string {
 	}
 	return out
 }
+
+// Guia para escribir fichas, que es como se hace mas accionable un tip.
+//
+// Lo que motivo esta nota: un usuario perdio un carril leyendo "esquiva su
+// aturdimiento: es lo que habilita el resto de su combo" contra un Malphite.
+// El consejo no era falso, era **generico**: el aturdimiento de Malphite ES su
+// definitiva y ES la pelea entera. Pensando que venia un combo detras, jugo
+// esperando algo que no existia.
+//
+// De ahi tres reglas, ademas de las tres de cards_es.go:
+//
+//  4. **Nombrá la habilidad.** "Su W aturde" se puede mirar en pantalla; "tiene
+//     control de masas" no se puede hacer nada con eso.
+//
+//  5. **Decí si es todo o parte.** Si la definitiva es el combate entero, esa
+//     es la informacion: la persona tiene que saber si esperar algo mas o no.
+//
+//  6. **Decí cuándo.** "Con la barra de furia llena", "desde el nivel 6",
+//     "cuando ya usó la primera mitad de la E". Un consejo sin momento no
+//     cambia ninguna decision.
+//
+// Las habilidades se verifican contra la descripcion que da el cliente, no de
+// memoria: el JSON de cada campeon trae nombre y texto de cada hechizo. Ver
+// CONTRIBUTING.md.

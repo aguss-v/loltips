@@ -125,7 +125,13 @@ var attrs = map[string]Attrs{
 	"monkeyking": {MobMedium, ReachMelee, SpikeMid, KitStun | KitEngage},
 
 	// Mid
-	"zed":      {MobHigh, ReachMelee, SpikeMid, 0},
+	"zed": {MobHigh, ReachMelee, SpikeMid, 0},
+
+	// Estos cuatro salieron de una partida de verdad, con las habilidades
+	// verificadas contra la descripcion que da el cliente.
+	"renekton": {MobMedium, ReachMelee, SpikeEarly, KitStun | KitEngage},
+	"shaco":    {MobHigh, ReachMelee, SpikeEarly, KitInvisible},
+	"ekko":     {MobHigh, ReachMelee, SpikeMid, KitStun},
 	"yasuo":    {MobHigh, ReachMelee, SpikeMid, KitStun | KitEngage},
 	"veigar":   {MobLow, ReachLong, SpikeLate, KitStun | KitExecute},
 	"annie":    {MobLow, ReachLong, SpikeEarly, KitStun | KitEngage},

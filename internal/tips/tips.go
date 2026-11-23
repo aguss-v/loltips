@@ -177,7 +177,16 @@ func Advise(v *lcu.ChampSelectView, lang Lang) []Advice {
 
 		relation, uncertain := resolveRelation(myRole, enemy, rank)
 		if _, relevant := rank[relation]; !relevant {
-			texts := ratingAdvice(lang, enemy.Ratings)
+			// Las fichas primero, tambien aca. No ubicar a un enemigo en la
+			// composicion no borra lo que alguien escribio sobre el: una
+			// ficha sin relacion fijada —"sus cajas te hacen huir"— vale lo
+			// mismo sepamos o no en que carril juega. Esto faltaba, y hacia
+			// que las fichas mas especificas no se vieran nunca para los
+			// campeones que la LCU no ubica.
+			texts := threatsFor(lang, enemy.ChampionAlias, RelNone)
+			if len(texts) == 0 {
+				texts = ratingAdvice(lang, enemy.Ratings)
+			}
 			if len(texts) == 0 {
 				if text := classAdvice(lang, enemy.ChampionRoles); text != "" {
 					texts = []string{text}

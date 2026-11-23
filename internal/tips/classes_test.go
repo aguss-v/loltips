@@ -171,3 +171,36 @@ func TestConCincoRivalesHablanLosCinco(t *testing.T) {
 		t.Logf("%d. [%s] %s: %s", i+1, a.Label, a.Enemy, a.Text)
 	}
 }
+
+// Una ficha escrita a mano vale aunque no sepamos en que carril juega el
+// enemigo. Faltaba: a los que no se podian ubicar solo se les consultaban las
+// capas genericas, asi que los consejos mas especificos no se veian nunca.
+func TestLaFichaValeAunqueNoSepamosElCarril(t *testing.T) {
+	view := &lcu.ChampSelectView{
+		RolesAssigned: true,
+		Allies: []lcu.Slot{
+			{ChampionID: 67, ChampionAlias: "Vayne", ChampionName: "Vayne",
+				Position: lcu.PosTop, LockedIn: true, IsLocalPlayer: true},
+		},
+		Enemies: []lcu.Slot{
+			// Shaco tiene fichas sin relacion fijada, y aca no hay forma de
+			// ubicarlo: la LCU no da el rol enemigo.
+			{ChampionID: 35, ChampionAlias: "Shaco", ChampionName: "Shaco", LockedIn: true,
+				Ratings: lcu.Ratings{Damage: 3, Durability: 1, Mobility: 3, DamageType: "physical"}},
+		},
+	}
+	view.You = &view.Allies[0]
+
+	advice := Advise(view, ES)
+	if len(advice) == 0 {
+		t.Fatal("no dijo nada de un campeon que tiene ficha")
+	}
+	fichas := threatsFor(ES, "Shaco", RelNone)
+	if len(fichas) == 0 {
+		t.Fatal("este test necesita que Shaco tenga fichas sin relacion fijada")
+	}
+	if advice[0].Text != fichas[0] {
+		t.Errorf("primero tendria que ir la ficha escrita a mano.\n  fue:      %q\n  esperaba: %q",
+			advice[0].Text, fichas[0])
+	}
+}

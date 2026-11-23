@@ -88,6 +88,20 @@ var cardsES = map[string][]Threat{
 	},
 	"malphite": {
 		{On: []Relation{RelLane, RelRoamer}, Text: "Desde el nivel 6 su ultimate inicia peleas sin aviso: no se agrupen en línea."},
+		{On: []Relation{RelLane, RelJungle}, Text: "Su ultimate ES la pelea, no el inicio de un combo: si la esquivás o la gasta en uno solo, se queda sin nada."},
+		{On: []Relation{RelLane}, Text: "Su Q le roba tu velocidad: después de comerla no escapás caminando. Peleá antes de que te la tire, o cuando esté en enfriamiento."},
+	},
+	"renekton": {
+		{On: []Relation{RelLane}, Text: "Su aturdimiento es la W, y con la barra de furia llena pega mucho más: con furia alta no cambies golpes, esperá a que la gaste."},
+		{On: []Relation{RelLane}, Text: "Entra y sale con la E, que son dos mitades: si usó la primera para entrarte, se quedó sin la de salir. Esa es tu ventana."},
+	},
+	"shaco": {
+		{Text: "Sus cajas no te matan: te hacen huir. El miedo es lo que lo deja matarte, así que entrar sin visión y con poca vida es el error."},
+		{Text: "El golpe con el que sale de invisible es crítico garantizado, y pega más por la espalda. No pelees solo ni le des la espalda."},
+	},
+	"ekko": {
+		{Text: "Su W no aturde sola: aturde cuando él entra al círculo. Si ves la zona en el piso, salí antes de que entre, no después."},
+		{Text: "Su ultimate lo vuelve intocable y lo devuelve con vida al lugar donde estaba hace unos segundos: si desaparece, no lo persigas."},
 	},
 	"teemo": {
 		{On: []Relation{RelLane}, Text: "Su ciegue te deja sin ataques básicos: si vivís de pegar, ese es el problema y no el daño."},

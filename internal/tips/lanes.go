@@ -26,8 +26,11 @@ import (
 // el nombre: Wukong es "MonkeyKing" y Nunu & Willump es "Nunu".
 var canonicalLanes = map[string][]lcu.Position{
 	// Inequivocos
+	"renekton":   {lcu.PosTop},
+	"shaco":      {lcu.PosJungle},
 	"blitzcrank": {lcu.PosSupport},
 	"thresh":     {lcu.PosSupport},
+	"ekko":       {lcu.PosMid, lcu.PosJungle},
 	"leona":      {lcu.PosSupport},
 	"nautilus":   {lcu.PosSupport},
 	"pyke":       {lcu.PosSupport},
