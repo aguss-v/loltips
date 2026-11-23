@@ -18,6 +18,38 @@ package tips
 // terminan en una UI y en prompts de LLM. El que degrada a ASCII es quien
 // imprime en la consola de Windows, no el dato.
 var cardsES = map[string][]Threat{
+	"nami": {
+		{Text: "Su burbuja es lenta y se esquiva caminando de costado: es lo único que la deja matarte, lo demás es curar."},
+		{On: []Relation{RelPartner, RelLane}, Text: "Su E hace que el aliado al que toca te ralentice con cada golpe: el peligro es el que tiene al lado, no ella."},
+	},
+	"senna": {
+		{Text: "Su W inmoviliza y viaja lejísimos: si te agarra parado, atrás viene todo el daño del equipo."},
+		{Text: "Su E los vuelve difíciles de ver a ella y a los que estén cerca: si desaparecen de bot, mirá el mapa antes de empujar."},
+	},
+	"braum": {
+		{Text: "Su E intercepta los proyectiles y los destruye: con el escudo levantado, tirarle habilidades de lejos es regalarlas."},
+		{On: []Relation{RelPartner, RelLane}, Text: "Sus golpes acumulan una marca y al completarse te aturden: después de dos, salí de su alcance."},
+	},
+	"alistar": {
+		{Text: "Su combo es W y Q casi al mismo tiempo: te empuja y te lanza por el aire. Si lo tenés al lado, ya estás en rango."},
+		{Text: "Su definitiva le saca todo el control de masas y le baja el daño que recibe: con eso prendido, matarlo no es la opción."},
+	},
+	"viego": {
+		{Text: "Si mata a alguien se mete en su cuerpo y usa sus habilidades: que caiga uno de los tuyos en la pelea lo hace más fuerte."},
+		{Text: "Su aturdimiento lo tiene que cargar, y cuanto más carga más lejos llega: ese tiempo de carga es tu aviso para moverte."},
+	},
+	"hecarim": {
+		{Text: "Cuanta más velocidad tiene, más pega: si lo ves llegar lanzado, no es solo que llega rápido, también pega más fuerte."},
+		{Text: "Su E lo deja atravesar unidades y empujarte: meterte entre los minions no lo frena."},
+	},
+	"jhin": {
+		{On: []Relation{RelLane, RelPartner}, Text: "Tiene cuatro balas y después recarga: contá los disparos, porque mientras recarga no se puede defender."},
+		{Text: "Su E es una trampa invisible que te frena al pisarla: no entres al pasto sin mirar, sobre todo con poca vida."},
+	},
+	"soraka": {
+		{Text: "Su E te silencia mientras estés adentro y te inmoviliza al terminar: salí de la zona apenas la veas en el piso."},
+		{Text: "Cura al equipo entero con la definitiva: para matar a alguien hay que matarla a ella primero o cortarle la curación."},
+	},
 	"ahri": {
 		{On: []Relation{RelLane, RelRoamer}, Text: "Su encanto es lo que la deja matarte: es un proyectil recto y lo tapa cualquier cosa en el medio. Sin eso no tiene con qué entrar."},
 		{Text: "Su definitiva son tres saltos seguidos: no la persigas creyendo que se quedó sin escape."},

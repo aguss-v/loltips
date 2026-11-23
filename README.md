@@ -8,7 +8,7 @@ minutes. Free, open source and lightweight.
 
 > **Early version.** It already detects champion select and shows the tips in a
 > small window next to the client. Every champion gets something useful; around
-> forty of them have hand-written tips, which name the ability and the moment
+> fifty of them have hand-written tips, which name the ability and the moment
 > that matter — those are the sharpest ones.
 
 > **Note on language.** LolTips speaks **English and Spanish**, following your
@@ -262,7 +262,7 @@ happened and what the program said. That's enough.
 - [x] Full interface in English and Spanish, following your League client
 - [x] Optional installer, for whoever prefers one
 - [x] Works offline with no AI and no account: every champion gets a tip
-- [ ] More hand-written tips (the sharpest ones, about forty champions today)
+- [ ] More hand-written tips (the sharpest ones, about fifty champions today)
 - [ ] Infer roles for champions played in several lanes
 - [ ] Your own notes per matchup
 

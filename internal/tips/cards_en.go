@@ -8,6 +8,38 @@ package tips
 // When adding a card, two rules: say what to do rather than what the ability
 // does, and keep it true across patches.
 var cardsEN = map[string][]Threat{
+	"nami": {
+		{Text: "Her bubble is slow and you dodge it by walking sideways: it's the only thing that lets her kill you, the rest is healing."},
+		{On: []Relation{RelPartner, RelLane}, Text: "Her E makes the ally she touches slow you with every hit: the danger is the one next to her, not her."},
+	},
+	"senna": {
+		{Text: "Her W roots and travels an absurd distance: if it catches you standing still, the whole team's damage follows."},
+		{Text: "Her E makes her and anyone near her hard to see: if the bot lane disappears, check the map before you push."},
+	},
+	"braum": {
+		{Text: "His E intercepts projectiles and destroys them: with the shield up, throwing abilities at him from range is wasting them."},
+		{On: []Relation{RelPartner, RelLane}, Text: "His hits stack a mark and stun you when it completes: after two, step out of his range."},
+	},
+	"alistar": {
+		{Text: "His combo is W and Q almost at once: he knocks you back and then up. If he's next to you, you're already in range."},
+		{Text: "His ultimate clears all crowd control off him and cuts the damage he takes: while it's up, killing him isn't the plan."},
+	},
+	"viego": {
+		{Text: "If he kills someone he takes over their body and uses their abilities: one of your team dying mid-fight makes him stronger."},
+		{Text: "His stun has to be charged, and the longer he charges the further it reaches: that charge time is your warning to move."},
+	},
+	"hecarim": {
+		{Text: "The more speed he has, the harder he hits: if you see him coming in fast, he's not just arriving quickly, he's hitting harder."},
+		{Text: "His E lets him go through units and knock you back: standing behind the minions doesn't stop him."},
+	},
+	"jhin": {
+		{On: []Relation{RelLane, RelPartner}, Text: "He has four bullets and then reloads: count the shots, because while he reloads he can't defend himself."},
+		{Text: "His E is an invisible trap that slows you when you step on it: don't walk into brush blind, especially on low health."},
+	},
+	"soraka": {
+		{Text: "Her E silences you while you're inside it and roots you when it ends: leave the zone the moment you see it on the ground."},
+		{Text: "She heals the whole team with her ultimate: to kill anyone you either kill her first or cut the healing."},
+	},
 	"ahri": {
 		{On: []Relation{RelLane, RelRoamer}, Text: "Her charm is what lets her kill you: it's a straight skillshot and anything in between blocks it. Without it she has no way in."},
 		{Text: "Her ultimate is three dashes in a row: don't chase her thinking she's out of escapes."},
