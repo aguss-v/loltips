@@ -511,8 +511,8 @@ general, y sale **la primera capa que tenga contenido**
 
 | Capa | Archivo | Cubre | De dónde sale |
 | --- | --- | --- | --- |
-| 1. Fichas | `cards_es.go` / `cards_en.go` | ~28 campeones | escritas a mano |
-| 2. Atributos | `attrs.go` + `compare.go` | ~29 campeones | escritos a mano, comparados contra **tu** campeón |
+| 1. Fichas | `cards_es.go` / `cards_en.go` | ~80 campeones | escritas a mano |
+| 2. Atributos | `attrs.go` + `compare.go` | ~80 campeones | escritos a mano, comparados contra **tu** campeón |
 | 3. Números de Riot | `ratings.go` | **todos** | el cliente de LoL |
 | 4. Clase | `classes.go` | **todos** | el catálogo del cliente |
 

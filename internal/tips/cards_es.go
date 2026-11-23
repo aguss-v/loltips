@@ -193,4 +193,140 @@ var cardsES = map[string][]Threat{
 	"monkeyking": {
 		{On: []Relation{RelLane}, Text: "Deja un clon para engañarte: si parece que se queda quieto, probablemente no sea él."},
 	},
+
+	// Mid: los que te matan de una sin que entiendas de dónde salió.
+	"fizz": {
+		{Text: "Su E lo deja colgado de la lanza y ahí no se lo puede tocar: lo que le tires en ese momento se pierde. Esperá a que baje."},
+		{Text: "Su ultimate es un pez que se te pega y después sale el tiburón: cuando te marca, moverte no alcanza, hay que alejarse de los tuyos."},
+	},
+	"akali": {
+		{Text: "Dentro de su humo no se la puede seleccionar: lo dirigido no le entra, lo de área sí. Tirá al humo, no a ella."},
+		{Text: "Su ultimate son dos saltos: el primero solo empuja, el segundo es el que ejecuta. Si sobreviviste al primero, todavía falta el peor."},
+	},
+	"talon": {
+		{Text: "Su E salta paredes: no hay escape por el río ni por el pasto, y vuelve por el lado que no estás mirando."},
+		{On: []Relation{RelLane, RelRoamer}, Text: "A la tercera habilidad suya el siguiente golpe te desangra, y ese es el daño grande: contá hasta dos y salí."},
+	},
+	"syndra": {
+		{Text: "Su E aturde solo si hay una esfera en el medio: fijate dónde quedaron en el piso y pasá lejos de ahí."},
+		{Text: "Su ultimate te tira todas las esferas juntas: cuantas más haya puestas, más duele. Con el piso lleno, no le cambies golpes."},
+	},
+	"orianna": {
+		{Text: "La pelota no está siempre con ella: todo su daño sale de donde quedó la pelota, así que mirá la pelota y no a Orianna."},
+		{Text: "Su ultimate arrastra a todos hacia la pelota: si se la pegó al que entra primero, el que termina agrupado sos vos."},
+	},
+	"sylas": {
+		{Text: "Su ultimate le roba la definitiva de uno de ustedes: la mejor ultimate de tu equipo también es suya, contá con eso antes de pelear."},
+		{Text: "Su W lo cura cada vez que pega: alargar la pelea lo deja más sano que al principio, no más débil."},
+	},
+	"twistedfate": {
+		{On: []Relation{RelLane, RelRoamer}, Text: "Su W son tres cartas y la amarilla aturde: el color se ve antes del golpe, así sabés si acercarte o no."},
+		{Text: "Desde el nivel 6 su ultimate los revela a todos y lo teletransporta: cuando lo pierdas del mapa, el que muere es el que anda solo."},
+	},
+	"malzahar": {
+		{Text: "Su ultimate te suprime: no te podés mover, ni usar objetos, ni destello. Solo se corta con limpieza o matándolo a él."},
+		{Text: "Su pasiva es un escudo que lo hace inmune al control si no recibió daño hace poco: engancharlo de entrada no funciona, primero hay que romperlo."},
+	},
+
+	// Jungla: los que aparecen cuando no los estás mirando.
+	"khazix": {
+		{Text: "Pega mucho más fuerte contra el que está aislado: andar separado de los tuyos es lo que lo invita, no la poca vida."},
+		{Text: "Su definitiva lo vuelve invisible varias veces en la misma pelea, no una: un ward de control vale más que un objeto de daño."},
+	},
+	"vi": {
+		{Text: "Su Q se carga antes de salir y cuanto más la carga, más lejos llega: ese momento de carga es tu aviso, y cualquier minion en el medio la frena."},
+		{Text: "Su definitiva no se esquiva ni se bloquea: te sigue hasta alcanzarte. Lo único que sirve es no estar a su alcance cuando la tira."},
+	},
+	"nocturne": {
+		{Text: "Su E te aterroriza si no te alejás antes de que termine: apenas te la pega, lo primero es correr, no pelear."},
+		{Text: "Su definitiva les apaga la pantalla a todos y después salta sobre uno: cuando se oscurece, juntate con los tuyos antes de que caiga."},
+	},
+	"rengar": {
+		{Text: "Desde el pasto te salta encima con el ataque básico: cualquier maleza sin ward de su lado del mapa es una emboscada esperándote."},
+		{Text: "Su definitiva lo camufla y te marca a vos: si ves el aviso de que te está cazando, dejá de andar solo hasta que se le acabe."},
+	},
+	"kayn": {
+		{Text: "Su E lo deja caminar por adentro de las paredes: no hay ruta de escape segura, y el gank entra por donde no hay entrada."},
+		{Text: "Su definitiva lo mete adentro tuyo y lo vuelve intocable unos segundos: ese tiempo es para que llegue ayuda, porque al salir pega todo junto."},
+	},
+	"graves": {
+		{Text: "Tiene munición limitada y recarga entre tanda y tanda: el momento de entrarle es cuando lo ves recargando, no cuando te dispara."},
+		{Text: "Su humo te deja sin visión adentro: si quedás en la nube, no lo ves aunque esté al lado. Salí de la nube antes de pelear."},
+	},
+	"jarvaniv": {
+		{Text: "Su combo es la bandera y después la Q: si ves la bandera en el piso, lo que viene es él volando hasta ahí. Alejate de la bandera."},
+		{Text: "Su definitiva levanta paredes alrededor tuyo: de ahí se sale con destello o un dash, caminando no."},
+	},
+	"nunu": {
+		{Text: "Su bola de nieve crece y acelera mientras rueda, y te tira por el aire: si lo ves agarrar velocidad de lejos, movete ya."},
+		{Text: "Su definitiva es un canal largo y todo el daño llega al final: tenés todo ese tiempo para salir del círculo o para interrumpirlo."},
+	},
+
+	// Top: los duelistas, donde una decisión mala cuesta el carril entero.
+	"fiora": {
+		{Text: "Su W bloquea todo mientras dura, y si bloquea un aturdimiento te aturde a vos: cuando la ves levantar la espada, guardate la habilidad importante."},
+		{Text: "Su definitiva le marca cuatro puntos alrededor tuyo: quedarte quieto se los regala. Moverse y girar es lo único que la frena."},
+	},
+	"camille": {
+		{Text: "Su E rebota en una pared y te tira por el aire: pegada a las paredes es cuando más fuerte es, a campo abierto no tiene cómo entrar."},
+		{Text: "Su definitiva te encierra a solas con ella y de ahí no se sale ni caminando ni con destello: lo que te salva es que lleguen los tuyos."},
+	},
+	"irelia": {
+		{On: []Relation{RelLane, RelLaner}, Text: "Su Q se reinicia con cada cosa que mata: con la ola de minions baja llega hasta vos encadenando saltos. No la dejes con minions heridos cerca."},
+		{Text: "Su E son dos cuchillas y el aturdimiento está donde se cruzan, no donde las tira: salí del medio, no de la línea."},
+	},
+	"mordekaiser": {
+		{Text: "Su definitiva te lleva a un 1v1 aparte varios segundos: ahí adentro nadie te puede ayudar, así que la pelea se decide antes de que la tire."},
+		{Text: "Su E te arrastra hacia él: estar lejos del grupo no alcanza si seguís dentro del rango."},
+	},
+	"sett": {
+		{Text: "Su W devuelve el daño que le hiciste: cuanto más le pegaste, más fuerte pega él. Después de un cambio largo, salí del cono."},
+		{Text: "Su E los junta a los dos que tenga a los costados y ahí sí aturde: si están todos de un lado solo los ralentiza. No lo rodeen."},
+	},
+	"riven": {
+		{Text: "Su Q son tres golpes y el tercero empuja: después de ese tercero le queda un hueco, y ese es el momento de responder."},
+		{Text: "Su definitiva le agranda la espada y le suma un corte a distancia: con el arma prendida su alcance ya no es el que venías midiendo."},
+	},
+	"nasus": {
+		{On: []Relation{RelLane, RelLaner}, Text: "Su Q se hace más fuerte con cada minion que remata con ella y eso no se revierte: negarle minions temprano vale más que matarlo."},
+		{Text: "Su W te deja casi sin velocidad de ataque ni de movimiento: con eso encima no se huye caminando, hay que tener destello o un dash listo."},
+	},
+	"tryndamere": {
+		{Text: "Su definitiva lo deja sin poder morir unos segundos: pegarle ahí es tiempo perdido. Lo que sirve es alejarse o frenarlo hasta que se le pase."},
+		{Text: "Su barra de furia es su probabilidad de crítico: llena, cada golpe pega el doble. Mirá la barra antes de cambiarle golpes."},
+	},
+
+	// Bot y support: el 2v2 donde se decide la media hora siguiente.
+	"missfortune": {
+		{On: []Relation{RelLane, RelPartner}, Text: "Su Q pega al que está adelante y después al que tenga detrás: no te pares en línea atrás de un minion ni de tu support."},
+		{Text: "Su definitiva es un canal en cono: cualquier control de masas la corta, y salir de costado también. Correr para atrás es lo único que no sirve."},
+	},
+	"lucian": {
+		{Text: "Cada habilidad que usa le potencia el ataque siguiente a dos disparos: el daño está en los golpes de entre medio, no en el combo."},
+		{On: []Relation{RelLane, RelPartner}, Text: "Si su support te inmoviliza se le potencia todo: lo peligroso es el 2v2, él solo no tiene con qué matarte."},
+	},
+	"samira": {
+		{Text: "Su W destruye los proyectiles a su alrededor: tirarle habilidades de lejos mientras gira la espada es regalarlas."},
+		{Text: "Su definitiva necesita el combo al máximo y estar encima tuyo: no la dejes encadenar golpes, y si ya la prendió, salí del círculo."},
+	},
+	"xayah": {
+		{Text: "Las plumas que quedan en el piso son el peligro: su E las llama de vuelta e inmoviliza a quien esté en el camino. No camines por donde tiró todo."},
+		{Text: "Su definitiva la levanta y la vuelve imposible de atacar unos instantes: lo que le tires ahí se pierde."},
+	},
+	"tristana": {
+		{On: []Relation{RelLane, RelPartner}, Text: "Su alcance crece con cada nivel: la distancia donde estabas seguro deja de serlo sola, sin que ella haga nada."},
+		{Text: "Su combo es salto, bomba y empujón, y la bomba explota sola a los pocos segundos: si te la puso, alejate de los tuyos."},
+	},
+	"janna": {
+		{Text: "Su definitiva empuja a todos hacia afuera y cura: deshace el inicio de tu equipo. Entren con alguien que la pueda interrumpir."},
+		{Text: "Su Q se carga guardada: cuanto más la tiene, más lejos llega y más alto te tira. Si la ves cargando, no le camines de frente."},
+	},
+	"zyra": {
+		{Text: "Las semillas en el piso son el aviso: una habilidad suya cerca de una semilla la convierte en planta. Pisarlas las mata."},
+		{Text: "Su definitiva primero empuja y recién al final los tira por el aire: entre una cosa y la otra hay unos segundos para salir."},
+	},
+	"bard": {
+		{Text: "Su Q aturde solo si te empuja contra una pared o contra otro de los tuyos: parado a campo abierto, solo te ralentiza."},
+		{Text: "Su definitiva congela todo lo que toca, también a los tuyos: si cae sobre tu equipo no es para salvarte. Salí del círculo o esperá a que pase."},
+	},
 }

@@ -152,6 +152,46 @@ var attrs = map[string]Attrs{
 	"veigar":   {MobLow, ReachLong, SpikeLate, KitStun | KitExecute},
 	"annie":    {MobLow, ReachLong, SpikeEarly, KitStun | KitEngage},
 	"katarina": {MobHigh, ReachShort, SpikeMid, 0},
+
+	// Mid, tercera tanda.
+	"fizz":        {MobHigh, ReachMelee, SpikeMid, KitStun},
+	"akali":       {MobHigh, ReachMelee, SpikeMid, KitInvisible},
+	"talon":       {MobHigh, ReachMelee, SpikeEarly, KitInvisible},
+	"syndra":      {MobLow, ReachLong, SpikeMid, KitStun},
+	"orianna":     {MobLow, ReachLong, SpikeMid, KitStun},
+	"sylas":       {MobHigh, ReachMelee, SpikeMid, KitEngage},
+	"twistedfate": {MobLow, ReachLong, SpikeMid, KitStun},
+	"malzahar":    {MobLow, ReachLong, SpikeMid, KitStun},
+
+	// Jungla, cuarta tanda.
+	"khazix":   {MobHigh, ReachMelee, SpikeMid, KitInvisible | KitEngage},
+	"vi":       {MobMedium, ReachMelee, SpikeMid, KitStun | KitEngage},
+	"nocturne": {MobMedium, ReachMelee, SpikeMid, KitStun | KitEngage},
+	"rengar":   {MobHigh, ReachMelee, SpikeEarly, KitInvisible | KitEngage},
+	"kayn":     {MobHigh, ReachMelee, SpikeMid, KitEngage},
+	"graves":   {MobMedium, ReachShort, SpikeMid, 0},
+	"jarvaniv": {MobMedium, ReachMelee, SpikeEarly, KitStun | KitEngage},
+	"nunu":     {MobMedium, ReachMelee, SpikeMid, KitStun | KitEngage},
+
+	// Top, quinta tanda.
+	"fiora":       {MobMedium, ReachMelee, SpikeMid, KitStun},
+	"camille":     {MobHigh, ReachMelee, SpikeMid, KitStun | KitEngage},
+	"irelia":      {MobHigh, ReachMelee, SpikeMid, KitStun},
+	"mordekaiser": {MobLow, ReachMelee, SpikeMid, KitHook},
+	"sett":        {MobLow, ReachMelee, SpikeEarly, KitStun | KitHook},
+	"riven":       {MobHigh, ReachMelee, SpikeMid, KitStun | KitEngage},
+	"nasus":       {MobLow, ReachMelee, SpikeLate, 0},
+	"tryndamere":  {MobMedium, ReachMelee, SpikeMid, 0},
+
+	// Bot y support, sexta tanda.
+	"missfortune": {MobLow, ReachLong, SpikeMid, 0},
+	"lucian":      {MobMedium, ReachShort, SpikeEarly, 0},
+	"samira":      {MobHigh, ReachShort, SpikeMid, KitEngage},
+	"xayah":       {MobLow, ReachLong, SpikeLate, KitRoot},
+	"tristana":    {MobMedium, ReachLong, SpikeLate, 0},
+	"janna":       {MobMedium, ReachLong, SpikeMid, KitStun},
+	"zyra":        {MobLow, ReachLong, SpikeMid, KitRoot},
+	"bard":        {MobMedium, ReachLong, SpikeMid, KitStun},
 }
 
 func attrsFor(alias string) Attrs { return attrs[normalizeAlias(alias)] }

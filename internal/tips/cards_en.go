@@ -183,4 +183,140 @@ var cardsEN = map[string][]Threat{
 	"monkeyking": {
 		{On: []Relation{RelLane}, Text: "He leaves a clone to fool you: if he seems to stand still, that probably isn't him."},
 	},
+
+	// Mid: the ones that kill you outright before you see where it came from.
+	"fizz": {
+		{Text: "His E leaves him up on the spear, untargetable: anything you throw then is wasted. Wait until he comes down."},
+		{Text: "His ultimate is a fish that sticks to you, then the shark comes up: once marked, moving isn't enough, get away from your own team."},
+	},
+	"akali": {
+		{Text: "Inside her smoke she can't be targeted: single-target spells miss, area spells still hit. Aim at the smoke, not at her."},
+		{Text: "Her ultimate is two dashes: the first only knocks you back, the second is the execute. Surviving the first means the worst is still coming."},
+	},
+	"talon": {
+		{Text: "His E jumps walls: there's no escape through the river or the brush, and he comes back from the side you aren't watching."},
+		{On: []Relation{RelLane, RelRoamer}, Text: "On his third ability the next hit makes you bleed, and that's the big damage: count to two and leave."},
+	},
+	"syndra": {
+		{Text: "Her E only stuns if a sphere is in the way: look at where they landed and walk clear of them."},
+		{Text: "Her ultimate throws every sphere at you at once: the more are on the ground, the more it hurts. With a full floor, don't trade."},
+	},
+	"orianna": {
+		{Text: "The ball isn't always on her: all her damage comes from wherever the ball is, so watch the ball and not Orianna."},
+		{Text: "Her ultimate drags everyone toward the ball: if it's stuck on whoever engages first, you're the one who ends up grouped."},
+	},
+	"sylas": {
+		{Text: "His ultimate steals one of yours: your team's best ultimate is also his, so count on it before you fight."},
+		{Text: "His W heals him every time it lands: dragging the fight out leaves him healthier than he started, not weaker."},
+	},
+	"twistedfate": {
+		{On: []Relation{RelLane, RelRoamer}, Text: "His W is three cards and the yellow one stuns: you can see the colour before it hits, so you know whether to step up."},
+		{Text: "From level 6 his ultimate reveals everyone and teleports him: when he vanishes off the map, whoever is alone is the one who dies."},
+	},
+	"malzahar": {
+		{Text: "His ultimate suppresses you: no movement, no items, no flash. Only a cleanse or killing him cuts it short."},
+		{Text: "His passive is a shield that makes him immune to crowd control when he hasn't taken damage recently: hooking him cold doesn't work, break it first."},
+	},
+
+	// Jungle: the ones who show up while you aren't looking.
+	"khazix": {
+		{Text: "He hits far harder on whoever is isolated: walking apart from your team is what invites him, not low health."},
+		{Text: "His ultimate turns him invisible several times in one fight, not once: a control ward is worth more than a damage item."},
+	},
+	"vi": {
+		{Text: "Her Q charges before it fires and the longer she holds it the further it goes: that charge is your warning, and any minion in the way stops it."},
+		{Text: "Her ultimate can't be dodged or blocked: it follows you until it lands. The only answer is not being in range when she casts it."},
+	},
+	"nocturne": {
+		{Text: "His E fears you if you don't get away before it ends: the moment it sticks, run first and fight later."},
+		{Text: "His ultimate blacks out everyone's screen and then he jumps on one of you: when it goes dark, group up before he lands."},
+	},
+	"rengar": {
+		{Text: "From a bush he leaps on you with a basic attack: any unwarded brush on his half of the map is an ambush waiting."},
+		{Text: "His ultimate camouflages him and marks you: once you see the hunting warning, stop walking alone until it runs out."},
+	},
+	"kayn": {
+		{Text: "His E lets him walk through walls: there is no safe escape route, and the gank comes in where there is no entrance."},
+		{Text: "His ultimate hides him inside you and makes him untouchable for a few seconds: use that time to get help, because he comes out with everything at once."},
+	},
+	"graves": {
+		{Text: "He has limited ammo and reloads between volleys: the time to step up is while he reloads, not while he shoots."},
+		{Text: "His smoke blinds you from the inside: stuck in the cloud you won't see him even right next to you. Leave the cloud before fighting."},
+	},
+	"jarvaniv": {
+		{Text: "His combo is the flag and then the Q: if you see the flag land, he is about to fly to it. Walk away from the flag."},
+		{Text: "His ultimate raises walls around you: flash or a dash gets you out, walking does not."},
+	},
+	"nunu": {
+		{Text: "His snowball grows and speeds up as it rolls, and it knocks you up: if you see it pick up speed from far away, move now."},
+		{Text: "His ultimate is a long channel and all the damage lands at the end: you have that whole time to leave the circle or interrupt him."},
+	},
+
+	// Top: the duelists, where one bad call costs the whole lane.
+	"fiora": {
+		{Text: "Her W blocks everything while it lasts, and if it blocks a stun it stuns you instead: when you see the sword come up, hold your important ability."},
+		{Text: "Her ultimate marks four points around you: standing still hands them over. Moving and turning is the only thing that slows her down."},
+	},
+	"camille": {
+		{Text: "Her E bounces off a wall and knocks you up: next to walls is where she is strongest, in open ground she has no way in."},
+		{Text: "Her ultimate locks you alone with her and you can't leave by walking or flashing: what saves you is your team arriving."},
+	},
+	"irelia": {
+		{On: []Relation{RelLane, RelLaner}, Text: "Her Q resets on every kill: with a low minion wave she chains dashes all the way to you. Don't let her stand near wounded minions."},
+		{Text: "Her E is two blades and the stun is where they cross, not where she throws them: step out of the middle, not off the line."},
+	},
+	"mordekaiser": {
+		{Text: "His ultimate takes you to a separate 1v1 for several seconds: nobody can help you in there, so the fight is decided before he casts it."},
+		{Text: "His E drags you toward him: standing away from the group isn't enough if you're still inside the range."},
+	},
+	"sett": {
+		{Text: "His W gives back the damage you dealt him: the harder you hit him, the harder it hits. After a long trade, leave the cone."},
+		{Text: "His E pulls in whoever is on each side of him and only then stuns: all on one side and it just slows. Don't surround him."},
+	},
+	"riven": {
+		{Text: "Her Q is three hits and the third knocks back: after that third one she has a gap, and that's your moment to answer."},
+		{Text: "Her ultimate grows the sword and adds a ranged slash: with the blade lit, her range is no longer the one you were measuring."},
+	},
+	"nasus": {
+		{On: []Relation{RelLane, RelLaner}, Text: "His Q grows with every minion he finishes with it and that never goes back: denying him minions early is worth more than killing him."},
+		{Text: "His W leaves you with almost no attack or movement speed: you don't walk away from that, you need flash or a dash ready."},
+	},
+	"tryndamere": {
+		{Text: "His ultimate makes him unable to die for a few seconds: hitting him then is wasted time. Walk away or slow him until it runs out."},
+		{Text: "His fury bar is his crit chance: full, every hit lands double. Check the bar before you trade."},
+	},
+
+	// Bot and support: the 2v2 that decides the next half hour.
+	"missfortune": {
+		{On: []Relation{RelLane, RelPartner}, Text: "Her Q hits the target in front and then whoever is behind them: don't line up behind a minion or behind your support."},
+		{Text: "Her ultimate is a channelled cone: any crowd control cuts it, and stepping out sideways works too. Running straight back is the one thing that doesn't."},
+	},
+	"lucian": {
+		{Text: "Every ability he casts makes his next attack a double shot: the damage is in the hits between abilities, not in the combo."},
+		{On: []Relation{RelLane, RelPartner}, Text: "If his support locks you down, everything of his gets stronger: the 2v2 is the danger, alone he has no way to kill you."},
+	},
+	"samira": {
+		{Text: "Her W destroys projectiles around her: throwing abilities from range while the sword is spinning is wasting them."},
+		{Text: "Her ultimate needs a maxed combo and her standing on top of you: don't let her chain hits, and once it's up, leave the circle."},
+	},
+	"xayah": {
+		{Text: "The feathers on the ground are the danger: her E calls them back and roots whoever is in the way. Don't walk across where she threw everything."},
+		{Text: "Her ultimate lifts her up and makes her untargetable for a moment: anything you throw then is lost."},
+	},
+	"tristana": {
+		{On: []Relation{RelLane, RelPartner}, Text: "Her range grows every level: the distance where you were safe stops being safe on its own, without her doing anything."},
+		{Text: "Her combo is jump, bomb and knockback, and the bomb goes off by itself after a few seconds: once it's on you, move away from your team."},
+	},
+	"janna": {
+		{Text: "Her ultimate pushes everyone out and heals: it undoes your team's engage. Go in with someone who can interrupt her."},
+		{Text: "Her Q charges while she holds it: the longer she holds, the further it flies and the higher it throws you. If you see her charging, don't walk at her."},
+	},
+	"zyra": {
+		{Text: "The seeds on the ground are the warning: one of her abilities near a seed turns it into a plant. Stepping on them kills them."},
+		{Text: "Her ultimate pushes first and only knocks up at the end: there are a few seconds between the two to get out."},
+	},
+	"bard": {
+		{Text: "His Q only stuns if it pushes you into a wall or into one of your own: in open ground it just slows you."},
+		{Text: "His ultimate freezes everything it covers, your team included: if it lands on you it isn't to save you. Leave the circle or wait it out."},
+	},
 }
