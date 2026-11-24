@@ -43,8 +43,29 @@ MinVersion=10.0
 Name: "es"; MessagesFile: "compiler:Languages\Spanish.isl"
 Name: "en"; MessagesFile: "compiler:Default.isl"
 
+[CustomMessages]
+es.ArranqueGrupo=Al encender la computadora:
+en.ArranqueGrupo=When the computer starts:
+es.ArranqueTarea=Abrir LolTips al encender la computadora
+en.ArranqueTarea=Open LolTips when the computer starts
+
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
+
+; Destildada a proposito (unchecked). Meterse en el arranque de la PC sin que
+; lo pidan es lo que hace el software que no queremos ser; el mismo criterio
+; con el que la casilla del panel tambien arranca apagada.
+Name: "autostart"; Description: "{cm:ArranqueTarea}"; GroupDescription: "{cm:ArranqueGrupo}"; Flags: unchecked
+
+[Registry]
+; La MISMA clave y el MISMO nombre que escribe internal/autostart, y con la
+; ruta entre comillas igual que ahi: si no coincidieran, el panel leeria una
+; entrada ajena y la casilla diria cualquier cosa.
+;
+; Si cambia una de las dos puntas, tiene que cambiar la otra:
+;   internal/autostart/autostart.go        -> valueName
+;   internal/autostart/autostart_windows.go -> runKey
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "LolTips"; ValueData: """{app}\loltips.exe"""; Flags: uninsdeletevalue; Tasks: autostart
 
 [Files]
 Source: "..\bin\loltips.exe"; DestDir: "{app}"; Flags: ignoreversion
@@ -60,3 +81,22 @@ Filename: "{app}\loltips.exe"; Description: "{cm:LaunchProgram,LolTips}"; Flags:
 ; La configuracion y la API key NO se tocan al desinstalar: viven en
 ; %APPDATA%\LolTips y en el Credential Manager, y borrarlas seria perder la key
 ; de alguien que solo esta actualizando. Se borran desde el panel.
+
+[Code]
+// Borra la entrada de arranque al desinstalar, haya salido de la tarea de
+// arriba o de la casilla del panel.
+//
+// El uninsdeletevalue del [Registry] solo cubre el primer caso: esa linea no
+// se procesa si la tarea no se tildo, asi que a quien la prendio despues desde
+// el panel le quedaria una entrada apuntando a un .exe que ya no existe, y
+// Windows intentaria arrancarlo en cada boot sin decir nada.
+//
+// Es a proposito distinto de la configuracion y la API key, que SI sobreviven
+// al desinstalar: esas son tuyas y te sirven si reinstalas. Esto apunta a un
+// archivo borrado, asi que dejarlo no es respetar nada, es dejar basura rota.
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+begin
+  if CurUninstallStep = usPostUninstall then
+    RegDeleteValue(HKEY_CURRENT_USER,
+      'Software\Microsoft\Windows\CurrentVersion\Run', 'LolTips');
+end;
