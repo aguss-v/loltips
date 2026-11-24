@@ -376,3 +376,35 @@ func TestComposicionCompleta(t *testing.T) {
 		t.Error("sin enemigos no hay composicion que analizar")
 	}
 }
+
+// La huella de la composicion NO puede moverse cuando alguien bloquea su pick
+// ni cuando cambia la fase: cada cambio de huella es otra llamada al modelo, y
+// la lectura desaparece de pantalla hasta que la nueva vuelve. Con los diez
+// campeones ya elegidos, nada de eso cambia como se juega la partida.
+func TestHuellaComposicionIgnoraLockInYFase(t *testing.T) {
+	base := huellaComposicion(vistaDePrueba())
+
+	bloqueada := vistaDePrueba()
+	for i := range bloqueada.Enemies {
+		bloqueada.Enemies[i].LockedIn = true
+	}
+	bloqueada.TimerPhase = "FINALIZATION"
+	bloqueada.TimeLeft = 0
+	if got := huellaComposicion(bloqueada); got != base {
+		t.Errorf("bloquear los picks y cambiar de fase movio la huella:\n%q\n%q", base, got)
+	}
+
+	// Pero un campeon distinto si: es otra partida para la IA.
+	otro := vistaDePrueba()
+	otro.Enemies[0].ChampionID = 266
+	if huellaComposicion(otro) == base {
+		t.Error("cambiar un campeon enemigo tendria que mover la huella")
+	}
+
+	// Y un carril distinto tambien: la lectura habla de los roles.
+	movido := vistaDePrueba()
+	movido.Enemies[0].Position = lcu.PosMid
+	if huellaComposicion(movido) == base {
+		t.Error("cambiar un carril tendria que mover la huella")
+	}
+}

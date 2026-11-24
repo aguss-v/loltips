@@ -358,8 +358,10 @@ func runForever(ctx context.Context, cfg lcu.WatchConfig, settings config.Settin
 
 			// Primero lo determinista, siempre. La IA viene despues y solo si
 			// llega: nunca se espera por ella para mostrar algo.
+			huella := huellaComposicion(v)
+
 			printView(os.Stdout, v, lang)
-			ui.ShowTips(tipsViewFor(v, advice, elegido, render, upgrader.lecturaActual(v.Fingerprint())))
+			ui.ShowTips(tipsViewFor(v, advice, elegido, render, upgrader.lecturaActual(huella)))
 			ui.SetTrayStatus(trayLine(v))
 
 			// Y solo se le pide algo con la composicion enemiga completa.
@@ -373,15 +375,14 @@ func runForever(ctx context.Context, cfg lcu.WatchConfig, settings config.Settin
 			}
 			upgrader.schedule(llmRequest(v, lang, advice), func(lines []string) {
 				mejorados := withLines(advice, lines)
-				ui.ShowTips(tipsViewFor(v, mejorados, elegido, render, upgrader.lecturaActual(v.Fingerprint())))
+				ui.ShowTips(tipsViewFor(v, mejorados, elegido, render, upgrader.lecturaActual(huella)))
 				printTips(os.Stdout, ui.T("TIPS (reescritos con IA)", "TIPS (rewritten by AI)"), mejorados)
 			})
 
 			// Y la lectura de la partida, que es otra pregunta: no "decime
 			// mejor esto" sino "con esta composicion enfrente, como se juega".
-			huella := v.Fingerprint()
 			upgrader.analizar(analysisRequest(v, lang), huella, func(lineas []string) {
-				ui.ShowTips(tipsViewFor(v, advice, elegido, render, upgrader.lecturaActual(v.Fingerprint())))
+				ui.ShowTips(tipsViewFor(v, advice, elegido, render, upgrader.lecturaActual(huella)))
 				fmt.Println()
 				fmt.Println("  " + ui.T("LECTURA DE LA PARTIDA (IA)", "GAME READ (AI)"))
 				for _, l := range lineas {
@@ -725,6 +726,35 @@ func champsFor(slots []lcu.Slot) []llm.Champ {
 		out = append(out, c)
 	}
 	return out
+}
+
+// huellaComposicion identifica QUIENES juegan esta partida y en que carril, y
+// nada mas.
+//
+// Es a proposito mas pobre que [lcu.ChampSelectView.Fingerprint], que ademas
+// incluye la fase del timer y quien ya bloqueo su pick porque sirve para saber
+// si hay que volver a dibujar. Para la lectura de la IA eso es ruido caro: una
+// vez que estan los diez campeones, pasar de "elegido" a "bloqueado" y despues
+// a FINALIZATION no cambia en nada como se juega la partida, pero cambiaba la
+// huella y disparaba otra llamada al modelo en cada paso. Y mientras la nueva
+// no volvia, la lectura desaparecia de la pantalla de quien la estaba leyendo.
+//
+// El carril si entra: la lectura habla de tu rol y del de cada uno, asi que si
+// cambia el reparto de carriles la respuesta tiene que cambiar.
+func huellaComposicion(v *lcu.ChampSelectView) string {
+	if v == nil {
+		return ""
+	}
+	var b strings.Builder
+	escribir := func(slots []lcu.Slot) {
+		for _, s := range slots {
+			fmt.Fprintf(&b, "|%d:%s", s.ChampionID, s.Position)
+		}
+	}
+	escribir(v.Allies)
+	b.WriteString("#")
+	escribir(v.Enemies)
+	return b.String()
 }
 
 // composicionCompleta dice si ya se sabe que eligieron todos los enemigos.
