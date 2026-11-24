@@ -38,6 +38,7 @@ solo lee de ahí.
 | `internal/lcu` | hablar con el cliente de LoL: lockfile, HTTPS, polling, normalizar champ select | todas (los tests corren en Linux) |
 | `internal/config` | preferencias del usuario en `%APPDATA%\LolTips\config.json` | todas |
 | `internal/secrets` | API keys en el Credential Manager de Windows | Windows (stub en el resto) |
+| `internal/autostart` | arranque con Windows: la clave Run del usuario, apagado salvo que lo pidan | Windows (stub en el resto) |
 | `internal/tips` | traduce una champ select en consejos: relaciones, relevancia y fichas | todas |
 | `internal/llm` | reescribe los tips con un modelo; Anthropic, OpenAI y modelo local | todas |
 | `internal/ui` | el panel de configuración, Win32 a mano | Windows (stub en el resto) |
