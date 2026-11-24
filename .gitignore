@@ -30,6 +30,10 @@ coverage.*
 *.local.toml
 config.local.*
 secrets.*
+# Excepcion: internal/secrets/secrets.go es el paquete que guarda los
+# secretos, no un secreto. La regla de arriba lo escondia y el CI no
+# compilaba: el paquete no existia para nadie que clonara el repo.
+!internal/secrets/secrets.go
 *.secret
 *.key
 *.pem
