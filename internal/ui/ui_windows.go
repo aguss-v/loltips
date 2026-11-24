@@ -15,6 +15,7 @@ import (
 	"time"
 	"unsafe"
 
+	"github.com/aguss-v/loltips/internal/autostart"
 	"github.com/aguss-v/loltips/internal/config"
 	"github.com/aguss-v/loltips/internal/lcu"
 	"github.com/aguss-v/loltips/internal/llm"
@@ -99,6 +100,7 @@ const (
 	esPassword    = 0x0020
 
 	bsDefPushButton = 0x0001
+	bsAutoCheckBox  = 0x0003
 
 	cbsDropDownList = 0x0003
 	cbsHasStrings   = 0x0200
@@ -106,6 +108,7 @@ const (
 	wmDestroy   = 0x0002
 	wmClose     = 0x0010
 	wmCommand   = 0x0111
+	bmGetCheck  = 0x00F0 // bmSetCheck ya esta en tipswindow_windows.go
 	wmSetFont   = 0x0030
 	cbAddString = 0x0143
 	cbSetCurSel = 0x014E
@@ -145,6 +148,7 @@ const (
 	idBtnSave
 	idBtnClose
 	idComboLang
+	idChkAutostart
 )
 
 type wndClassExW struct {
@@ -209,6 +213,7 @@ type panel struct {
 	lblKey    syscall.Handle
 	btnDelKey syscall.Handle
 	comboLang syscall.Handle
+	chkAuto   syscall.Handle
 	font      syscall.Handle
 
 	dpi      int
@@ -316,7 +321,7 @@ func (p *panel) create() error {
 	// Tamanio fijo: es un formulario de tres campos y no hay nada que
 	// redimensionar. AdjustWindowRect convierte el area de cliente que
 	// queremos en el tamanio total de la ventana, bordes y titulo incluidos.
-	want := rect{Right: int32(p.s(470)), Bottom: int32(p.s(528))}
+	want := rect{Right: int32(p.s(470)), Bottom: int32(p.s(558))}
 	procAdjustWindowRect.Call(uintptr(unsafe.Pointer(&want)), style, 0)
 	width := int(want.Right - want.Left)
 	height := int(want.Bottom - want.Top)
@@ -357,6 +362,10 @@ func (p *panel) buildControls(instance syscall.Handle) {
 	y += 22
 	p.comboLang = p.comboBox(pad, y, 300, 140, idComboLang, instance)
 	y += 36
+
+	p.chkAuto = p.checkBox(T("Abrir LolTips al encender la computadora",
+		"Open LolTips when the computer starts"), pad, y, 400, 20, idChkAutostart, instance)
+	y += 30
 
 	p.static(T("Carpeta de League of Legends", "League of Legends folder"), pad, y, 300, 18, instance)
 	y += 22
@@ -415,6 +424,14 @@ func languages() []struct{ code, label string } {
 }
 
 func (p *panel) fillValues() {
+	// El arranque automatico sale del registro y no de config.json: ahi esta
+	// la verdad de lo que Windows va a hacer. Ver internal/autostart. Si no se
+	// puede leer, queda destildado, que es el estado seguro: prometer menos de
+	// lo que pasa es mejor que prometer mas.
+	if on, err := autostart.Enabled(); err == nil && on {
+		procSendMessage.Call(uintptr(p.chkAuto), bmSetCheck, 1, 0)
+	}
+
 	setText(p.editDir, p.settings.LeagueDir)
 	setText(p.editModel, p.settings.Model)
 	setText(p.editEnd, p.settings.LocalEndpoint)
@@ -746,6 +763,22 @@ func (p *panel) save() {
 	languageChanged := updated.Language != p.settings.Language
 	p.settings = updated
 
+	// El arranque automatico no vive en config.json, asi que se aplica aparte.
+	// Enable pisa lo que haya y Disable tolera que no haya nada, asi que no
+	// hace falta leer antes. Un fallo se dice en vez de tragarselo: el usuario
+	// tildo una casilla y tiene que saber si quedo puesta.
+	var autoErr error
+	if checked(p.chkAuto) {
+		autoErr = autostart.Enable()
+	} else {
+		autoErr = autostart.Disable()
+	}
+	if autoErr != nil {
+		p.box(T("No se pudo cambiar el arranque automático", "Couldn't change the startup setting"),
+			autoErr.Error(), mbIconError)
+		return
+	}
+
 	if key != "" {
 		switch {
 		case !provider.NeedsKey:
@@ -885,6 +918,22 @@ func (p *panel) button(text string, x, y, w, h, id int, instance syscall.Handle,
 		style |= bsDefPushButton
 	}
 	return p.control("BUTTON", text, 0, x, y, w, h, style, id, instance)
+}
+
+// checked lee el estado de una casilla. BST_CHECKED es 1.
+//
+// shortcut: refleja lo que le pedimos a Windows, no lo que Windows va a hacer.
+// El Administrador de tareas desactiva el arranque escribiendo en otra clave
+// (StartupApproved\Run) y dejando la nuestra puesta, asi que la casilla puede
+// decir que si mientras Windows lo bloquea. Leer esa otra clave es el triple
+// de codigo para un caso raro; si alguien reporta la confusion, se agrega.
+func checked(h syscall.Handle) bool {
+	state, _, _ := procSendMessage.Call(uintptr(h), bmGetCheck, 0, 0)
+	return state == 1
+}
+
+func (p *panel) checkBox(text string, x, y, w, h, id int, instance syscall.Handle) syscall.Handle {
+	return p.control("BUTTON", text, 0, x, y, w, h, uintptr(wsTabStop|bsAutoCheckBox), id, instance)
 }
 
 func (p *panel) comboBox(x, y, w, h, id int, instance syscall.Handle) syscall.Handle {

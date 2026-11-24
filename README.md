@@ -26,8 +26,10 @@ Both ways get you the same program. Pick one.
 2. Download `loltips.exe`.
 3. Put it wherever you like (the Desktop is fine) and double-click it.
 
-Nothing gets installed, it doesn't touch the Windows registry and it doesn't
-need administrator rights. To uninstall, delete the file.
+Nothing gets installed and it doesn't need administrator rights. The only
+thing it ever writes to the Windows registry is the *Open LolTips when the
+computer starts* setting, and only if you turn it on. To uninstall, delete the
+file.
 
 **With an installer**, if you'd rather have shortcuts. Download
 `loltips-setup-<version>.exe` from the same page and run it. It doesn't ask for
@@ -70,7 +72,9 @@ you closed the window and want it back, right-click the tray icon →
 That same menu has the settings and the quit option.
 
 You can leave it running all the time: outside of champion select it barely does
-anything (around 15 MB of memory).
+anything (around 15 MB of memory). If you'd rather not have to remember to open
+it, the settings panel has **Open LolTips when the computer starts** — off
+unless you turn it on, and you can turn it off from the same place.
 
 ### If you prefer the terminal
 
@@ -280,6 +284,7 @@ Found a security problem instead? Please don't open a public issue —
 - [x] Optional installer, for whoever prefers one
 - [x] Works offline with no AI and no account: every champion gets a tip
 - [x] A hand-written tip for every champion, not just the popular ones
+- [x] Optionally start with Windows, so there's nothing to remember
 - [ ] Infer roles for champions played in several lanes
 - [ ] Your own notes per matchup
 
