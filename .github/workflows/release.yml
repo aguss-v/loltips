@@ -69,7 +69,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" \
+          # Un tag con guion (v0.1.0-rc1) es una prueba: no tiene que quedar
+          # como "latest", que es a donde apunta el link del README.
+          case "$GITHUB_REF_NAME" in *-*) pre=--prerelease ;; *) pre= ;; esac
+          gh release create "$GITHUB_REF_NAME" $pre \
             --title "$GITHUB_REF_NAME" \
             --generate-notes \
             dist/loltips.exe \

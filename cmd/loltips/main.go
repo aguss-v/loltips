@@ -69,6 +69,7 @@ func main() {
 	// se vuelve a resolver con el idioma del cliente de LoL, que es el que mas
 	// sabe; esto es lo que se puede saber sin el cliente abierto.
 	ui.SetLang(string(tips.ResolveLang(settings.Language, tips.SystemLanguage())))
+	ui.SetVersion(version)
 
 	if *showPaths {
 		printLockfilePaths(os.Stdout, settings.LeagueDir)

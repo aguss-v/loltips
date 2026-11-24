@@ -34,3 +34,24 @@ func T(es, en string) string {
 	}
 	return en
 }
+
+// appVersion la escribe [SetVersion] al arrancar y la lee la bandeja cuando
+// arma su menu, desde otro hilo: de ahi el atomic, igual que el idioma.
+var appVersion atomic.Value
+
+// SetVersion fija la version que muestra el menu de la bandeja. El numero lo
+// inyecta el linker en cmd/loltips, asi que este paquete no tiene de donde
+// sacarlo solo.
+//
+// Existe para que alguien que reporta un bug pueda decir que version tiene sin
+// abrir una terminal: el publico de esto no corre -version.
+func SetVersion(v string) { appVersion.Store(v) }
+
+// Version devuelve lo que fijo [SetVersion], o "dev" si nadie la fijo.
+func Version() string {
+	v, _ := appVersion.Load().(string)
+	if v == "" {
+		return "dev"
+	}
+	return v
+}

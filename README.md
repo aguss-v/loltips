@@ -35,11 +35,23 @@ administrator rights either: it installs for your user only, adds a Start Menu
 shortcut and shows up in *Add or remove programs*. Uninstalling leaves your
 settings and your API key alone — those are removed from the settings panel.
 
-> **Windows will warn you that it doesn't recognize the app.** That's normal:
-> the warning shows up for any program that isn't signed with a paid
-> certificate. Click *More info* → *Run anyway*. If you'd rather not trust a
-> binary, you can [build it yourself](CONTRIBUTING.md) — the code is right here
-> and it builds with a single command.
+> **Windows will warn you that it doesn't recognize the app.** You'll see a blue
+> *"Windows protected your PC"* box the first time you run it. That's normal: the
+> warning shows up for any program that isn't signed with a paid certificate, and
+> signing one costs more than this project spends. Click *More info* →
+> *Run anyway*.
+>
+> If you'd rather check before trusting it, every release publishes
+> `SHA256SUMS.txt`. Compare it with what you downloaded:
+>
+> ```powershell
+> Get-FileHash .\loltips.exe -Algorithm SHA256
+> ```
+>
+> The hash should match the line for `loltips.exe` in that file. And if you'd
+> rather not trust a binary at all, you can
+> [build it yourself](CONTRIBUTING.md) — the code is right here and it builds
+> with a single command.
 
 ## How to use it
 
@@ -249,7 +261,12 @@ know why you need it.
 
 **Anything else.**
 [Open an issue](https://github.com/aguss-v/loltips/issues) telling us what
-happened and what the program said. That's enough.
+happened and what the program said. Add the version while you're at it:
+right-click the tray icon and it's the first line of the menu, greyed out above
+*Show the tips*. That's enough.
+
+Found a security problem instead? Please don't open a public issue —
+[SECURITY.md](SECURITY.md) has the private channel.
 
 ## Roadmap
 
@@ -273,6 +290,9 @@ happened and what the program said. That's enough.
 - [docs/adr/](docs/adr/) — why it's built this way: the design decision log
 
 Those documents are in Spanish.
+
+- [SECURITY.md](SECURITY.md) — what the program promises about your tokens and
+  keys, and how to report a hole privately
 
 ## License
 

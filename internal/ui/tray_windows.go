@@ -37,6 +37,7 @@ const (
 
 	mfString    = 0x00000000
 	mfSeparator = 0x00000800
+	mfGrayed    = 0x00000001
 
 	tpmRightButton = 0x0002
 	tpmBottomAlign = 0x0020
@@ -281,6 +282,11 @@ func (t *trayIcon) showMenu() {
 
 	// El menu se arma en cada clic, asi que un cambio de idioma se ve sin
 	// reiniciar nada.
+	// La version arriba de todo, apagada: no es un boton, es para leerla. Asi
+	// quien reporta un bug la tiene a un clic derecho, sin terminal.
+	procAppendMenu.Call(menu, mfString|mfGrayed, 0,
+		uintptr(unsafe.Pointer(utf16Ptr("LolTips "+Version()))))
+	procAppendMenu.Call(menu, mfSeparator, 0, 0)
 	procAppendMenu.Call(menu, mfString, idMenuTips,
 		uintptr(unsafe.Pointer(utf16Ptr(T("Ver los tips", "Show the tips")))))
 	procAppendMenu.Call(menu, mfSeparator, 0, 0)

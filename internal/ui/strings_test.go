@@ -25,3 +25,22 @@ func TestTElige(t *testing.T) {
 		}
 	}
 }
+
+func TestVersion(t *testing.T) {
+	// Sin SetVersion no puede quedar vacio: el menu de la bandeja diria
+	// "LolTips " y pareceria roto.
+	if got := Version(); got != "dev" {
+		t.Errorf("sin SetVersion: Version devolvio %q, esperaba \"dev\"", got)
+	}
+
+	SetVersion("v1.2.3")
+	if got := Version(); got != "v1.2.3" {
+		t.Errorf("Version devolvio %q", got)
+	}
+
+	// Un build sin -X pasa el "dev" del linker; uno raro podria pasar vacio.
+	SetVersion("")
+	if got := Version(); got != "dev" {
+		t.Errorf("SetVersion(\"\"): Version devolvio %q, esperaba \"dev\"", got)
+	}
+}
