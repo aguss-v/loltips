@@ -408,21 +408,35 @@ type grupo struct {
 	textos   []string
 }
 
-// agrupar junta los tips consecutivos del mismo campeon.
+// agrupar junta en una tarjeta todos los tips del mismo campeon, esten
+// seguidos o no.
 //
 // Sin esto, dos consejos sobre Malphite salen como dos tarjetas con la misma
-// cara y el mismo nombre, y eso se lee como que el programa duplico algo. El
-// reparto de tips ya deja juntos los de un mismo rival, asi que alcanza con
-// mirar el anterior.
+// cara y el mismo nombre, y eso se lee como que el programa duplico algo.
+//
+// Que mire TODAS las anteriores y no solo la de arriba es la parte que
+// importa: el reparto de tips es round-robin —una vuelta toma el primer tip
+// de cada rival y recien la siguiente los segundos— asi que los dos tips de
+// un mismo campeon nunca caen juntos. Mirar solo el anterior no agrupaba
+// nada, y en pantalla aparecia Blitzcrank, Swain, Yi,
+// Blitzcrank, Swain. Paso en una partida real.
+//
+// El orden lo sigue fijando la primera aparicion de cada campeon, que es la
+// vuelta 0 del reparto: el round-robin decide que rival va antes, esto decide
+// que sus tips van juntos.
 //
 // Los que no tienen campeon —el tip de composicion— nunca se agrupan: hablan
 // del equipo, no de alguien.
 func agrupar(entries []TipEntry) []grupo {
 	out := make([]grupo, 0, len(entries))
+	donde := make(map[string]int, len(entries))
 	for _, e := range entries {
-		if n := len(out); n > 0 && e.Enemy != "" && out[n-1].cabecera.Enemy == e.Enemy {
-			out[n-1].textos = append(out[n-1].textos, e.Text)
-			continue
+		if e.Enemy != "" {
+			if i, ok := donde[e.Enemy]; ok {
+				out[i].textos = append(out[i].textos, e.Text)
+				continue
+			}
+			donde[e.Enemy] = len(out)
 		}
 		out = append(out, grupo{cabecera: e, textos: []string{e.Text}})
 	}

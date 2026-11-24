@@ -38,3 +38,43 @@ func TestLosTipsSinCampeonNoSeAgrupan(t *testing.T) {
 		t.Errorf("esperaba 2 tarjetas separadas, hubo %d", len(got))
 	}
 }
+
+// El reparto de tips es round-robin: una vuelta toma el primer tip de cada
+// rival y recien la siguiente los segundos, asi que los dos tips de un mismo
+// campeon llegan SEPARADOS. Agrupar mirando solo la tarjeta anterior no
+// juntaba nada y en pantalla salia Blitzcrank, Swain, Yi, Blitzcrank, Swain.
+// Paso en una partida real.
+func TestAgruparJuntaAunqueNoEstenSeguidos(t *testing.T) {
+	entries := []TipEntry{
+		{Label: "duo", Enemy: "Blitzcrank", Text: "no te pares a campo abierto"},
+		{Label: "duo?", Enemy: "Swain", Text: "su E va y vuelve"},
+		{Label: "jungla", Enemy: "Maestro Yi", Text: "su Q lo vuelve intocable"},
+		{Label: "duo", Enemy: "Blitzcrank", Text: "si te engancha, alejate"},
+		{Label: "duo?", Enemy: "Swain", Text: "su definitiva lo cura"},
+	}
+
+	got := agrupar(entries)
+	if len(got) != 3 {
+		nombres := make([]string, len(got))
+		for i, g := range got {
+			nombres[i] = g.cabecera.Enemy
+		}
+		t.Fatalf("esperaba 3 tarjetas (una por campeon), hubo %d: %v", len(got), nombres)
+	}
+
+	// El orden lo fija la primera aparicion de cada uno, que es la vuelta 0.
+	for i, quiero := range []string{"Blitzcrank", "Swain", "Maestro Yi"} {
+		if got[i].cabecera.Enemy != quiero {
+			t.Errorf("tarjeta %d: era %q, esperaba %q", i, got[i].cabecera.Enemy, quiero)
+		}
+	}
+	if n := len(got[0].textos); n != 2 {
+		t.Errorf("Blitzcrank tendria que tener 2 textos, tuvo %d", n)
+	}
+	if n := len(got[1].textos); n != 2 {
+		t.Errorf("Swain tendria que tener 2 textos, tuvo %d", n)
+	}
+	if n := len(got[2].textos); n != 1 {
+		t.Errorf("Maestro Yi tendria que tener 1 texto, tuvo %d", n)
+	}
+}
