@@ -373,17 +373,17 @@ func (rewriterQueNuncaDeberiaCorrer) Analyze(context.Context, llm.AnalysisReques
 // La IA se pide con la composicion completa, no con los picks a medio llegar.
 func TestComposicionCompleta(t *testing.T) {
 	completa := vistaDePrueba()
-	if !composicionCompleta(completa) {
+	if !tips.CompositionComplete(completa) {
 		t.Error("con los cinco enemigos elegidos tendria que estar completa")
 	}
 
 	aMedias := vistaDePrueba()
 	aMedias.Enemies[2].ChampionID = 0
-	if composicionCompleta(aMedias) {
+	if tips.CompositionComplete(aMedias) {
 		t.Error("con un enemigo sin elegir no esta completa")
 	}
 
-	if composicionCompleta(&lcu.ChampSelectView{}) {
+	if tips.CompositionComplete(&lcu.ChampSelectView{}) {
 		t.Error("sin enemigos no hay composicion que analizar")
 	}
 }

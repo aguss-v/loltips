@@ -190,3 +190,52 @@ func TestTuPlanPrefiereElRelojALaPenetracion(t *testing.T) {
 		t.Errorf("esperaba que ganara el reloj, fue %q", got[0])
 	}
 }
+
+// Con la composicion a medio armar, ningun rival puede llevarse dos lineas.
+//
+// Sin este tope el reparto le daba todo el presupuesto a los pocos conocidos y
+// despues se lo sacaba: en una partida real, con dos rivales elegidos Pyke se
+// llevo cinco de las siete lineas y al completarse quedo con una. Desde la
+// ventana eso se ve como el texto moviendose solo mientras lo leés.
+func TestSinLaComposicionCompletaUnaLineaPorRival(t *testing.T) {
+	e := func(alias string, id int) lcu.Slot {
+		return lcu.Slot{ChampionAlias: alias, ChampionName: alias, ChampionID: id,
+			Ratings: lcu.Ratings{Damage: 2, Durability: 2, CrowdControl: 2, Mobility: 2}}
+	}
+	v := &lcu.ChampSelectView{
+		TimerPhase:    "BAN_PICK",
+		RolesAssigned: true,
+		Allies:        []lcu.Slot{e("vayne", 67)},
+		// Dos elegidos y tres sin elegir: composicion incompleta.
+		Enemies: []lcu.Slot{e("pyke", 555), e("jinx", 222), {}, {}, {}},
+	}
+	v.Allies[0].Position = lcu.PosBot
+	v.Allies[0].IsLocalPlayer = true
+	v.You = &v.Allies[0]
+
+	if CompositionComplete(v) {
+		t.Fatal("el caso de prueba tendria que tener la composicion incompleta")
+	}
+
+	cuenta := map[string]int{}
+	for _, a := range Advise(v, ES) {
+		if a.Enemy != "" {
+			cuenta[a.Enemy]++
+		}
+	}
+	for quien, n := range cuenta {
+		if n > 1 {
+			t.Errorf("%s se llevo %d lineas con la composicion incompleta", quien, n)
+		}
+	}
+
+	// Y con los cinco adentro si puede haber segundos tips: para eso se subio
+	// MaxAdvice a 7.
+	for i := 2; i < 5; i++ {
+		v.Enemies[i] = e([]string{"", "", "diana", "yone", "locke"}[i], 100+i)
+	}
+	total := len(Advise(v, ES))
+	if total <= 5 {
+		t.Errorf("con la composicion completa esperaba mas de una linea por rival, hubo %d", total)
+	}
+}

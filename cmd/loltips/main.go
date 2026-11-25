@@ -370,7 +370,7 @@ func runForever(ctx context.Context, cfg lcu.WatchConfig, settings config.Settin
 			// pedir una reescritura por pick es gastar llamadas en textos que
 			// en diez segundos ya no van a estar en pantalla. Los tips
 			// deterministas se ven igual desde el primer pick.
-			if !composicionCompleta(v) {
+			if !tips.CompositionComplete(v) {
 				return
 			}
 			upgrader.schedule(llmRequest(v, lang, advice), func(lines []string) {
@@ -755,23 +755,6 @@ func huellaComposicion(v *lcu.ChampSelectView) string {
 	b.WriteString("#")
 	escribir(v.Enemies)
 	return b.String()
-}
-
-// composicionCompleta dice si ya se sabe que eligieron todos los enemigos.
-//
-// Es la condicion para gastar una llamada a la IA: con la composicion a medio
-// armar, los tips todavia van a cambiar. Un hover cuenta, porque el tip ya es
-// el que corresponde a ese campeon.
-func composicionCompleta(v *lcu.ChampSelectView) bool {
-	if v == nil || len(v.Enemies) == 0 {
-		return false
-	}
-	for _, e := range v.Enemies {
-		if e.ChampionID == 0 {
-			return false
-		}
-	}
-	return true
 }
 
 // rolesEnOrden son los carriles que ofrecen los botones de la ventana, en el

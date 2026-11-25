@@ -300,7 +300,24 @@ func Advise(v *lcu.ChampSelectView, lang Lang) []Advice {
 	// Los que no pudimos ubicar van despues dentro de cada vuelta, no al
 	// final de todo: valen menos que un tip que sabe de quien habla, pero una
 	// primera linea suya vale mas que la segunda de otro.
-	for pass := 0; len(out) < MaxAdvice; pass++ {
+	// Mientras falten picks, UNA sola linea por rival.
+	//
+	// Sin esto el reparto le daba todo el presupuesto a los pocos enemigos
+	// conocidos y despues se lo sacaba: en una partida real, con dos rivales
+	// elegidos Pyke se llevo cinco de las siete lineas, y al completarse la
+	// composicion se quedo con una. Desde la ventana eso no se ve como "hay
+	// tips nuevos", se ve como el texto que estabas leyendo moviendose solo.
+	// Lo reporto el usuario mirando la pantalla.
+	//
+	// Con una linea por rival, cada pick agrega una linea y no reacomoda las
+	// que ya estaban. La profundidad llega cuando estan los cinco, que es
+	// ademas cuando sirve.
+	pasadas := MaxAdvice
+	if !CompositionComplete(v) {
+		pasadas = 1
+	}
+
+	for pass := 0; pass < pasadas && len(out) < MaxAdvice; pass++ {
 		added := false
 
 		filas := make([][]Advice, 0, len(byRelation)+len(generic))
@@ -415,6 +432,26 @@ func resolveRelation(myRole lcu.Position, enemy lcu.Slot, rank map[Relation]int)
 		return RelNone, false
 	}
 	return best, true
+}
+
+// CompositionComplete dice si ya se sabe que eligieron todos los enemigos.
+//
+// Tiene dos usuarios y los dos la necesitan por el mismo motivo: con la
+// composicion a medio armar, lo que se muestra todavia va a cambiar. El
+// reparto de abajo la usa para no repartir de mas, y cmd/loltips para no
+// gastar una llamada a la IA en tips que en diez segundos ya no van a estar.
+//
+// Un hover cuenta, porque el tip ya es el que corresponde a ese campeon.
+func CompositionComplete(v *lcu.ChampSelectView) bool {
+	if v == nil || len(v.Enemies) == 0 {
+		return false
+	}
+	for _, e := range v.Enemies {
+		if e.ChampionID == 0 {
+			return false
+		}
+	}
+	return true
 }
 
 // yourName es el nombre de TU campeon, para que la tarjeta de RelYou lleve tu
