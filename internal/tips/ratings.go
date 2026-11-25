@@ -108,8 +108,14 @@ func teamDamageAdvice(lang Lang, enemies []lcu.Slot) string {
 // recurso es esquivarlos, con tres hay que poder atravesarlos.
 const minTankyForPen = 3
 
-// teamPenetrationAdvice es el unico tip que habla de que comprar para pegar, y
-// no de que comprar para sobrevivir.
+// penetrationAdvice es el unico tip que habla de que comprar para pegar, y no
+// de que comprar para sobrevivir.
+//
+// Vive en la tarjeta de [RelYou] y no en la de composicion, aunque mire el
+// aguante de ellos: lo que decide cual de las dos penetraciones nombrar es TU
+// tipo de daño. Con la etiqueta "composicion" se leia como un dato sobre el
+// equipo rival, que es justo el problema de encuadre que la tarjeta de RelYou
+// vino a arreglar.
 //
 // No nombra ningun objeto a proposito: los nombres cambian de temporada en
 // temporada y ademas cambian con el idioma del cliente, asi que una tabla de
@@ -120,7 +126,7 @@ const minTankyForPen = 3
 // no sabemos tu tipo de daño —pasa cuando el cliente tarda en contestar— el
 // consejo igual sirve en su forma generica: lo que no se puede hacer es decir
 // "de armadura" cuando pegas magico.
-func teamPenetrationAdvice(lang Lang, mine lcu.Ratings, enemies []lcu.Slot) string {
+func penetrationAdvice(lang Lang, mine lcu.Ratings, enemies []lcu.Slot) string {
 	var tanky, known int
 	for _, e := range enemies {
 		if !e.Ratings.Known() {

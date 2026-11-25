@@ -25,7 +25,7 @@ func TestTuPlanElRelojDeLaPartida(t *testing.T) {
 	}
 
 	// Vos tardio contra mayoria temprana: hay que avisarlo.
-	got := yourPlanAdvice(ES, Attrs{MobMedium, ReachShort, SpikeLate, 0}, tempranos)
+	got := yourPlanAdvice(ES, Attrs{MobMedium, ReachShort, SpikeLate, 0}, lcu.Ratings{}, tempranos)
 	if len(got) != 1 || !strings.Contains(got[0], "sobrevivir") {
 		t.Errorf("tardio contra tempranos: esperaba el aviso del reloj, hubo %q", got)
 	}
@@ -35,14 +35,14 @@ func TestTuPlanElRelojDeLaPartida(t *testing.T) {
 		enemigo("vayne", 0), enemigo("kayle", 0),
 		enemigo("jinx", 0), enemigo("veigar", 0),
 	}
-	got = yourPlanAdvice(ES, Attrs{MobMedium, ReachShort, SpikeEarly, 0}, tardios)
+	got = yourPlanAdvice(ES, Attrs{MobMedium, ReachShort, SpikeEarly, 0}, lcu.Ratings{}, tardios)
 	if len(got) != 1 || !strings.Contains(got[0], "se alarga") {
 		t.Errorf("temprano contra tardios: esperaba el aviso inverso, hubo %q", got)
 	}
 
 	// Mismo reloj que ellos: no hay nada que decir. Un consejo que aplica
 	// siempre no es un consejo.
-	if got := yourPlanAdvice(ES, Attrs{MobMedium, ReachShort, SpikeEarly, 0}, tempranos); len(got) != 0 {
+	if got := yourPlanAdvice(ES, Attrs{MobMedium, ReachShort, SpikeEarly, 0}, lcu.Ratings{}, tempranos); len(got) != 0 {
 		t.Errorf("mismo reloj: esperaba silencio, hubo %q", got)
 	}
 }
@@ -50,7 +50,7 @@ func TestTuPlanElRelojDeLaPartida(t *testing.T) {
 // Con la composicion a medio armar, "casi todos ellos" seria mentira.
 func TestTuPlanCallaConPocosEnemigos(t *testing.T) {
 	tres := []lcu.Slot{enemigo("blitzcrank", 0), enemigo("leona", 0), enemigo("nautilus", 0)}
-	if got := yourPlanAdvice(ES, Attrs{MobMedium, ReachShort, SpikeLate, 0}, tres); len(got) != 0 {
+	if got := yourPlanAdvice(ES, Attrs{MobMedium, ReachShort, SpikeLate, 0}, lcu.Ratings{}, tres); len(got) != 0 {
 		t.Errorf("con 3 enemigos esperaba silencio, hubo %q", got)
 	}
 }
@@ -61,13 +61,13 @@ func TestTuPlanSinEscapeContraMuchoControl(t *testing.T) {
 		enemigo("nautilus", 3), enemigo("thresh", 2),
 	}
 
-	got := yourPlanAdvice(ES, Attrs{MobLow, ReachLong, SpikeMid, 0}, conCC)
+	got := yourPlanAdvice(ES, Attrs{MobLow, ReachLong, SpikeMid, 0}, lcu.Ratings{}, conCC)
 	if len(got) != 1 || !strings.Contains(got[0], "control de masas") {
 		t.Errorf("sin escape contra mucho CC: esperaba el aviso, hubo %q", got)
 	}
 
 	// Con movilidad, el mismo equipo no genera el aviso: podes salir.
-	if got := yourPlanAdvice(ES, Attrs{MobHigh, ReachLong, SpikeMid, 0}, conCC); len(got) != 0 {
+	if got := yourPlanAdvice(ES, Attrs{MobHigh, ReachLong, SpikeMid, 0}, lcu.Ratings{}, conCC); len(got) != 0 {
 		t.Errorf("con movilidad esperaba silencio, hubo %q", got)
 	}
 
@@ -76,18 +76,21 @@ func TestTuPlanSinEscapeContraMuchoControl(t *testing.T) {
 		enemigo("blitzcrank", 3), enemigo("leona", 3),
 		enemigo("nautilus", 1), enemigo("thresh", 1),
 	}
-	if got := yourPlanAdvice(ES, Attrs{MobLow, ReachLong, SpikeMid, 0}, pocoCC); len(got) != 0 {
+	if got := yourPlanAdvice(ES, Attrs{MobLow, ReachLong, SpikeMid, 0}, lcu.Ratings{}, pocoCC); len(got) != 0 {
 		t.Errorf("con 2 de CC alto esperaba silencio, hubo %q", got)
 	}
 }
 
-// Sin ficha de tu campeon no hay plan: menos consejos, nunca inventados.
-func TestTuPlanSinTusAtributosNoDiceNada(t *testing.T) {
+// Sin ficha de tu campeon se pierden las reglas que la necesitan —el reloj y
+// el escape— y no se inventa nada en su lugar. La penetracion no entra aca
+// porque no depende de los atributos: eso lo cubre
+// TestTuPlanIncluyeLaPenetracion.
+func TestTuPlanSinAtributosPierdeElRelojYElEscape(t *testing.T) {
 	enemigos := []lcu.Slot{
 		enemigo("blitzcrank", 3), enemigo("leona", 3),
 		enemigo("nautilus", 3), enemigo("thresh", 3),
 	}
-	if got := yourPlanAdvice(ES, Attrs{}, enemigos); len(got) != 0 {
+	if got := yourPlanAdvice(ES, Attrs{}, lcu.Ratings{}, enemigos); len(got) != 0 {
 		t.Errorf("sin atributos propios esperaba silencio, hubo %q", got)
 	}
 }
@@ -100,8 +103,8 @@ func TestTuPlanHablaLosDosIdiomas(t *testing.T) {
 	}
 	mios := Attrs{MobLow, ReachShort, SpikeLate, 0}
 
-	es := yourPlanAdvice(ES, mios, enemigos)
-	en := yourPlanAdvice(EN, mios, enemigos)
+	es := yourPlanAdvice(ES, mios, lcu.Ratings{}, enemigos)
+	en := yourPlanAdvice(EN, mios, lcu.Ratings{}, enemigos)
 	if len(es) != len(en) || len(es) == 0 {
 		t.Fatalf("distinta cantidad de tips por idioma: %d vs %d", len(es), len(en))
 	}
@@ -122,12 +125,68 @@ func TestTuPlanNuncaPasaDeUnaLinea(t *testing.T) {
 		enemigo("blitzcrank", 3), enemigo("leona", 3),
 		enemigo("nautilus", 3), enemigo("renekton", 3),
 	}
-	got := yourPlanAdvice(ES, attrsFor("jinx"), enemigos)
+	got := yourPlanAdvice(ES, attrsFor("jinx"), lcu.Ratings{}, enemigos)
 	if len(got) != 1 {
 		t.Fatalf("esperaba 1 linea, hubo %d: %q", len(got), got)
 	}
 	// Gana el reloj, que cambia como jugas los diez minutos enteros.
 	if !strings.Contains(got[0], "sobrevivir") {
 		t.Errorf("esperaba que ganara el tip del reloj, fue %q", got[0])
+	}
+}
+
+// La penetracion es ahora un tip tuyo y no de composicion: lo que decide cual
+// de las dos nombrar es TU tipo de daño, no el equipo de enfrente.
+func TestTuPlanIncluyeLaPenetracion(t *testing.T) {
+	tanque := func(alias string) lcu.Slot {
+		return lcu.Slot{ChampionAlias: alias, ChampionName: alias, ChampionID: 1,
+			Ratings: lcu.Ratings{Damage: 2, Durability: 3, CrowdControl: 2, Mobility: 1}}
+	}
+	// Spikes variados y poco control: ni el reloj ni el escape tienen nada que
+	// decir, asi que lo que salga es la penetracion.
+	resistentes := []lcu.Slot{
+		tanque("shen"), tanque("nami"), tanque("ahri"), tanque("kaisa"), tanque("shaco"),
+	}
+	mios := Attrs{MobMedium, ReachShort, SpikeMid, 0}
+
+	fisico := lcu.Ratings{Damage: 3, Durability: 1, CrowdControl: 1, Mobility: 2, DamageType: "physical"}
+	got := yourPlanAdvice(ES, mios, fisico, resistentes)
+	if len(got) != 1 || got[0] != message(ES, msgTeamPenArmor) {
+		t.Errorf("pegando fisico esperaba la penetracion de armadura, hubo %q", got)
+	}
+
+	magico := lcu.Ratings{Damage: 3, Durability: 1, CrowdControl: 1, Mobility: 2, DamageType: "magic"}
+	got = yourPlanAdvice(ES, mios, magico, resistentes)
+	if len(got) != 1 || got[0] != message(ES, msgTeamPenMagic) {
+		t.Errorf("pegando magico esperaba la penetracion magica, hubo %q", got)
+	}
+
+	// Sin ficha de tu campeon igual sale: a esta regla le alcanza con los
+	// numeros que da el cliente, no necesita atributos escritos a mano.
+	got = yourPlanAdvice(ES, Attrs{}, fisico, resistentes)
+	if len(got) != 1 {
+		t.Errorf("sin atributos propios la penetracion tendria que salir igual, hubo %q", got)
+	}
+}
+
+// Cuando aplican el reloj Y la penetracion, gana el reloj: como se juega la
+// partida entera manda sobre que comprar.
+func TestTuPlanPrefiereElRelojALaPenetracion(t *testing.T) {
+	tempranoYTanque := func(alias string) lcu.Slot {
+		return lcu.Slot{ChampionAlias: alias, ChampionName: alias, ChampionID: 1,
+			Ratings: lcu.Ratings{Damage: 2, Durability: 3, CrowdControl: 2, Mobility: 1}}
+	}
+	enemigos := []lcu.Slot{
+		tempranoYTanque("blitzcrank"), tempranoYTanque("leona"),
+		tempranoYTanque("nautilus"), tempranoYTanque("renekton"),
+	}
+	fisico := lcu.Ratings{Damage: 3, Durability: 1, DamageType: "physical"}
+
+	got := yourPlanAdvice(ES, Attrs{MobHigh, ReachShort, SpikeLate, 0}, fisico, enemigos)
+	if len(got) != 1 {
+		t.Fatalf("esperaba 1 linea, hubo %d: %q", len(got), got)
+	}
+	if got[0] != message(ES, msgYouLateVsEarly) {
+		t.Errorf("esperaba que ganara el reloj, fue %q", got[0])
 	}
 }

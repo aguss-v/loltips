@@ -18,11 +18,40 @@ import "github.com/aguss-v/loltips/internal/lcu"
 // datos que hay, y la que no se puede afirmar no se dice. Sin atributos
 // escritos a mano o sin numeros de Riot, esto devuelve nada, que es un estado
 // aceptable.
-func yourPlanAdvice(lang Lang, mine Attrs, enemies []lcu.Slot) []string {
-	if !mine.known() {
-		return nil
+func yourPlanAdvice(lang Lang, mine Attrs, myRatings lcu.Ratings, enemies []lcu.Slot) []string {
+	var out []string
+
+	// Las dos primeras necesitan tu ficha escrita a mano; la de penetracion no,
+	// le alcanza con los numeros que da el cliente.
+	if mine.known() {
+		out = append(out, relojYEscape(lang, mine, enemies)...)
 	}
 
+	// 3. Que comprar para pegar. Es la que mas seguido tiene algo para decir,
+	//    y la que mas rinde: contra una composicion resistente, seguir sumando
+	//    daño rinde menos que poder atravesarla.
+	if text := penetrationAdvice(lang, myRatings, enemies); text != "" {
+		out = append(out, text)
+	}
+
+	// Una sola, aunque apliquen varias.
+	//
+	// Con cinco rivales y siete lineas de presupuesto, dos tips sobre vos
+	// dejan a todos los rivales con una sola. Un campeon mudo en pantalla es
+	// lo que mas se nota, y es justo lo que el reparto round-robin existe para
+	// evitar: no tiene sentido romperlo desde afuera.
+	//
+	// El orden de arriba es la prioridad: primero como se juega la partida
+	// entera, despues como pararte en una pelea, y al final que comprar.
+	if len(out) > 1 {
+		out = out[:1]
+	}
+
+	return out
+}
+
+// relojYEscape son las dos reglas que salen de los atributos escritos a mano.
+func relojYEscape(lang Lang, mine Attrs, enemies []lcu.Slot) []string {
 	var out []string
 
 	// 1. El reloj de la partida. Para un principiante esto es lo que mas
@@ -44,21 +73,6 @@ func yourPlanAdvice(lang Lang, mine Attrs, enemies []lcu.Slot) []string {
 	//    cada pelea de la partida.
 	if mine.Mobility == MobLow && cuentaControlAlto(enemies) >= minCCParaNoEntrar {
 		out = append(out, message(lang, msgYouNoEscapeVsCC))
-	}
-
-	// Una sola, aunque las dos apliquen.
-	//
-	// Con cinco rivales y seis lineas de presupuesto, dos tips sobre vos dejan
-	// a un enemigo sin ninguna. Un campeon mudo en pantalla es lo que mas se
-	// nota y lo que el reparto round-robin existe para evitar: no tiene
-	// sentido romperlo desde afuera. Pasa de verdad —Jinx contra una
-	// composicion temprana y con mucho control dispara las dos— y ahi se
-	// quedaba sin tip el quinto rival.
-	//
-	// Gana la primera, el reloj de la partida, porque cambia como jugas los
-	// diez minutos enteros y no solo como te parás en una pelea.
-	if len(out) > 1 {
-		out = out[:1]
 	}
 
 	return out

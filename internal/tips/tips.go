@@ -172,7 +172,7 @@ func Advise(v *lcu.ChampSelectView, lang Lang) []Advice {
 	// rival. Arriba de los de composicion porque antes de saber que comprar
 	// hay que saber si esta partida se juega para adelante o para atras.
 	var out []Advice
-	for _, text := range yourPlanAdvice(lang, mine, v.Enemies) {
+	for _, text := range yourPlanAdvice(lang, mine, myRatings, v.Enemies) {
 		if !nuevo(text) {
 			continue
 		}
@@ -188,9 +188,6 @@ func Advise(v *lcu.ChampSelectView, lang Lang) []Advice {
 	// con ningun carril porque no habla de un campeon, y es el que mas rinde
 	// para alguien que esta empezando.
 	if text := teamDamageAdvice(lang, v.Enemies); nuevo(text) {
-		out = append(out, Advice{Relation: RelTeam, Label: RelTeam.Label(lang), Text: text})
-	}
-	if text := teamPenetrationAdvice(lang, myRatings, v.Enemies); nuevo(text) {
 		out = append(out, Advice{Relation: RelTeam, Label: RelTeam.Label(lang), Text: text})
 	}
 

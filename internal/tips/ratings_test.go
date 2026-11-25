@@ -205,7 +205,7 @@ func TestSinRolesHablanTodosLosEnemigos(t *testing.T) {
 	}
 }
 
-func TestTeamPenetrationAdvice(t *testing.T) {
+func TestPenetrationAdvice(t *testing.T) {
 	tanques := []lcu.Slot{
 		{Ratings: lcu.Ratings{Damage: 1, Durability: 3}},
 		{Ratings: lcu.Ratings{Damage: 2, Durability: 3}},
@@ -218,17 +218,17 @@ func TestTeamPenetrationAdvice(t *testing.T) {
 	// ellos: decirle "de armadura" a un mago es mandarlo a comprar lo que no
 	// le sirve.
 	fisico := lcu.Ratings{Damage: 3, Durability: 1, DamageType: "physical"}
-	if got := teamPenetrationAdvice(ES, fisico, tanques); got != message(ES, msgTeamPenArmor) {
+	if got := penetrationAdvice(ES, fisico, tanques); got != message(ES, msgTeamPenArmor) {
 		t.Errorf("pegando físico contra 3 tanques va penetración de armadura, dijo %q", got)
 	}
 
 	magico := lcu.Ratings{Damage: 3, Durability: 1, DamageType: "magic"}
-	if got := teamPenetrationAdvice(ES, magico, tanques); got != message(ES, msgTeamPenMagic) {
+	if got := penetrationAdvice(ES, magico, tanques); got != message(ES, msgTeamPenMagic) {
 		t.Errorf("pegando mágico va penetración mágica, dijo %q", got)
 	}
 
 	// Sin saber tu tipo de daño el consejo sigue siendo cierto, pero generico.
-	if got := teamPenetrationAdvice(ES, lcu.Ratings{}, tanques); got != message(ES, msgTeamPenAny) {
+	if got := penetrationAdvice(ES, lcu.Ratings{}, tanques); got != message(ES, msgTeamPenAny) {
 		t.Errorf("sin saber tu daño va la forma genérica, dijo %q", got)
 	}
 
@@ -240,7 +240,7 @@ func TestTeamPenetrationAdvice(t *testing.T) {
 		{Ratings: lcu.Ratings{Damage: 3, Durability: 1}},
 		{Ratings: lcu.Ratings{Damage: 3, Durability: 2}},
 	}
-	if got := teamPenetrationAdvice(ES, fisico, blandos); got != "" {
+	if got := penetrationAdvice(ES, fisico, blandos); got != "" {
 		t.Errorf("con 2 de 5 resistentes no hay que decir nada, dijo %q", got)
 	}
 
@@ -252,7 +252,7 @@ func TestTeamPenetrationAdvice(t *testing.T) {
 		{},
 		{},
 	}
-	if got := teamPenetrationAdvice(ES, fisico, temprano); got != "" {
+	if got := penetrationAdvice(ES, fisico, temprano); got != "" {
 		t.Errorf("con 3 de 5 elegidos todavía no se puede afirmar, dijo %q", got)
 	}
 }
