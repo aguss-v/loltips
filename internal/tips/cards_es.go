@@ -66,8 +66,8 @@ var cardsES = map[string][]Threat{
 		{Text: "Tiene un salto corto casi siempre listo: para matarlo hay que cortarle la salida antes, no perseguirlo después."},
 	},
 	"kaisa": {
-		{Text: "Las inmovilizaciones de sus aliados le cargan la pasiva: si te agarra un control, el daño que viene después es mucho peor."},
-		{Text: "Su definitiva la trae encima tuyo desde lejos: estar lejos no te protege si ya te marcó."},
+		{Text: "Su definitiva solo salta a alguien marcado, y la W te marca desde larguísimo: si te pegó la W, puede caerte encima desde fuera de la pantalla."},
+		{Text: "Las inmovilizaciones de sus aliados también te marcan: si su support te agarra, ella ya tiene el salto habilitado."},
 	},
 	"lulu": {
 		{Text: "Su W te convierte en un animalito y te deja sin ataques ni habilidades: si vas a entrar, contá con que te apaga unos segundos."},

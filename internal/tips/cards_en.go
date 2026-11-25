@@ -53,8 +53,8 @@ var cardsEN = map[string][]Threat{
 		{Text: "He has a short blink up almost always: to kill him you cut his exit first, you don't chase him after."},
 	},
 	"kaisa": {
-		{Text: "Crowd control from her allies stacks her passive: if something locks you down, the damage that follows is much worse."},
-		{Text: "Her ultimate brings her onto you from far away: being far doesn't protect you once she has marked you."},
+		{Text: "Her ultimate only jumps to someone marked, and her W marks you from very far: once the W hits you, she can land on you from off screen."},
+		{Text: "Crowd control from her allies marks you too: if their support catches you, her jump is already available."},
 	},
 	"lulu": {
 		{Text: "Her W turns you into a critter with no attacks and no abilities: if you're going in, count on being switched off for a few seconds."},

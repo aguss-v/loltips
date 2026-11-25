@@ -217,7 +217,7 @@ func threatsFor(lang Lang, alias string, relation Relation) []string {
 // definitiva y ES la pelea entera. Pensando que venia un combo detras, jugo
 // esperando algo que no existia.
 //
-// De ahi tres reglas, ademas de las tres de cards_es.go:
+// De ahi cinco reglas, ademas de las tres de cards_es.go:
 //
 //  4. **Nombrá la habilidad.** "Su W aturde" se puede mirar en pantalla; "tiene
 //     control de masas" no se puede hacer nada con eso.
@@ -229,6 +229,27 @@ func threatsFor(lang Lang, alias string, relation Relation) []string {
 //     "cuando ya usó la primera mitad de la E". Un consejo sin momento no
 //     cambia ninguna decision.
 //
+//  7. **Lo que te mata va primero.** El orden dentro de la ficha es
+//     prioridad, no cronologia: con el presupuesto de pantalla, el segundo
+//     tip de un campeon muchas veces no se muestra. La ficha de Kai'Sa
+//     empezaba por "las inmovilizaciones de sus aliados le cargan la pasiva"
+//     y dejaba segundo el salto de la definitiva, que es con lo que te mata.
+//     Lo marco un usuario mirando la ventana en una partida.
+//
+//  8. **Si es un combo, contá el combo.** Dos habilidades que se habilitan
+//     entre si son UN tip, no dos: "su definitiva solo salta a alguien
+//     marcado, y la W te marca desde lejisimos" dice que hacer (no comerse la
+//     W) y que esperar. Partido en dos lineas, cada mitad parece opcional y
+//     la que importa puede no entrar en pantalla.
+//
 // Las habilidades se verifican contra la descripcion que da el cliente, no de
 // memoria: el JSON de cada campeon trae nombre y texto de cada hechizo. Ver
 // CONTRIBUTING.md.
+//
+// **Mirá `dynamicDescription`, no solo `description`.** Son dos campos
+// distintos del mismo JSON y el segundo suele ser una linea de resumen. En
+// Kai'Sa, `description` dice solo "se desplaza cerca de un campeon enemigo";
+// `dynamicDescription` agrega "afectado por Plasma" y el escudo, que es
+// justamente lo que hace que el combo exista. Las fichas escritas mirando
+// solo `description` pueden estar perdiendose la condicion que las hace
+// accionables.
