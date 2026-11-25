@@ -29,12 +29,14 @@ var cardsEN = map[string][]Threat{
 		{Text: "His stun has to be charged, and the longer he charges the further it reaches: that charge time is your warning to move."},
 	},
 	"hecarim": {
-		{Text: "The more speed he has, the harder he hits: if you see him coming in fast, he's not just arriving quickly, he's hitting harder."},
-		{Text: "His E lets him go through units and knock you back: standing behind the minions doesn't stop him."},
+		{Text: "His ultimate ends in a shockwave that fears, and the longer he charged the longer it lasts: if he comes from far, the fear is long."},
+		{Text: "The faster he's moving the harder he hits: if you see him arrive at speed, it's not just that he arrives fast."},
+		{Text: "His E lets him go through units and knock you back: standing among minions doesn't stop him."},
 	},
 	"jhin": {
-		{On: []Relation{RelLane, RelPartner}, Text: "He has four bullets and then reloads: count the shots, because while he reloads he can't defend himself."},
-		{Text: "His E is an invisible trap that slows you when you step on it: don't walk into brush blind, especially on low health."},
+		{Text: "His W roots you if one of his allies hit you recently: after taking something from the support, the next long shot pins you."},
+		{Text: "He has four bullets and then reloads: count the shots, because while he reloads he can't defend himself."},
+		{Text: "His E is an invisible trap that slows you when you step on it: don't walk into brush blind, especially at low health."},
 	},
 	"soraka": {
 		{Text: "Her E silences you while you're inside it and roots you when it ends: leave the zone the moment you see it on the ground."},
@@ -65,8 +67,9 @@ var cardsEN = map[string][]Threat{
 		{On: []Relation{RelLane, RelJungle}, Text: "His jump needs a unit to land on: away from minions and with nothing in the brush, he has no way in."},
 	},
 	"aatrox": {
-		{On: []Relation{RelLane}, Text: "His W drags you back if you don't leave the marked area: the moment it catches you, walking out is the first thing to do."},
-		{On: []Relation{RelLane}, Text: "He heals by hitting champions: long trades with him are healing him, and grievous wounds is what stops that."},
+		{Text: "His Q only knocks you up if the tip hits you: stood close to him, the same swing doesn't lift you."},
+		{Text: "His W pulls you back if you don't leave the marked zone: once it hits, the first thing to do is walk out."},
+		{Text: "He heals off hitting champions: trading long with him is healing him, and healing cuts are what stop him."},
 	},
 	"masteryi": {
 		{Text: "His Q makes him untargetable while it travels: save your stun for when he lands, not for when he jumps."},
@@ -81,20 +84,25 @@ var cardsEN = map[string][]Threat{
 		{On: bot, Text: "His lantern can save the ADC from a dive: don't count the kill until he's far away."},
 	},
 	"leona": {
-		{On: bot, Text: "Her all-in starts with the stun. From level 2 on, that's the most dangerous moment in lane."},
+		{Text: "Her all-in starts with the stun. From level 2 that's the most dangerous moment of the lane."},
+		{Text: "Her ultimate only stuns in the center: at the edge it just slows, so one step out changes the fight."},
+		{Text: "Her E brings her to you and roots you: being far isn't enough once she's thrown it."},
 	},
 	"nautilus": {
 		{On: bot, Text: "Anything blocks his hook, even a minion: don't dodge it, body-block it."},
 	},
 	"pyke": {
-		{Text: "His ultimate executes: at low health you're not in danger, you're dead. Go back earlier than feels right."},
-		{On: bot, Text: "He's a support who walks the river: if he leaves lane, he isn't farming."},
+		{Text: "His ultimate executes: at low health you're not in danger, you're dead. Go back sooner than feels right."},
+		{Text: "His E leaves a ghost that travels back to him and stuns: the danger isn't the dash, it's what comes back."},
+		{Text: "He's a support who walks the river: if he disappears from lane, he isn't farming."},
 	},
 	"rakan": {
 		{On: bot, Text: "His engage is ranged and returns on its own: pushing him away doesn't leave him exposed."},
 	},
 	"morgana": {
-		{On: bot, Text: "Her shield blocks the next CC: don't spend your key ability straight into it."},
+		{Text: "Her ultimate chains you and, if you don't get away in time, stuns everyone still tied: breaking the chain means walking far."},
+		{Text: "Her Q roots for a very long time and is a straight skillshot: with that on you, the rest of the combo is free."},
+		{Text: "Her shield blocks the next piece of crowd control: don't spend your key ability straight into it."},
 	},
 	"lux": {
 		{On: bot, Text: "If her first ability lands, the whole combo follows: don't walk in a straight line."},
@@ -111,7 +119,9 @@ var cardsEN = map[string][]Threat{
 		{On: []Relation{RelJungle}, Text: "His engage is ranged and pulls him to you: standing against a wall makes it easier for him."},
 	},
 	"warwick": {
-		{On: []Relation{RelJungle}, Text: "He senses low health and runs faster at you: on a low health bar you aren't safe even far away."},
+		{Text: "His ultimate suppresses you for several seconds while he hits you and heals off it: you can't answer anything until it ends."},
+		{Text: "His E ends in a howl that fears: if you see him tanking hits doing nothing, the fear is what's coming."},
+		{Text: "He senses you at low health and runs faster toward you: with a low bar you're not safe even far away."},
 	},
 
 	"caitlyn": {
@@ -123,7 +133,9 @@ var cardsEN = map[string][]Threat{
 		{On: bot, Text: "Without catching his axes he loses half his damage: fight him when the catch makes him move badly."},
 	},
 	"jinx": {
-		{On: bot, Text: "A kill nearby makes her unstoppable for a while: don't fight next to her right after she kills someone."},
+		{Text: "Her ultimate crosses half the screen and hits harder the less health you have: with a low bar, being far away doesn't make you safe."},
+		{Text: "Her ground traps root you when you step on them: in a fight near her, watch where you walk."},
+		{Text: "A nearby takedown speeds her up and it doesn't stop: don't fight beside her right after she gets a kill."},
 	},
 	"ashe": {
 		{On: bot, Text: "Her ultimate stuns from off-screen and starts a gank: don't stand still on low health."},
@@ -133,12 +145,14 @@ var cardsEN = map[string][]Threat{
 	},
 
 	"darius": {
-		{On: []Relation{RelLane}, Text: "His bleed stacks: at five stacks the damage is brutal. Hit and step out, don't fight long."},
-		{On: []Relation{RelLane}, Text: "His pull drags you to him: once it lands you're in range of everything he has."},
+		{Text: "His ultimate hits harder for every bleed stack on you, and resets if it kills: at five stacks he executes you from far more health than you'd think."},
+		{Text: "His Q does the big damage with the blade: stand close and the handle hits for much less and adds no bleed stack."},
+		{Text: "His pull drags you to him: once he grabs you, you're in range of everything he has."},
 	},
 	"garen": {
-		{On: []Relation{RelLane}, Text: "His opener silences: if it hits, you can't use anything for a few seconds."},
-		{On: []Relation{RelLane}, Text: "His ultimate executes at low health: don't stay in lane assuming it won't reach you."},
+		{Text: "His first hit silences: if it lands, you can't use anything for a few seconds."},
+		{Text: "His Q clears slows off him and speeds him up: slowing him to escape doesn't work, that's exactly what he uses it for."},
+		{Text: "His ultimate executes at low health: don't stay in lane thinking he can't reach you."},
 	},
 	"malphite": {
 		{On: []Relation{RelLane, RelRoamer}, Text: "From level 6 his ultimate starts fights with no warning: don't group up in a line."},
@@ -166,10 +180,13 @@ var cardsEN = map[string][]Threat{
 	},
 
 	"zed": {
-		{On: []Relation{RelLane, RelRoamer}, Text: "Level 6 is the jump: his ultimate plus the combo kills outright. Be careful when you don't know where he is."},
+		{Text: "His ultimate marks you and a few seconds later repeats part of everything he hit you with: that wait is to get out or shield, not to fight."},
+		{Text: "Level 6 is the jump: his ultimate plus the combo kills outright. Be careful when you don't know where he is."},
 	},
 	"yasuo": {
-		{On: []Relation{RelLane, RelLaner, RelPartner}, Text: "His wall blocks anything that flies: don't throw ranged abilities into it."},
+		{Text: "His ultimate can only be cast on someone who is airborne: if nobody knocks you up, he doesn't have it."},
+		{Text: "His third Q throws a ranged tornado that knocks up: once you see him with both stacks, don't stand in a line."},
+		{Text: "His wall blocks anything that flies: don't throw ranged abilities into the wall."},
 	},
 	"veigar": {
 		{On: []Relation{RelLane, RelRoamer}, Text: "His cage only stuns on the edge: once you're inside, leaving the wrong way is death."},
@@ -178,7 +195,9 @@ var cardsEN = map[string][]Threat{
 		{On: []Relation{RelLane, RelRoamer}, Text: "Every fourth ability makes her next hit stun: check that counter before stepping up."},
 	},
 	"katarina": {
-		{On: []Relation{RelLane, RelRoamer}, Text: "She heals off every nearby death: don't fight around her as a group while she's alive."},
+		{Text: "Her ultimate is a channel: any stun or root cuts it. That's the window where the fight is decided."},
+		{Text: "She jumps to her daggers: the dagger on the ground is where she's coming in from, not where she is now."},
+		{Text: "She heals on every nearby takedown: don't fight around her as a group while she's alive."},
 	},
 	"monkeyking": {
 		{On: []Relation{RelLane}, Text: "He leaves a clone to fool you: if he seems to stand still, that probably isn't him."},
@@ -266,8 +285,8 @@ var cardsEN = map[string][]Threat{
 		{Text: "Her E is two blades and the stun is where they cross, not where she throws them: step out of the middle, not off the line."},
 	},
 	"mordekaiser": {
-		{Text: "His ultimate takes you to a separate 1v1 for several seconds: nobody can help you in there, so the fight is decided before he casts it."},
-		{Text: "His E drags you toward him: standing away from the group isn't enough if you're still inside the range."},
+		{Text: "His ultimate takes you to a separate 1v1 and steals part of your stats while it lasts: in there you're weaker, and nobody can help you."},
+		{Text: "His E drags you toward him: being away from the group isn't enough if you're still in range."},
 	},
 	"sett": {
 		{Text: "His W gives back the damage you dealt him: the harder you hit him, the harder it hits. After a long trade, leave the cone."},

@@ -165,9 +165,15 @@ func TestAsciiFold(t *testing.T) {
 	}
 }
 
-// El caso que pidió el usuario: Vayne contra Morgana. Casi todos estos tips no
-// están escritos a mano, salen de comparar atributos.
-func TestPrintViewConTipsDerivados(t *testing.T) {
+// El caso que pidió el usuario: Vayne contra Morgana, con el rol de ella sin
+// confirmar.
+//
+// Cuando se escribió, Morgana no tenía ficha y los tips salían de comparar
+// atributos; de ahí el nombre. Hoy tiene tres escritas a mano y le ganan al
+// presupuesto, que es la prioridad de diseño: la ficha primero, lo derivado
+// para rellenar. La capa derivada tiene su propio test en
+// internal/tips/tips_test.go, así que acá lo que importa es el '?'.
+func TestPrintViewConRolConjeturado(t *testing.T) {
 	view := &lcu.ChampSelectView{
 		TimerPhase:    "BAN_PICK",
 		TimeLeft:      18 * time.Second,
@@ -195,8 +201,13 @@ func TestPrintViewConTipsDerivados(t *testing.T) {
 	if !strings.Contains(salida, "duo?") {
 		t.Error("falta el '?' que marca que el rol de Morgana es una conjetura")
 	}
-	if !strings.Contains(salida, "inmovilizacion") {
-		t.Error("falta el tip derivado de su CC")
+	// Su ficha tiene que estar, y con el orden de la regla 7: lo que te mata
+	// primero. En Morgana eso es la definitiva, no el escudo.
+	if !strings.Contains(salida, "encadena") {
+		t.Error("falta el primer tip de la ficha de Morgana")
+	}
+	if i, j := strings.Index(salida, "encadena"), strings.Index(salida, "escudo bloquea"); i < 0 || j < 0 || i > j {
+		t.Error("la definitiva de Morgana tiene que ir antes que su escudo")
 	}
 }
 

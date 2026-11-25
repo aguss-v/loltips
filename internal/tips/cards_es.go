@@ -42,11 +42,13 @@ var cardsES = map[string][]Threat{
 		{Text: "Su aturdimiento lo tiene que cargar, y cuanto más carga más lejos llega: ese tiempo de carga es tu aviso para moverte."},
 	},
 	"hecarim": {
+		{Text: "Su definitiva termina en una onda que aterroriza, y cuanto más lejos cargó más dura: si viene de lejos, el miedo es largo."},
 		{Text: "Cuanta más velocidad tiene, más pega: si lo ves llegar lanzado, no es solo que llega rápido, también pega más fuerte."},
 		{Text: "Su E lo deja atravesar unidades y empujarte: meterte entre los minions no lo frena."},
 	},
 	"jhin": {
-		{On: []Relation{RelLane, RelPartner}, Text: "Tiene cuatro balas y después recarga: contá los disparos, porque mientras recarga no se puede defender."},
+		{Text: "Su W inmoviliza si un aliado suyo te pegó hace poco: después de comerte algo del support, el siguiente tiro largo te clava."},
+		{Text: "Tiene cuatro balas y después recarga: contá los disparos, porque mientras recarga no se puede defender."},
 		{Text: "Su E es una trampa invisible que te frena al pisarla: no entres al pasto sin mirar, sobre todo con poca vida."},
 	},
 	"soraka": {
@@ -78,8 +80,9 @@ var cardsES = map[string][]Threat{
 		{On: []Relation{RelLane, RelJungle}, Text: "Su salto necesita una unidad para llegar: lejos de los minions y sin nada en el pasto, no tiene cómo entrar."},
 	},
 	"aatrox": {
-		{On: []Relation{RelLane}, Text: "Su W te tira de vuelta si no salís de la zona marcada: cuando te enganche, lo primero es caminar afuera."},
-		{On: []Relation{RelLane}, Text: "Se cura pegándole a campeones: cambiar golpes largos con él es curarlo, y el corte de curación es lo que lo frena."},
+		{Text: "Su Q lanza por el aire solo si te pega con la punta: pegado a él, el mismo golpe no te levanta."},
+		{Text: "Su W te tira de vuelta si no salís de la zona marcada: cuando te enganche, lo primero es caminar afuera."},
+		{Text: "Se cura pegándole a campeones: cambiar golpes largos con él es curarlo, y el corte de curación es lo que lo frena."},
 	},
 	"masteryi": {
 		{Text: "Su Q lo vuelve intocable mientras viaja: guardá el aturdimiento para cuando aterrice, no para cuando salta."},
@@ -94,20 +97,25 @@ var cardsES = map[string][]Threat{
 		{On: bot, Text: "Su linterna le deja salvar al ADC de un dive: no cantes la muerte hasta que esté lejos."},
 	},
 	"leona": {
-		{On: bot, Text: "Su todo o nada arranca con el aturdimiento. Desde el nivel 2 es el momento más peligroso del carril."},
+		{Text: "Su todo o nada arranca con el aturdimiento. Desde el nivel 2 es el momento más peligroso del carril."},
+		{Text: "Su definitiva aturde solo en el centro: en el borde apenas ralentiza, así que un paso afuera cambia la pelea."},
+		{Text: "Su E la trae hasta vos y te inmoviliza: estar lejos no alcanza una vez que la tiró."},
 	},
 	"nautilus": {
 		{On: bot, Text: "Su gancho lo bloquea cualquier cosa, hasta un minion: no lo esquives, tapalo."},
 	},
 	"pyke": {
 		{Text: "Su ultimate ejecuta: con poca vida no estás en peligro, estás muerto. Volvé antes de lo que te parece."},
-		{On: bot, Text: "Es un support que camina por el río: si desaparece del carril, no está farmeando."},
+		{Text: "Su E deja un fantasma que vuelve hacia él y aturde: el peligro no es el desplazamiento, es lo que vuelve."},
+		{Text: "Es un support que camina por el río: si desaparece del carril, no está farmeando."},
 	},
 	"rakan": {
 		{On: bot, Text: "Su inicio es a distancia y vuelve solo: aunque lo alejes, no quedó expuesto."},
 	},
 	"morgana": {
-		{On: bot, Text: "Su escudo bloquea el próximo CC: no gastes tu habilidad clave justo contra él."},
+		{Text: "Su definitiva te encadena y, si no te alejás a tiempo, aturde a todos los que sigan atados: romper la cadena es caminar lejos."},
+		{Text: "Su Q inmoviliza larguísimo y es un proyectil recto: con eso encima, el resto del combo es gratis."},
+		{Text: "Su escudo bloquea el próximo CC: no gastes tu habilidad clave justo contra él."},
 	},
 	"lux": {
 		{On: bot, Text: "Si su primera habilidad te agarra, viene el combo entero: no camines en línea recta."},
@@ -124,7 +132,9 @@ var cardsES = map[string][]Threat{
 		{On: []Relation{RelJungle}, Text: "Su inicio es a distancia y lo trae hasta vos: pegado a una pared se lo hacés más fácil."},
 	},
 	"warwick": {
-		{On: []Relation{RelJungle}, Text: "Te detecta con poca vida y corre más rápido hacia vos: con la barra baja no estás a salvo ni lejos."},
+		{Text: "Su definitiva te suprime varios segundos mientras te pega y se cura con eso: no podés responder nada hasta que termine."},
+		{Text: "Su E termina en un aullido que aterroriza: si lo ves aguantando golpes sin hacer nada, lo que viene es el miedo."},
+		{Text: "Te detecta con poca vida y corre más rápido hacia vos: con la barra baja no estás a salvo ni lejos."},
 	},
 
 	"caitlyn": {
@@ -136,7 +146,9 @@ var cardsES = map[string][]Threat{
 		{On: bot, Text: "Si no junta sus hachas pierde la mitad del daño: pelealo cuando tenga que moverse mal para agarrarlas."},
 	},
 	"jinx": {
-		{On: bot, Text: "Con una muerte cerca se acelera y no para: no pelees a su lado justo cuando acaba de matar a alguien."},
+		{Text: "Su definitiva cruza media pantalla y pega más cuanta menos vida te queda: con la barra baja no estás a salvo por estar lejos."},
+		{Text: "Sus trampas del piso te inmovilizan al pisarlas: en una pelea cerca de ella, mirá dónde caminás."},
+		{Text: "Con una muerte cerca se acelera y no para: no pelees a su lado justo cuando acaba de matar a alguien."},
 	},
 	"ashe": {
 		{On: bot, Text: "Su ultimate aturde desde fuera de pantalla y es el inicio de un gank: no te quedes quieto con poca vida."},
@@ -146,12 +158,14 @@ var cardsES = map[string][]Threat{
 	},
 
 	"darius": {
-		{On: []Relation{RelLane}, Text: "Su sangrado se acumula: a cinco cargas el daño es brutal. Pegá y salí, no pelees largo."},
-		{On: []Relation{RelLane}, Text: "Su tirón te lleva hacia él: si te agarra, ya estás en rango de todo lo que tiene."},
+		{Text: "Su definitiva pega más por cada carga de sangrado que tengas encima, y si mata se repite: con cinco cargas te ejecuta desde mucha más vida de la que creés."},
+		{Text: "Su Q hace el daño grande con el filo: pegado a él, el mango pega mucho menos y encima no te suma sangrado."},
+		{Text: "Su tirón te lleva hacia él: si te agarra, ya estás en rango de todo lo que tiene."},
 	},
 	"garen": {
-		{On: []Relation{RelLane}, Text: "Su primer golpe silencia: si te toca, no vas a poder usar nada por unos segundos."},
-		{On: []Relation{RelLane}, Text: "Su ultimate ejecuta con poca vida: no te quedes en el carril pensando que no te alcanza."},
+		{Text: "Su primer golpe silencia: si te toca, no vas a poder usar nada por unos segundos."},
+		{Text: "Su Q le saca las ralentizaciones de encima y lo acelera: frenarlo para escapar no sirve, la usa justo para eso."},
+		{Text: "Su ultimate ejecuta con poca vida: no te quedes en el carril pensando que no te alcanza."},
 	},
 	"malphite": {
 		{On: []Relation{RelLane, RelRoamer}, Text: "Desde el nivel 6 su ultimate inicia peleas sin aviso: no se agrupen en línea."},
@@ -179,10 +193,13 @@ var cardsES = map[string][]Threat{
 	},
 
 	"zed": {
-		{On: []Relation{RelLane, RelRoamer}, Text: "El nivel 6 es el salto: su ultimate más el combo mata de una. Cuidate cuando no sepas dónde está."},
+		{Text: "Su definitiva te marca y unos segundos después repite una parte de todo lo que te pegó: esa espera es para salir o escudarte, no para pelear."},
+		{Text: "El nivel 6 es el salto: su ultimate más el combo mata de una. Cuidate cuando no sepas dónde está."},
 	},
 	"yasuo": {
-		{On: []Relation{RelLane, RelLaner, RelPartner}, Text: "Su muro bloquea todo lo que vuela: no tires habilidades a distancia contra el muro."},
+		{Text: "Su definitiva solo se puede tirar sobre alguien que esté en el aire: si nadie lo levanta, no la tiene."},
+		{Text: "Su Q a la tercera lanza un torbellino a distancia que levanta: cuando lo veas con las dos cargas, no te pares en línea."},
+		{Text: "Su muro bloquea todo lo que vuela: no tires habilidades a distancia contra el muro."},
 	},
 	"veigar": {
 		{On: []Relation{RelLane, RelRoamer}, Text: "Su jaula aturde solo en el borde: si quedás adentro, salir por el lado equivocado es la muerte."},
@@ -191,7 +208,9 @@ var cardsES = map[string][]Threat{
 		{On: []Relation{RelLane, RelRoamer}, Text: "Cada cuatro habilidades su próximo golpe aturde: mirá ese contador antes de acercarte."},
 	},
 	"katarina": {
-		{On: []Relation{RelLane, RelRoamer}, Text: "Se cura con cada muerte cercana: no peleen alrededor de ella en grupo si está viva."},
+		{Text: "Su definitiva es un canal: cualquier aturdimiento o inmovilización la corta. Esa es la ventana donde se define la pelea."},
+		{Text: "Salta a sus dagas: la daga que ves en el piso es por dónde va a entrar, no donde está ella ahora."},
+		{Text: "Se cura con cada muerte cercana: no peleen alrededor de ella en grupo si está viva."},
 	},
 	"monkeyking": {
 		{On: []Relation{RelLane}, Text: "Deja un clon para engañarte: si parece que se queda quieto, probablemente no sea él."},
@@ -279,7 +298,7 @@ var cardsES = map[string][]Threat{
 		{Text: "Su E son dos cuchillas y el aturdimiento está donde se cruzan, no donde las tira: salí del medio, no de la línea."},
 	},
 	"mordekaiser": {
-		{Text: "Su definitiva te lleva a un 1v1 aparte varios segundos: ahí adentro nadie te puede ayudar, así que la pelea se decide antes de que la tire."},
+		{Text: "Su definitiva te lleva a un 1v1 aparte y le roba parte de tus estadísticas mientras dura: ahí adentro sos más débil y nadie te puede ayudar."},
 		{Text: "Su E te arrastra hacia él: estar lejos del grupo no alcanza si seguís dentro del rango."},
 	},
 	"sett": {
