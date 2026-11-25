@@ -31,8 +31,6 @@ const (
 
 	errorSuccess      = 0
 	errorFileNotFound = 2
-
-	runKey = `Software\Microsoft\Windows\CurrentVersion\Run`
 )
 
 // Enabled dice si LolTips esta anotado para arrancar con Windows.

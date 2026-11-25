@@ -29,6 +29,20 @@ import "errors"
 // [ADR 0007]: docs/adr/0007-solo-biblioteca-estandar.md
 var ErrUnsupported = errors.New("autostart: esta plataforma no tiene arranque automatico soportado")
 
-// valueName es el nombre con el que aparece la entrada. Queda a la vista en el
-// Administrador de tareas, asi que es el nombre del programa y nada mas.
-const valueName = "LolTips"
+// Estos dos son el CONTRATO CON EL INSTALADOR, no detalles internos.
+//
+// installer/loltips.iss escribe la misma entrada cuando alguien tilda la tarea
+// de arranque, y el panel la lee de vuelta con [Enabled]: si los literales no
+// coincidieran, la casilla del panel hablaria de una entrada ajena y diria
+// cualquier cosa, sin que nada falle a la vista. Por eso hay un test que
+// compara estas constantes contra el .iss de verdad (ver autostart_test.go).
+const (
+	// runKey es la clave Run del usuario: lo que Windows arranca al iniciar
+	// sesion.
+	runKey = `Software\Microsoft\Windows\CurrentVersion\Run`
+
+	// valueName es el nombre con el que aparece la entrada. Queda a la vista
+	// en el Administrador de tareas, asi que es el nombre del programa y nada
+	// mas.
+	valueName = "LolTips"
+)
