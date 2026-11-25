@@ -191,13 +191,15 @@ func TestTuPlanPrefiereElRelojALaPenetracion(t *testing.T) {
 	}
 }
 
-// Con la composicion a medio armar, ningun rival puede llevarse dos lineas.
+// Con la composicion a medio armar, ningun rival puede llevarse mas de dos
+// lineas: el presupuesto entero para los pocos conocidos es lo que hacia que
+// la lista se reacomodara al completarse.
 //
 // Sin este tope el reparto le daba todo el presupuesto a los pocos conocidos y
 // despues se lo sacaba: en una partida real, con dos rivales elegidos Pyke se
 // llevo cinco de las siete lineas y al completarse quedo con una. Desde la
 // ventana eso se ve como el texto moviendose solo mientras lo leés.
-func TestSinLaComposicionCompletaUnaLineaPorRival(t *testing.T) {
+func TestSinLaComposicionCompletaTopePorRival(t *testing.T) {
 	e := func(alias string, id int) lcu.Slot {
 		return lcu.Slot{ChampionAlias: alias, ChampionName: alias, ChampionID: id,
 			Ratings: lcu.Ratings{Damage: 2, Durability: 2, CrowdControl: 2, Mobility: 2}}
@@ -224,7 +226,7 @@ func TestSinLaComposicionCompletaUnaLineaPorRival(t *testing.T) {
 		}
 	}
 	for quien, n := range cuenta {
-		if n > 1 {
+		if n > 2 {
 			t.Errorf("%s se llevo %d lineas con la composicion incompleta", quien, n)
 		}
 	}

@@ -300,7 +300,7 @@ func Advise(v *lcu.ChampSelectView, lang Lang) []Advice {
 	// Los que no pudimos ubicar van despues dentro de cada vuelta, no al
 	// final de todo: valen menos que un tip que sabe de quien habla, pero una
 	// primera linea suya vale mas que la segunda de otro.
-	// Mientras falten picks, UNA sola linea por rival.
+	// Mientras falten picks, como mucho DOS lineas por rival.
 	//
 	// Sin esto el reparto le daba todo el presupuesto a los pocos enemigos
 	// conocidos y despues se lo sacaba: en una partida real, con dos rivales
@@ -309,12 +309,18 @@ func Advise(v *lcu.ChampSelectView, lang Lang) []Advice {
 	// tips nuevos", se ve como el texto que estabas leyendo moviendose solo.
 	// Lo reporto el usuario mirando la pantalla.
 	//
-	// Con una linea por rival, cada pick agrega una linea y no reacomoda las
-	// que ya estaban. La profundidad llega cuando estan los cinco, que es
-	// ademas cuando sirve.
+	// El tope existe para que cada pick agregue lineas en vez de reacomodar
+	// las que ya estaban. Dos y no una porque con una sola, mientras elegis tu
+	// campeon —que es cuando mas sirve saber contra quien jugas— la ventana
+	// quedaba muy pobre: dos rivales conocidos daban dos lineas.
+	//
+	// shortcut: dos es un numero elegido mirando la pantalla, no medido. Si
+	// vuelve a notarse el movimiento, baja a uno; si queda pobre, sube.
+	const pasadasMientrasEligen = 2
+
 	pasadas := MaxAdvice
 	if !CompositionComplete(v) {
-		pasadas = 1
+		pasadas = pasadasMientrasEligen
 	}
 
 	for pass := 0; pass < pasadas && len(out) < MaxAdvice; pass++ {
