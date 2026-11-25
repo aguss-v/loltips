@@ -116,10 +116,15 @@ type Advice struct {
 // MaxAdvice es cuantos tips se muestran.
 //
 // Es un presupuesto, no un objetivo: diez tips en pantalla durante champ select
-// es lo mismo que ninguno, porque no hay tiempo de leerlos. Seis es lo que
-// permite dos por relacion cuando hay tres relaciones relevantes, que es el
-// caso normal.
-const MaxAdvice = 6
+// es lo mismo que ninguno, porque no hay tiempo de leerlos.
+//
+// Siete y no seis desde que existe la tarjeta de [RelYou]. Con seis y cinco
+// rivales el reparto quedaba exacto —una linea para vos y una para cada uno—,
+// asi que nadie llegaba nunca a un segundo tip. Se vio en una partida real:
+// Nami, Kai'Sa, Shaco, Shen y Ahri, y el unico segundo tip de toda la champ
+// select fue el de Nami. La septima linea es la que vuelve a dejar que el
+// rival mas relevante tenga dos cosas que decir.
+const MaxAdvice = 7
 
 // Advise devuelve los tips que aplican a esta champ select, del mas importante
 // al menos, en el idioma pedido.
