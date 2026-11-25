@@ -88,6 +88,12 @@ const (
 	msgTeamPenArmor
 	msgTeamPenMagic
 	msgTeamPenAny
+
+	// Los de RelYou hablan de VOS, no de un rival: tienen que decir que hacer
+	// con tu campeon, no que esperar del de enfrente.
+	msgYouLateVsEarly
+	msgYouEarlyVsLate
+	msgYouNoEscapeVsCC
 )
 
 var messages = map[Lang]map[msgID]string{
@@ -114,6 +120,10 @@ var messages = map[Lang]map[msgID]string{
 		msgTeamPenArmor:   "Es una composición resistente: contra esto la penetración de armadura te rinde más que seguir sumando daño.",
 		msgTeamPenMagic:   "Es una composición resistente: contra esto la penetración mágica te rinde más que seguir sumando poder de habilidad.",
 		msgTeamPenAny:     "Es una composición resistente: contra esto la penetración te rinde más que seguir sumando daño.",
+
+		msgYouLateVsEarly:  "Tu campeón recién pega fuerte más adelante y casi todos ellos son fuertes temprano: los primeros minutos son para sobrevivir y farmear, no para pelear.",
+		msgYouEarlyVsLate:  "Tu campeón es fuerte ahora y casi todos ellos recién lo son más adelante: si la partida se alarga, la ventaja se te da vuelta.",
+		msgYouNoEscapeVsCC: "No tenés cómo salir y ellos tienen mucho control de masas: no camines adelante, que la pelea la empiece otro.",
 	},
 	EN: {
 		msgPressureImmobile: "Low mobility: pressure the lane, it's hard for them to dodge or escape.",
@@ -138,6 +148,10 @@ var messages = map[Lang]map[msgID]string{
 		msgTeamPenArmor:   "Their comp is tanky: armor penetration does more for you here than stacking more damage.",
 		msgTeamPenMagic:   "Their comp is tanky: magic penetration does more for you here than stacking more ability power.",
 		msgTeamPenAny:     "Their comp is tanky: penetration does more for you here than stacking more damage.",
+
+		msgYouLateVsEarly:  "Your champion gets strong later and most of them are strong early: the first minutes are for surviving and farming, not fighting.",
+		msgYouEarlyVsLate:  "Your champion is strong now and most of them only get there later: if the game drags on, the advantage flips.",
+		msgYouNoEscapeVsCC: "You have no escape and they have a lot of crowd control: don't walk in front, let someone else start the fight.",
 	},
 }
 

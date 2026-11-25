@@ -45,6 +45,15 @@ const (
 	// usa un solo tip, el del tipo de daño, que es el unico de composicion
 	// que se puede afirmar sin IA.
 	RelTeam Relation = "team"
+
+	// RelYou es el unico que habla de VOS y no de un rival: que te conviene
+	// hacer con tu campeon contra esta composicion. Lleva tu cara en la
+	// tarjeta, no la de nadie mas.
+	//
+	// Sale de los mismos atributos escritos a mano que el resto, asi que no
+	// necesita IA ni cuenta: la version con IA de esto es la cuarta linea de
+	// la lectura, que es otra cosa y esta marcada como tal.
+	RelYou Relation = "you"
 )
 
 // relationLabels son las etiquetas cortas que acompañan al tip en pantalla.
@@ -55,6 +64,7 @@ var relationLabels = map[Lang]map[Relation]string{
 	ES: {
 		RelNone:    "rival",
 		RelTeam:    "composicion",
+		RelYou:     "vos",
 		RelLane:    "carril",
 		RelPartner: "duo",
 		RelJungle:  "jungla",
@@ -64,6 +74,7 @@ var relationLabels = map[Lang]map[Relation]string{
 	EN: {
 		RelNone:    "enemy",
 		RelTeam:    "comp",
+		RelYou:     "you",
 		RelLane:    "lane",
 		RelPartner: "duo",
 		RelJungle:  "jungle",
@@ -151,10 +162,26 @@ func Advise(v *lcu.ChampSelectView, lang Lang) []Advice {
 		return true
 	}
 
-	// El tip de composicion va primero y fuera del reparto: no compite con
-	// ningun carril porque no habla de un campeon, y es el que mas rinde para
-	// alguien que esta empezando.
+	// Tu plan va PRIMERO de todo, y fuera del reparto por el mismo motivo que
+	// los de composicion: no compite con ningun carril porque no habla de un
+	// rival. Arriba de los de composicion porque antes de saber que comprar
+	// hay que saber si esta partida se juega para adelante o para atras.
 	var out []Advice
+	for _, text := range yourPlanAdvice(lang, mine, v.Enemies) {
+		if !nuevo(text) {
+			continue
+		}
+		out = append(out, Advice{
+			Enemy:    yourName(v),
+			Relation: RelYou,
+			Label:    RelYou.Label(lang),
+			Text:     text,
+		})
+	}
+
+	// El tip de composicion va despues y tambien fuera del reparto: no compite
+	// con ningun carril porque no habla de un campeon, y es el que mas rinde
+	// para alguien que esta empezando.
 	if text := teamDamageAdvice(lang, v.Enemies); nuevo(text) {
 		out = append(out, Advice{Relation: RelTeam, Label: RelTeam.Label(lang), Text: text})
 	}
@@ -386,6 +413,16 @@ func resolveRelation(myRole lcu.Position, enemy lcu.Slot, rank map[Relation]int)
 		return RelNone, false
 	}
 	return best, true
+}
+
+// yourName es el nombre de TU campeon, para que la tarjeta de RelYou lleve tu
+// cara y tu nombre en vez de los de un rival. Vacio si todavia no elegiste:
+// entonces la tarjeta sale sin foto, que es mejor que salir con la de otro.
+func yourName(v *lcu.ChampSelectView) string {
+	if v == nil || v.You == nil {
+		return ""
+	}
+	return displayName(*v.You)
 }
 
 func displayName(s lcu.Slot) string {

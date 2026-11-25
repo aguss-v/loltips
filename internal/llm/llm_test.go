@@ -344,13 +344,14 @@ func TestLaLecturaSeRecortaEnPalabra(t *testing.T) {
 	t.Logf("%q", line)
 }
 
-// Tres lineas es el tope: si el modelo se entusiasma, se muestran las primeras.
-func TestLaLecturaNoPasaDeTresLineas(t *testing.T) {
-	got, err := parseAnalysis("una\ndos\ntres\ncuatro\ncinco")
+// Cuatro lineas es el tope: si el modelo se entusiasma, se muestran las
+// primeras. La cuarta es la de tu campeon; la quinta ya es un ensayo.
+func TestLaLecturaNoPasaDeCuatroLineas(t *testing.T) {
+	got, err := parseAnalysis("una\ndos\ntres\ncuatro\ncinco\nseis")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(got) != 3 {
-		t.Errorf("esperaba 3 lineas, hubo %d: %q", len(got), got)
+	if len(got) != maxAnalysisLines {
+		t.Errorf("esperaba %d lineas, hubo %d: %q", maxAnalysisLines, len(got), got)
 	}
 }

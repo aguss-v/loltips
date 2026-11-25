@@ -593,7 +593,7 @@ func (c *Client) getBytes(ctx context.Context, path string, max int64) ([]byte, 
 	return io.ReadAll(io.LimitReader(resp.Body, max))
 }
 
-// FillIcons completa las miniaturas de los campeones enemigos.
+// FillIcons completa las miniaturas de los campeones enemigos y la tuya.
 //
 // Comparte presupuesto con FillRatings y por la misma razon: son pedidos
 // secuenciales, y una miniatura que tarda no puede demorar los tips.
@@ -609,5 +609,12 @@ func (c *Client) FillIcons(ctx context.Context, v *ChampSelectView) {
 		if v.Enemies[i].ChampionID > 0 {
 			v.Enemies[i].Icon = c.ChampionIcon(ctx, v.Enemies[i].ChampionID)
 		}
+	}
+
+	// La tuya tambien, porque la tarjeta que habla de vos lleva tu cara. Es un
+	// pedido mas al cliente local, dentro del mismo presupuesto y cacheado
+	// igual que los demas.
+	if v.You != nil && v.You.ChampionID > 0 {
+		v.You.Icon = c.ChampionIcon(ctx, v.You.ChampionID)
 	}
 }

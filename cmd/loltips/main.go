@@ -877,15 +877,24 @@ func entriesFrom(v *lcu.ChampSelectView, advice []tips.Advice) []ui.TipEntry {
 	// " (hover)" a los que todavia no confirmaron, y durante casi toda la
 	// champ select los enemigos estan en hover. Con esa clave, justo cuando
 	// mas se miran las caras, no habria ninguna.
-	iconos := make(map[string]lcu.Slot, 2*len(v.Enemies))
+	iconos := make(map[string]lcu.Slot, 2*len(v.Enemies)+2)
+	indexar := func(s lcu.Slot) {
+		if s.ChampionName != "" {
+			iconos[s.ChampionName] = s
+		}
+		if s.ChampionAlias != "" {
+			iconos[s.ChampionAlias] = s
+		}
+	}
 	if v != nil {
 		for _, e := range v.Enemies {
-			if e.ChampionName != "" {
-				iconos[e.ChampionName] = e
-			}
-			if e.ChampionAlias != "" {
-				iconos[e.ChampionAlias] = e
-			}
+			indexar(e)
+		}
+		// Tu campeon tambien: la tarjeta de RelYou habla de vos y tiene que
+		// llevar tu cara. Sin esto sale sin foto, justo la unica que el que
+		// lee ya reconoce.
+		if v.You != nil {
+			indexar(*v.You)
 		}
 	}
 

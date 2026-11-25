@@ -24,14 +24,21 @@ import (
 //     esto.
 //  2. **Solo habla de los campeones que le pasamos**, con los numeros que da
 //     el cliente. No se le pide que recuerde nada de un parche.
-//  3. **Tres lineas como maximo.** Si no entra en tres lineas, no es una
-//     lectura: es un ensayo que nadie va a leer con 30 segundos de reloj.
+//  3. **Cuatro lineas como maximo.** Si no entra ahi no es una lectura: es un
+//     ensayo que nadie va a leer con 30 segundos de reloj.
+//
+// La cuarta linea —como jugar TU campeon contra esta composicion— es la unica
+// donde el modelo habla de un campeon de memoria y no de los numeros que le
+// pasamos. Esta aca y no en los tips justamente por eso: esta tarjeta ya es la
+// que avisa que nadie verifico lo que dice. La version verificada de esa misma
+// pregunta son los tips de RelYou, que salen de atributos escritos a mano y se
+// ven sin IA ni cuenta.
 //
 // [ADR 0014]: docs/adr/0014-la-ia-reescribe-no-opina.md
 // [ADR 0019]: docs/adr/0019-la-lectura-de-la-partida.md
 
 // maxAnalysisLines es cuantas lineas se aceptan de la lectura.
-const maxAnalysisLines = 3
+const maxAnalysisLines = 4
 
 // maxAnalysisRunes es el largo de cada linea de la lectura. Es mas que el de
 // un tip porque son oraciones, no ordenes: un tip dice "esquiva la W" y esto
@@ -67,10 +74,10 @@ type AnalysisRequest struct {
 	Enemies []Champ
 }
 
-// maxTokensForAnalysis acota la respuesta. Tres lineas de 140 caracteres
+// maxTokensForAnalysis acota la respuesta. Cuatro lineas de 140 caracteres
 // entran holgadas; el margen es para que el modelo no quede cortado a mitad de
 // una oracion, que se nota mas que una linea de menos.
-const maxTokensForAnalysis = 400
+const maxTokensForAnalysis = 520
 
 // parseAnalysis valida la respuesta de la lectura.
 //
@@ -104,10 +111,12 @@ var analysisPrompt = map[string]string{
 Te paso las dos composiciones con los números con los que Riot describe a cada campeón, del 1 al 3: daño, aguante, control de masas y movilidad, más el tipo de daño.
 
 Reglas, todas obligatorias:
-- Exactamente 3 líneas, sin numerar, sin viñetas, sin preámbulo y sin línea en blanco entre medio.
+- Exactamente 4 líneas, sin numerar, sin viñetas, sin preámbulo y sin línea en blanco entre medio.
 - Línea 1: cómo gana esta partida tu equipo, en una oración.
 - Línea 2: qué es lo más peligroso del equipo rival, en una oración.
 - Línea 3: qué hacer en los primeros minutos, en una oración.
+- Línea 4: cómo jugar el campeón de quien lee contra esta composición, en una oración. Hablá de lo que ese campeón hace bien o mal acá, no de objetos ni de runas. Si no estás seguro de cómo se juega, decí algo de su rol en esta pelea y no inventes una habilidad.
+- Si no sabés con qué campeón juega, devolvé igual 4 líneas y usá la última para el plan general de tu equipo.
 - Hablá SOLO de los campeones que te paso. No menciones ninguno que no esté en la lista.
 - Nada de builds exactas, runas, números de daño, porcentajes ni tiempos de enfriamiento: no los tenés y no hay que inventarlos.
 - Si de un campeón no estás seguro, hablá de la composición en general y no de él.
@@ -118,10 +127,12 @@ Reglas, todas obligatorias:
 You get both team compositions with Riot's own 1-to-3 ratings for each champion: damage, durability, crowd control and mobility, plus damage type.
 
 Rules, all mandatory:
-- Exactly 3 lines, no numbering, no bullets, no preamble, no blank lines in between.
+- Exactly 4 lines, no numbering, no bullets, no preamble, no blank lines in between.
 - Line 1: how your team wins this game, in one sentence.
 - Line 2: what is most dangerous about the enemy team, in one sentence.
 - Line 3: what to do in the first few minutes, in one sentence.
+- Line 4: how to play the reader's champion against this composition, in one sentence. Talk about what that champion does well or badly here, not about items or runes. If you are unsure how it is played, say something about its role in this fight and do not invent an ability.
+- If you don't know which champion they are playing, still return 4 lines and use the last one for your team's general plan.
 - Talk ONLY about the champions given to you. Do not mention any champion that is not on the list.
 - No exact builds, runes, damage numbers, percentages or cooldowns: you don't have them and must not invent them.
 - If you are unsure about a champion, talk about the composition in general instead.

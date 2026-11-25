@@ -146,8 +146,8 @@ advice, and you get that without an account anywhere.
 
 An AI provider is optional. It does two things: it rewrites those same tips so
 they read better — never adding facts of its own — and it writes a short **read
-of the game**: how your team wins, what's most dangerous about theirs, and what
-to do in the first minutes. That read is the one thing on screen nobody
+of the game**: how your team wins, what's most dangerous about theirs, what to
+do in the first minutes, and how to play your own champion against that comp. That read is the one thing on screen nobody
 verified, so it sits in its own card, marked, above the tips.
 
 **Does it send my data anywhere?**
@@ -285,6 +285,7 @@ Found a security problem instead? Please don't open a public issue —
 - [x] Works offline with no AI and no account: every champion gets a tip
 - [x] A hand-written tip for every champion, not just the popular ones
 - [x] Optionally start with Windows, so there's nothing to remember
+- [x] A tip about **your own** champion, not just about the enemies
 - [ ] Infer roles for champions played in several lanes
 - [ ] Your own notes per matchup
 
