@@ -15,6 +15,7 @@ var (
 	advapi32 = syscall.NewLazyDLL("advapi32.dll")
 
 	procRegOpenKeyEx   = advapi32.NewProc("RegOpenKeyExW")
+	procRegCreateKeyEx = advapi32.NewProc("RegCreateKeyExW")
 	procRegQueryValue  = advapi32.NewProc("RegQueryValueExW")
 	procRegSetValueEx  = advapi32.NewProc("RegSetValueExW")
 	procRegDeleteValue = advapi32.NewProc("RegDeleteValueW")
@@ -40,8 +41,8 @@ const (
 // ninguna parte y Windows no va a arrancar nada. Decir "si" en ese caso seria
 // mentir, y volver a tildar el checkbox es justo lo que arregla la ruta.
 func Enabled() (bool, error) {
-	key, err := openRun(keyQueryValue)
-	if err != nil {
+	key, existe, err := openRun(keyQueryValue)
+	if err != nil || !existe {
 		return false, err
 	}
 	defer procRegCloseKey.Call(key)
@@ -66,7 +67,7 @@ func Enable() error {
 		return fmt.Errorf("autostart: no se pudo saber la ruta del programa: %w", err)
 	}
 
-	key, err := openRun(keySetValue)
+	key, err := createRun()
 	if err != nil {
 		return err
 	}
@@ -98,8 +99,8 @@ func Enable() error {
 // Disable borra la anotacion. Que no exista no es un error: el resultado que
 // se pedia —que no arranque solo— ya se cumple.
 func Disable() error {
-	key, err := openRun(keySetValue)
-	if err != nil {
+	key, existe, err := openRun(keySetValue)
+	if err != nil || !existe {
 		return err
 	}
 	defer procRegCloseKey.Call(key)
@@ -115,21 +116,48 @@ func Disable() error {
 	return nil
 }
 
-// openRun abre la clave Run del usuario. Siempre existe en un Windows sano,
-// asi que no la creamos: si no esta, algo mas grande esta roto y preferimos
-// decirlo a inventar una clave.
-func openRun(access uintptr) (uintptr, error) {
+// openRun abre la clave Run del usuario para leer o borrar.
+//
+// Que la clave NO exista es un estado normal, no un error, asi que devuelve
+// existe=false y nadie se entera de nada raro. Pasa en perfiles donde nunca se
+// anoto nada para arrancar: el runner de Windows del CI es uno, y la primera
+// version de esto fallaba ahi con un "codigo 2" que no le dice nada a nadie.
+// Sin clave no hay nada anotado, que es exactamente lo que responden [Enabled]
+// y [Disable] en ese caso.
+func openRun(access uintptr) (key uintptr, existe bool, err error) {
 	path, err := syscall.UTF16PtrFromString(runKey)
 	if err != nil {
-		return 0, err
+		return 0, false, err
 	}
-	var key uintptr
 	ret, _, _ := procRegOpenKeyEx.Call(
 		hkeyCurrentUser, uintptr(unsafe.Pointer(path)), 0, access,
 		uintptr(unsafe.Pointer(&key)),
 	)
+	if ret == errorFileNotFound {
+		return 0, false, nil
+	}
 	if ret != errorSuccess {
-		return 0, fmt.Errorf("autostart: no se pudo abrir %s (codigo %d)", runKey, ret)
+		return 0, false, fmt.Errorf("autostart: no se pudo abrir %s (codigo %d)", runKey, ret)
+	}
+	return key, true, nil
+}
+
+// createRun la abre creandola si falta, para [Enable]: ahi si queremos
+// escribir, y no tener donde no puede ser el motivo de no poder.
+func createRun() (uintptr, error) {
+	path, err := syscall.UTF16PtrFromString(runKey)
+	if err != nil {
+		return 0, err
+	}
+	var key, disposition uintptr
+	ret, _, _ := procRegCreateKeyEx.Call(
+		hkeyCurrentUser, uintptr(unsafe.Pointer(path)), 0, 0, 0,
+		keySetValue, 0,
+		uintptr(unsafe.Pointer(&key)),
+		uintptr(unsafe.Pointer(&disposition)),
+	)
+	if ret != errorSuccess {
+		return 0, fmt.Errorf("autostart: no se pudo abrir ni crear %s (codigo %d)", runKey, ret)
 	}
 	return key, nil
 }

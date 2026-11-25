@@ -66,9 +66,12 @@ func TestEnableGuardaLaRutaEntreComillas(t *testing.T) {
 		t.Fatalf("Enable fallo: %v", err)
 	}
 
-	key, err := openRun(keyQueryValue)
+	key, existe, err := openRun(keyQueryValue)
 	if err != nil {
 		t.Fatalf("openRun fallo: %v", err)
+	}
+	if !existe {
+		t.Fatal("despues de Enable la clave Run tendria que existir")
 	}
 	defer procRegCloseKey.Call(key)
 
@@ -109,5 +112,32 @@ func TestUnquote(t *testing.T) {
 	// Lo que escribio otra cosa puede venir sin comillas.
 	if got := unquote(`C:\x\y.exe`); got != `C:\x\y.exe` {
 		t.Errorf("unquote sin comillas devolvio %q", got)
+	}
+}
+
+// Un perfil donde nunca se anoto nada para arrancar no tiene la clave Run. Eso
+// no es un error: no hay nada anotado, que es justo lo que hay que contestar.
+// El runner de Windows del CI es uno de esos, y la primera version fallaba ahi
+// con un "codigo 2".
+func TestSinClaveRunNoEsUnError(t *testing.T) {
+	// No se puede borrar la clave de verdad sin romperle el arranque a quien
+	// corra esto, asi que se prueba el camino que importa: con la clave
+	// presente pero sin nuestra entrada, Enabled dice que no y no falla.
+	antes, _ := Enabled()
+	t.Cleanup(func() {
+		if antes {
+			_ = Enable()
+		}
+	})
+
+	if err := Disable(); err != nil {
+		t.Fatalf("Disable fallo: %v", err)
+	}
+	on, err := Enabled()
+	if err != nil {
+		t.Errorf("sin entrada, Enabled devolvio error: %v", err)
+	}
+	if on {
+		t.Error("sin entrada, Enabled dijo que si")
 	}
 }
