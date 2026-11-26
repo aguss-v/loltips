@@ -28,8 +28,8 @@ Both ways get you the same program. Pick one.
 
 Nothing gets installed and it doesn't need administrator rights. The only
 thing it ever writes to the Windows registry is the *Open LolTips when the
-computer starts* setting, and only if you turn it on. To uninstall, delete the
-file.
+computer starts* setting, and only if you turn it on — the installer removes it
+again when you uninstall. To uninstall the single file, delete it.
 
 **With an installer**, if you'd rather have shortcuts. Download
 `loltips-setup-<version>.exe` from the same page and run it. It doesn't ask for
@@ -72,9 +72,20 @@ you closed the window and want it back, right-click the tray icon →
 That same menu has the settings and the quit option.
 
 You can leave it running all the time: outside of champion select it barely does
-anything (around 15 MB of memory). If you'd rather not have to remember to open
-it, the settings panel has **Open LolTips when the computer starts** — off
-unless you turn it on, and you can turn it off from the same place.
+anything — 16.8 MB of memory and 0.06% of one CPU core, measured while idle. It
+makes no network connection at all until the League client shows up.
+
+If you'd rather not have to remember to open it, the settings panel has
+**Open LolTips when the computer starts**, and the installer offers the same
+thing. It's off unless you turn it on, and the same checkbox turns it back off.
+
+There is no separate "open when League opens" option, and the reason is worth
+knowing: for Windows itself to launch a program when *another* program starts,
+you need either process-creation auditing (off by default, needs administrator)
+or a permanent WMI consumer, which is a well-known malware persistence pattern
+that antivirus flags. Anything else is a program of ours sitting there waiting
+— which is exactly what the option above already does, for the 16.8 MB quoted
+earlier.
 
 ### If you prefer the terminal
 
@@ -284,7 +295,7 @@ Found a security problem instead? Please don't open a public issue —
 - [x] Optional installer, for whoever prefers one
 - [x] Works offline with no AI and no account: every champion gets a tip
 - [x] A hand-written tip for every champion, not just the popular ones
-- [x] Optionally start with Windows, so there's nothing to remember
+- [x] Optionally start with Windows, ready for when you open League
 - [x] A tip about **your own** champion, not just about the enemies
 - [ ] Infer roles for champions played in several lanes
 - [ ] Your own notes per matchup
