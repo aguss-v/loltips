@@ -191,9 +191,9 @@ func TestTuPlanPrefiereElRelojALaPenetracion(t *testing.T) {
 	}
 }
 
-// Con la composicion a medio armar, ningun rival puede llevarse mas de dos
-// lineas: el presupuesto entero para los pocos conocidos es lo que hacia que
-// la lista se reacomodara al completarse.
+// Con la composicion a medio armar, ningun rival puede llevarse mas de las
+// lineas que va a conservar: repartir de mas entre los pocos conocidos es lo
+// que hacia que la lista se reacomodara a medida que entraban los demas.
 //
 // Sin este tope el reparto le daba todo el presupuesto a los pocos conocidos y
 // despues se lo sacaba: en una partida real, con dos rivales elegidos Pyke se
@@ -226,8 +226,11 @@ func TestSinLaComposicionCompletaTopePorRival(t *testing.T) {
 		}
 	}
 	for quien, n := range cuenta {
-		if n > 2 {
-			t.Errorf("%s se llevo %d lineas con la composicion incompleta", quien, n)
+		// MaxAdvice / 5 rivales = 1. Mas que eso significa que alguien va a
+		// perder lineas cuando entren los que faltan.
+		if esperado := MaxAdvice / len(v.Enemies); n > esperado {
+			t.Errorf("%s se llevo %d lineas con la composicion incompleta, el tope es %d",
+				quien, n, esperado)
 		}
 	}
 
