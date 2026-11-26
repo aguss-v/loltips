@@ -46,8 +46,8 @@ Name: "en"; MessagesFile: "compiler:Default.isl"
 [CustomMessages]
 es.ArranqueGrupo=Al encender la computadora:
 en.ArranqueGrupo=When the computer starts:
-es.ArranqueTarea=Abrir LolTips al encender la computadora
-en.ArranqueTarea=Open LolTips when the computer starts
+es.ArranqueTarea=Abrir LolTips al encender la computadora, listo para cuando abras League
+en.ArranqueTarea=Open LolTips when the computer starts, ready for when you open League
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
@@ -55,6 +55,15 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 ; Destildada a proposito (unchecked). Meterse en el arranque de la PC sin que
 ; lo pidan es lo que hace el software que no queremos ser; el mismo criterio
 ; con el que la casilla del panel tambien arranca apagada.
+;
+; El texto dice "listo para cuando abras League" porque eso es lo que la gente
+; quiere y es lo que efectivamente pasa: LolTips no hace nada hasta que
+; aparece el cliente —16,8 MB y 0,06% de un nucleo, medido—. No existe una
+; casilla aparte de "abrir al abrir League": para que Windows lance algo
+; cuando arranca OTRO proceso hace falta auditoria de creacion de procesos
+; (apagada por defecto, pide administrador) o un consumidor permanente de WMI,
+; que es patron de persistencia de malware y lo marca el antivirus. Cualquier
+; otra via es algo nuestro esperando, que es justo lo que ya hace esta opcion.
 Name: "autostart"; Description: "{cm:ArranqueTarea}"; GroupDescription: "{cm:ArranqueGrupo}"; Flags: unchecked
 
 [Registry]

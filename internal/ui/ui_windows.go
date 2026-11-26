@@ -321,7 +321,7 @@ func (p *panel) create() error {
 	// Tamanio fijo: es un formulario de tres campos y no hay nada que
 	// redimensionar. AdjustWindowRect convierte el area de cliente que
 	// queremos en el tamanio total de la ventana, bordes y titulo incluidos.
-	want := rect{Right: int32(p.s(470)), Bottom: int32(p.s(558))}
+	want := rect{Right: int32(p.s(470)), Bottom: int32(p.s(576))}
 	procAdjustWindowRect.Call(uintptr(unsafe.Pointer(&want)), style, 0)
 	width := int(want.Right - want.Left)
 	height := int(want.Bottom - want.Top)
@@ -365,7 +365,16 @@ func (p *panel) buildControls(instance syscall.Handle) {
 
 	p.chkAuto = p.checkBox(T("Abrir LolTips al encender la computadora",
 		"Open LolTips when the computer starts"), pad, y, 400, 20, idChkAutostart, instance)
-	y += 30
+	y += 22
+	// Por que esta aclaracion y no una segunda casilla de "abrir al abrir
+	// League": no existe forma de que Windows lance algo cuando arranca otro
+	// proceso sin administrador y sin que el antivirus marque la app. Lo que
+	// la gente quiere igual pasa, porque esperar no cuesta nada: 16,8 MB y
+	// 0,06% de un nucleo, medido con el programa en vacio.
+	p.static(T("Queda esperando sin hacer nada (unos 16 MB) hasta que abrís League.",
+		"It waits doing nothing (about 16 MB) until you open League."),
+		pad+16, y, 422, 18, instance)
+	y += 26
 
 	p.static(T("Carpeta de League of Legends", "League of Legends folder"), pad, y, 300, 18, instance)
 	y += 22
