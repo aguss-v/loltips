@@ -94,7 +94,15 @@ necesita instalar paquetes del sistema.
 ### El icono
 
 Hay **un solo logo en el repo**: [`internal/ui/loltips.ico`](internal/ui/loltips.ico),
-con seis medidas (16, 24, 32, 48, 64 y 256). Lo usan tres cosas distintas:
+con seis medidas (16, 24, 32, 48, 64 y 256).
+
+**No todas las medidas dibujan lo mismo, y es a proposito.** De 48 para arriba
+va el logo completo, escudo y la palabra "LOLTIPS" abajo. De 32 para abajo va
+el escudo solo: a ese tamanio la palabra entra en cuatro pixeles de alto y
+queda una mancha que ensucia el escudo sin aportar nada. Es lo que hace el
+propio Windows con sus iconos. Si regeneras el `.ico`, respeta esa division.
+
+Lo usan tres cosas distintas:
 
 - **La bandeja, la barra de tareas y las barras de título** lo leen en caliente:
   [`internal/ui/appicon_windows.go`](internal/ui/appicon_windows.go) lo embebe
