@@ -23,6 +23,8 @@ AppSupportURL=https://github.com/aguss-v/loltips
 DefaultDirName={autopf}\LolTips
 DefaultGroupName=LolTips
 UninstallDisplayIcon={app}\loltips.exe
+; El mismo .ico que el ejecutable embebe para la bandeja.
+SetupIconFile=..\internal\ui\loltips.ico
 OutputDir=..\bin
 OutputBaseFilename=loltips-setup-{#AppVersion}
 Compression=lzma2

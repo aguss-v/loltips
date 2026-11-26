@@ -298,11 +298,14 @@ func registerClass() error {
 	classOnce.Do(func() {
 		instance, _, _ := procGetModuleHandle.Call(0)
 		cursor, _, _ := procLoadCursor.Call(0, idcArrow)
+		grande, chico := iconosApp()
 
 		class := wndClassExW{
 			Size:       uint32(unsafe.Sizeof(wndClassExW{})),
 			WndProc:    syscall.NewCallback(wndProc),
 			Instance:   syscall.Handle(instance),
+			Icon:       grande,
+			IconSm:     chico,
 			Cursor:     syscall.Handle(cursor),
 			Background: syscall.Handle(16), // COLOR_BTNFACE + 1
 			ClassName:  utf16Ptr(className),

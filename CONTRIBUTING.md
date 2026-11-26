@@ -78,17 +78,34 @@ Windows 2000. El manifest también declara `asInvoker`, así que Windows nunca
 pide permisos de administrador.
 
 **El XML de verdad es [`cmd/loltips/loltips.manifest`](cmd/loltips/loltips.manifest)**, que sí
-es legible y revisable. Si lo tocás, regenerá los dos `.syso`:
+es legible y revisable. Si lo tocás —o si cambiás el icono— regenerá los dos
+`.syso`:
 
 ```powershell
 cd cmd\loltips
-go run github.com/akavel/rsrc@v0.10.2 -manifest loltips.manifest -arch amd64 -o loltips_windows_amd64.syso
-go run github.com/akavel/rsrc@v0.10.2 -manifest loltips.manifest -arch arm64 -o loltips_windows_arm64.syso
+go run github.com/akavel/rsrc@v0.10.2 -manifest loltips.manifest -ico ..\..\internal\ui\loltips.ico -arch amd64 -o loltips_windows_amd64.syso
+go run github.com/akavel/rsrc@v0.10.2 -manifest loltips.manifest -ico ..\..\internal\ui\loltips.ico -arch arm64 -o loltips_windows_arm64.syso
 ```
 
 `rsrc` es una herramienta de build, no una dependencia del binario: no entra en
 `go.mod` y no se linkea. Se eligió sobre `windres` porque soporta arm64 y no
 necesita instalar paquetes del sistema.
+
+### El icono
+
+Hay **un solo logo en el repo**: [`internal/ui/loltips.ico`](internal/ui/loltips.ico),
+con seis medidas (16, 24, 32, 48, 64 y 256). Lo usan tres cosas distintas:
+
+- **La bandeja, la barra de tareas y las barras de título** lo leen en caliente:
+  [`internal/ui/appicon_windows.go`](internal/ui/appicon_windows.go) lo embebe
+  con `go:embed` y arma el `HICON` con `CreateIconFromResourceEx`. Por eso el
+  `.ico` vive en `internal/ui/` y no al lado del `main`: `go:embed` solo ve
+  archivos de su propia carpeta para abajo.
+- **El icono del archivo en el Explorador** sale del `.syso`, no del `go:embed`:
+  el Explorador lee la tabla de recursos del `.exe` sin ejecutarlo. Si cambiás
+  el `.ico` y no regenerás los `.syso`, el programa se ve bien pero el archivo
+  en el disco sigue con el icono viejo.
+- **El instalador**, con `SetupIconFile` en `installer/loltips.iss`.
 
 Para verificar que el manifest está surtiendo efecto, mirá de dónde carga
 `comctl32.dll` el proceso: tiene que ser de `C:\WINDOWS\WinSxS\...common-controls_...6.0...`

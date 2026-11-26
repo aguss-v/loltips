@@ -124,9 +124,8 @@ func RunTray(h TrayHandlers) error {
 		return fmt.Errorf("ui: no se pudo crear la ventana de la bandeja: %w", callErr)
 	}
 
-	// Icono generico del sistema. Cuando haya un .syso con recursos propios,
-	// este es el lugar donde se carga el icono de LolTips.
-	icon, _, _ := procLoadIcon.Call(0, idiApplication)
+	// La bandeja dibuja al tamanio de icono chico del sistema.
+	_, icon := iconosApp()
 
 	t := &trayIcon{hwnd: syscall.Handle(hwnd), handlers: h}
 	t.data = notifyIconDataW{
@@ -135,7 +134,7 @@ func RunTray(h TrayHandlers) error {
 		ID:              1,
 		Flags:           nifMessage | nifIcon | nifTip,
 		CallbackMessage: wmTrayCallback,
-		Icon:            syscall.Handle(icon),
+		Icon:            icon,
 	}
 	copyTip(&t.data, currentStatus())
 
