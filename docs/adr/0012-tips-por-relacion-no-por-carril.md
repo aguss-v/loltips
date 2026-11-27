@@ -135,3 +135,26 @@ no mienta:
 
 **A revisar si:** la autoría a mano no escala, o si aparece una fuente de datos
 de matchups con licencia usable.
+
+## Addendum (2026-11-27): la relevancia elige, pero no ordena la pantalla
+
+La relevancia de la relación sigue decidiendo **qué** tips entran en el
+presupuesto. Lo que ya no decide es **en qué orden se dibujan**.
+
+El motivo es que la relación de un rival cambia sola mientras la champ select
+avanza: un campeón que entró como `roamer` pasa a `lane` cuando los picks
+siguientes dejan deducir mejor los carriles, y un rival recién elegido puede
+nacer con una relación más relevante que la de alguien que ya está en pantalla.
+Ordenar por relevancia en cada render hace que las tarjetas se muden solas, y
+desde la ventana eso no se lee como "hay información nueva": se lee como que el
+texto que estabas leyendo se mueve. El usuario lo reportó tres veces mirando
+partidas reales.
+
+Desde `internal/ui/tipswindow_windows.go` (`estabilizar`), la ventana recuerda
+el orden en que cada campeón apareció y lo respeta: el que ya está se queda
+donde está, y el que llega va al final. El orden deja de ser el ideal y pasa a
+ser el único que se puede leer mientras cambia.
+
+Por el mismo motivo, la lectura con IA se dibuja **última**: tarda unos
+segundos en llegar, así que arriba empujaba todo hacia abajo justo cuando la
+persona había empezado a leer.

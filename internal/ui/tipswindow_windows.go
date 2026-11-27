@@ -3,6 +3,7 @@
 package ui
 
 import (
+	"sort"
 	"strings"
 	"sync"
 	"syscall"
@@ -73,6 +74,10 @@ type tipsWindow struct {
 
 	entries  []TipEntry
 	analysis []string
+
+	// ordenEnemigos es el orden en que los campeones fueron apareciendo en
+	// esta ventana, y manda sobre el orden en que llegan los tips.
+	ordenEnemigos []string
 
 	// scroll es cuanto bajamos el contenido; contenido, su alto total; y
 	// topContenido donde empieza, debajo de la fila de roles.
@@ -182,9 +187,9 @@ func newTipsWindow(view TipsView) *tipsWindow {
 		hwnd:     syscall.Handle(hwnd),
 		font:     newUIFont(dpi),
 		fonts:    newTipsFonts(dpi),
-		entries:  view.Entries,
 		analysis: view.Analysis,
 	}
+	w.entries = w.estabilizar(view.Entries)
 
 	w.syncRoles(view, syscall.Handle(instance))
 	w.layout()
@@ -200,10 +205,46 @@ func (w *tipsWindow) update(view TipsView) {
 	}
 	instance, _, _ := procGetModuleHandle.Call(0)
 	setText(w.hwnd, windowTitle(view.Title))
-	w.entries, w.analysis = view.Entries, view.Analysis
+	w.entries, w.analysis = w.estabilizar(view.Entries), view.Analysis
 	w.syncRoles(view, syscall.Handle(instance))
 	w.layout()
 	procShowWindow.Call(uintptr(w.hwnd), swShowNoActivate)
+}
+
+// estabilizar reordena los tips para que nadie se mueva de donde ya estaba.
+//
+// Los tips llegan ordenados por relevancia de la relacion, y la relacion de un
+// rival recien elegido puede ser mas relevante que la de uno que ya esta en
+// pantalla: el nuevo se mete arriba y empuja hacia abajo todo lo que la
+// persona estaba leyendo. Peor todavia, la relacion de alguien que ya estaba
+// cambia sola cuando los picks siguientes dejan deducir mejor los carriles, y
+// ahi la tarjeta se muda sin que haya pasado nada visible.
+//
+// Aca el criterio es otro: el primero que llego se queda donde esta, y el que
+// aparece despues va al final. El orden deja de ser el ideal y pasa a ser el
+// unico que se puede leer mientras cambia.
+//
+// No se reinicia entre champ selects a proposito. Los campeones de la partida
+// anterior se quedan en la lista ocupando lugares que ya nadie usa, los nuevos
+// se agregan atras, y el orden relativo de la partida en curso sigue siendo el
+// de aparicion. Reiniciar pedia detectar "esto es otra partida", que es una
+// condicion mas para equivocarse a cambio de nada.
+func (w *tipsWindow) estabilizar(entries []TipEntry) []TipEntry {
+	lugar := make(map[string]int, len(w.ordenEnemigos)+len(entries))
+	for i, nombre := range w.ordenEnemigos {
+		lugar[nombre] = i
+	}
+	for _, e := range entries {
+		if _, ok := lugar[e.Enemy]; !ok {
+			lugar[e.Enemy] = len(w.ordenEnemigos)
+			w.ordenEnemigos = append(w.ordenEnemigos, e.Enemy)
+		}
+	}
+	out := append([]TipEntry(nil), entries...)
+	sort.SliceStable(out, func(i, j int) bool {
+		return lugar[out[i].Enemy] < lugar[out[j].Enemy]
+	})
+	return out
 }
 
 // syncRoles crea, borra o marca los botones de rol segun lo que pida la vista.

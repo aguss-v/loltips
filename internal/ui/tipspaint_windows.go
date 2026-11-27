@@ -279,45 +279,6 @@ func (w *tipsWindow) dibujarTarjetas(hdc syscall.Handle, ancho, y int) int {
 	y += pad
 	anchoTexto := ancho - 2*pad - 2*inner
 
-	// La lectura de la partida va primero y con otro color: es lo unico de la
-	// pantalla que escribio un modelo, y quien lee tiene derecho a saber cual
-	// es cual. Los tips de abajo salen de datos verificados.
-	if len(w.analysis) > 0 {
-		alto := inner + altoPastilla + scaled(6) + inner
-		altos := make([]int, len(w.analysis))
-		for i, linea := range w.analysis {
-			altos[i] = medirTexto(hdc, w.fonts.cuerpo, linea, ancho-2*pad-2*inner)
-			alto += altos[i]
-			if i > 0 {
-				alto += scaled(4)
-			}
-		}
-
-		if !medir {
-			tarjeta := rect{Left: int32(pad), Top: int32(y),
-				Right: int32(ancho - pad), Bottom: int32(y + alto)}
-			rellenar(hdc, tarjeta, colBordeIA)
-			rellenar(hdc, rect{Left: tarjeta.Left + 1, Top: tarjeta.Top + 1,
-				Right: tarjeta.Right - 1, Bottom: tarjeta.Bottom - 1}, colTarjetaIA)
-
-			etiqueta := T("lectura con IA", "AI read")
-			anchoEtiqueta := medirAncho(hdc, w.fonts.etiqueta, etiqueta) + scaled(16)
-			p := rect{Left: int32(pad + inner), Top: int32(y + inner),
-				Right: int32(pad + inner + anchoEtiqueta), Bottom: int32(y + inner + altoPastilla)}
-			pastilla(hdc, p, colPastillaIA)
-			dibujarTexto(hdc, w.fonts.etiqueta, etiqueta, p, colEtiquetaIA, dtSingle|dtVCenter|dtCenter)
-
-			ty := y + inner + altoPastilla + scaled(6)
-			for i, linea := range w.analysis {
-				r := rect{Left: int32(pad + inner), Top: int32(ty),
-					Right: int32(ancho - pad - inner), Bottom: int32(ty + altos[i])}
-				dibujarTexto(hdc, w.fonts.cuerpo, linea, r, colTexto, dtWordBreak)
-				ty += altos[i] + scaled(4)
-			}
-		}
-		y += alto + gap
-	}
-
 	ladoIcono := scaled(40)
 
 	for _, grupo := range agrupar(w.entries) {
@@ -391,6 +352,50 @@ func (w *tipsWindow) dibujarTarjetas(hdc syscall.Handle, ancho, y int) int {
 		}
 
 		y += altoTarjeta + gap
+	}
+
+	// La lectura de la partida va ULTIMA, y con otro color: es lo unico de la
+	// pantalla que escribio un modelo, y quien lee tiene derecho a saber cual
+	// es cual. Los tips de arriba salen de datos verificados.
+	//
+	// Ultima y no primera porque llega tarde: el modelo tarda unos segundos,
+	// asi que cuando aparecia arriba empujaba hacia abajo todo lo que la
+	// persona estaba leyendo en ese momento. Abajo de todo, aparecer no mueve
+	// nada. Lo pidio el usuario mirando la pantalla en una partida.
+	if len(w.analysis) > 0 {
+		alto := inner + altoPastilla + scaled(6) + inner
+		altos := make([]int, len(w.analysis))
+		for i, linea := range w.analysis {
+			altos[i] = medirTexto(hdc, w.fonts.cuerpo, linea, ancho-2*pad-2*inner)
+			alto += altos[i]
+			if i > 0 {
+				alto += scaled(4)
+			}
+		}
+
+		if !medir {
+			tarjeta := rect{Left: int32(pad), Top: int32(y),
+				Right: int32(ancho - pad), Bottom: int32(y + alto)}
+			rellenar(hdc, tarjeta, colBordeIA)
+			rellenar(hdc, rect{Left: tarjeta.Left + 1, Top: tarjeta.Top + 1,
+				Right: tarjeta.Right - 1, Bottom: tarjeta.Bottom - 1}, colTarjetaIA)
+
+			etiqueta := T("lectura con IA", "AI read")
+			anchoEtiqueta := medirAncho(hdc, w.fonts.etiqueta, etiqueta) + scaled(16)
+			p := rect{Left: int32(pad + inner), Top: int32(y + inner),
+				Right: int32(pad + inner + anchoEtiqueta), Bottom: int32(y + inner + altoPastilla)}
+			pastilla(hdc, p, colPastillaIA)
+			dibujarTexto(hdc, w.fonts.etiqueta, etiqueta, p, colEtiquetaIA, dtSingle|dtVCenter|dtCenter)
+
+			ty := y + inner + altoPastilla + scaled(6)
+			for i, linea := range w.analysis {
+				r := rect{Left: int32(pad + inner), Top: int32(ty),
+					Right: int32(ancho - pad - inner), Bottom: int32(ty + altos[i])}
+				dibujarTexto(hdc, w.fonts.cuerpo, linea, r, colTexto, dtWordBreak)
+				ty += altos[i] + scaled(4)
+			}
+		}
+		y += alto + gap
 	}
 
 	if len(w.entries) == 0 && !medir {
