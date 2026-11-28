@@ -91,6 +91,26 @@ go run github.com/akavel/rsrc@v0.10.2 -manifest loltips.manifest -ico ..\..\inte
 `go.mod` y no se linkea. Se eligió sobre `windres` porque soporta arm64 y no
 necesita instalar paquetes del sistema.
 
+### La captura del README
+
+[`docs/ventana.png`](docs/ventana.png) no se saca con una herramienta de
+capturas: se dibuja en memoria, sin abrir ninguna ventana.
+
+```powershell
+$env:LOLTIPS_SHOT = "docs\ventana.png"; go test ./internal/ui/ -run TestCapturaParaElReadme -v
+```
+
+El test arma una champ select inventada, llama al mismo `dibujarTarjetas` que
+usa la ventana de verdad y guarda el bitmap. Sin esto hay que abrir la ventana
+y traerla al frente para fotografiarla, y una ventana al frente **saca al juego
+del pantalla completa**: pasó una vez, con el usuario en partida.
+
+Los textos de ejemplo están en inglés porque el README está en inglés. Las
+miniaturas de los campeones salen de `internal/ui/testdata/<id>.png`, que no
+está versionado: si falta, las tarjetas se dibujan sin cara. Para llenarlo,
+bajá los iconos del cliente con League abierto:
+`/lol-game-data/assets/v1/champion-icons/<id>.png`.
+
 ### El icono
 
 Hay **un solo logo en el repo**: [`internal/ui/loltips.ico`](internal/ui/loltips.ico),

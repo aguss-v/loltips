@@ -82,3 +82,6 @@ $RECYCLE.BIN/
 vendor/
 go.work
 go.work.sum
+
+# Las miniaturas de campeones para la captura del README salen del cliente.
+internal/ui/testdata/

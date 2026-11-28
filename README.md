@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/logo.png" alt="LolTips" width="200">
+</p>
+
 # LolTips
 
 **Matchup tips for every enemy champion, right on the champion select screen.**
@@ -13,6 +17,23 @@ minutes. Free, open source and lightweight.
 
 > **Note on language.** LolTips speaks **English and Spanish**, following your
 > League client. You can also force one in the settings.
+
+---
+
+## What it looks like
+
+<p align="center">
+  <img src="docs/ventana.png" alt="The LolTips window during champion select" width="340">
+</p>
+
+One card per enemy, in the order they were picked, with the label telling you
+how that champion reaches you: your lane opponent, their support, the jungler.
+The first card is about **your own** champion. The last one, in a different
+colour, is the only part an AI wrote — everything above it comes from
+hand-written data you can read in this repository.
+
+Cards never move once they are on screen. A champion picked later is added at
+the bottom, so the line you are reading stays where it is.
 
 ---
 
