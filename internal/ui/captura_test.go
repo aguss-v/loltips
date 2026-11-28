@@ -23,7 +23,12 @@ var (
 func TestCapturaParaElReadme(t *testing.T) {
 	destino := os.Getenv("LOLTIPS_SHOT")
 	if destino == "" {
-		t.Skip("solo a mano: LOLTIPS_SHOT=salida.png")
+		t.Skip("solo a mano: LOLTIPS_SHOT=1")
+	}
+	if destino == "1" {
+		// go test corre adentro del paquete, asi que una ruta relativa del
+		// repo no sirve. Con 1 va a donde la espera el README.
+		destino = "../../docs/ventana.png"
 	}
 
 	view := vistaDeEjemplo(t)

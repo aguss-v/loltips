@@ -97,7 +97,7 @@ necesita instalar paquetes del sistema.
 capturas: se dibuja en memoria, sin abrir ninguna ventana.
 
 ```powershell
-$env:LOLTIPS_SHOT = "docs\ventana.png"; go test ./internal/ui/ -run TestCapturaParaElReadme -v
+$env:LOLTIPS_SHOT = "1"; go test ./internal/ui/ -run TestCapturaParaElReadme -v
 ```
 
 El test arma una champ select inventada, llama al mismo `dibujarTarjetas` que
