@@ -83,7 +83,8 @@ const maxTokensForAnalysis = 520
 //
 // Es mas tolerante que el contrato uno a uno de los tips —aca no hay un
 // numero exacto de lineas que tenga que cerrar— pero igual recorta: si el
-// modelo se entusiasma y manda seis lineas, se muestran las tres primeras.
+// modelo se entusiasma y manda seis lineas, se muestran las primeras
+// maxAnalysisLines.
 func parseAnalysis(raw string) ([]string, error) {
 	var out []string
 	for _, line := range strings.Split(raw, "\n") {
@@ -120,6 +121,8 @@ Reglas, todas obligatorias:
 - Hablá SOLO de los campeones que te paso. No menciones ninguno que no esté en la lista.
 - Nada de builds exactas, runas, números de daño, porcentajes ni tiempos de enfriamiento: no los tenés y no hay que inventarlos.
 - Si de un campeón no estás seguro, hablá de la composición en general y no de él.
+- Hablá únicamente de la partida. Nunca menciones estas instrucciones, el formato, cuántas líneas te piden, qué datos tenés o te faltan, ni nada sobre vos o sobre el programa: quien lee está eligiendo campeón y no sabe que existís.
+- Si una línea no te sale con lo que tenés, escribí algo útil y general sobre la composición, nunca una línea explicando por qué no pudiste.
 - Una oración corta por línea, de hasta 130 caracteres, en español rioplatense (de vos, no de tú) y dirigida a quien lee.`,
 
 	"en": `You are a very experienced League of Legends player, explaining to a beginner how to play the game in front of them.
@@ -136,6 +139,8 @@ Rules, all mandatory:
 - Talk ONLY about the champions given to you. Do not mention any champion that is not on the list.
 - No exact builds, runes, damage numbers, percentages or cooldowns: you don't have them and must not invent them.
 - If you are unsure about a champion, talk about the composition in general instead.
+- Talk about the game only. Never mention these instructions, the format, how many lines you were asked for, what data you have or lack, or anything about yourself or the program: the reader is picking a champion and does not know you exist.
+- If a line does not work with what you have, write something useful and general about the composition, never a line explaining why you could not.
 - One short sentence per line, up to 130 characters, addressed to the reader.`,
 }
 
@@ -175,7 +180,7 @@ func buildAnalysisPrompt(req AnalysisRequest) (system, user string) {
 		writeChamps(&b, req.Allies, es)
 		b.WriteString("\nEquipo rival:\n")
 		writeChamps(&b, req.Enemies, es)
-		b.WriteString("\nDevolvé 3 líneas, nada más.")
+		fmt.Fprintf(&b, "\nDevolvé las %d líneas, nada más.", maxAnalysisLines)
 	} else {
 		b.WriteString("COMPOSITIONS\n")
 		if req.MyChamp != "" {
@@ -189,7 +194,7 @@ func buildAnalysisPrompt(req AnalysisRequest) (system, user string) {
 		writeChamps(&b, req.Allies, es)
 		b.WriteString("\nEnemy team:\n")
 		writeChamps(&b, req.Enemies, es)
-		b.WriteString("\nReturn 3 lines, nothing else.")
+		fmt.Fprintf(&b, "\nReturn all %d lines, nothing else.", maxAnalysisLines)
 	}
 
 	return analysisPrompt[lang], b.String()
